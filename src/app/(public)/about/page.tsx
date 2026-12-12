@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/layout/page-hero";
+import { Section, SectionHeading } from "@/components/ui/section";
+import { CtaBand, Process } from "@/components/sections/home-sections";
+import { site } from "@/data/site";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "Oxiford Technologies is a software development company building modern web applications and custom software. Founded by Anwarsha N S.",
+  alternates: { canonical: "/about" },
+};
+
+const values = [
+  { title: "Clarity", text: "Plain language, clear scope and honest timelines." },
+  { title: "Quality", text: "Work that is tested, secure and maintainable." },
+  { title: "Partnership", text: "We treat your goals as ours and keep you involved at every step." },
+  { title: "Integrity", text: "We say what we can and cannot do, and we label demonstrations as demonstrations." },
+];
+
+export default function AboutPage() {
+  return (
+    <>
+      <PageHero title="About Oxiford Technologies" text="A software development company focused on solving real-world problems with modern, practical technology." />
+      <Section tone="light">
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+          <div className="rounded-3xl border border-mist bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-9"><h2 className="text-2xl font-semibold text-navy">Our vision</h2>
+            <p className="mt-3 text-lg leading-relaxed text-charcoal/80">To help businesses of every size use well-built software to work better and reach more people.</p></div>
+          <div className="rounded-3xl border border-mist bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-9"><h2 className="text-2xl font-semibold text-navy">Our mission</h2>
+            <p className="mt-3 text-lg leading-relaxed text-charcoal/80">To turn ideas into reliable digital solutions, delivered with clear communication and a focus on what the business actually needs.</p></div>
+        </div>
+      </Section>
+      <Section tone="white">
+        <SectionHeading title="Our values" />
+        <dl className="grid gap-8 sm:grid-cols-2">
+          {values.map((v, i) => (<div key={v.title} className="rounded-2xl border border-mist bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue/25 hover:shadow-lg">
+            <span className="text-sm font-semibold tracking-[0.16em] text-blue/65">{String(i + 1).padStart(2, "0")}</span>
+            <dt className="mt-3 text-lg font-semibold text-navy">{v.title}</dt><dd className="mt-1 text-charcoal/75">{v.text}</dd>
+          </div>))}
+        </dl>
+      </Section>
+      <Process />
+      <Section tone="light">
+        <div className="rounded-3xl border border-mist bg-white p-7 shadow-sm sm:p-9">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue">The person behind the work</p>
+          <h2 className="mt-3 text-2xl font-semibold text-navy">Founder</h2>
+          <p className="mt-4 text-xl font-semibold text-charcoal">{site.founder.name}</p>
+          <p className="text-charcoal/70">{site.founder.title}, Oxiford Technologies</p>
+        </div>
+      </Section>
+      <CtaBand />
+    </>
+  );
+}

@@ -1,0 +1,50 @@
+import Image from "next/image";
+import Link from "next/link";
+import { nav, site } from "@/data/site";
+import type { SiteSettings } from "@/types/content";
+
+export function Footer({ settings }: { settings: SiteSettings }) {
+  const socials = Object.entries(settings.social).filter(([, url]) => url);
+  const link = "inline-flex min-h-9 items-center text-sm text-softwhite/70 transition-colors hover:text-cyan";
+  return (
+    <footer className="border-t border-white/10 bg-midnight text-softwhite">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:px-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          {/* The logo's wordmark is dark navy, so on a dark section it sits on an off-white tile. */}
+          <div className="inline-block rounded-2xl bg-white p-3 shadow-lg shadow-black/10">
+            <Image src="/logo/oxiford-full.jpg" alt="Oxiford Technologies — Innovate. Develop. Deliver." width={1254} height={1254} className="h-28 w-auto" />
+          </div>
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-softwhite/70">
+            Websites, web applications and custom software that turn business ideas into practical digital solutions.
+          </p>
+        </div>
+        <nav aria-label="Footer">
+          <h2 className="text-base font-semibold text-white">Explore</h2>
+          <ul className="mt-4 space-y-1">
+            {nav.map((n) => (<li key={n.href}><Link href={n.href} className={link}>{n.label}</Link></li>))}
+            <li><Link href="/contact" className={link}>Contact</Link></li>
+          </ul>
+        </nav>
+        <div>
+          <h2 className="text-base font-semibold text-white">Get in touch</h2>
+          <ul className="mt-4 space-y-2 text-sm text-softwhite/75">
+            <li><a href={`mailto:${settings.email}`} className="break-all hover:text-cyan">{settings.email}</a></li>
+            {settings.phone && <li><a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="hover:text-cyan">{settings.phone}</a></li>}
+            {settings.address && <li>{settings.address}</li>}
+          </ul>
+          {socials.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-x-5">
+              {socials.map(([name, url]) => (
+                <li key={name}><a href={url} target="_blank" rel="noopener noreferrer" className={`${link} capitalize`}>{name}</a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      <div className="border-t border-white/10 px-5 py-5 text-center text-xs text-softwhite/55">
+        <p>{site.tagline}</p>
+        <p className="mt-1">{settings.footerText ?? `© ${new Date().getFullYear()} ${site.name}. All rights reserved.`}</p>
+      </div>
+    </footer>
+  );
+}

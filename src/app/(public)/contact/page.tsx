@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/layout/page-hero";
+import { Section } from "@/components/ui/section";
+import { ContactForm } from "@/components/forms/contact-form";
+import { getSiteSettings } from "@/services/settings";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Start a project with Oxiford Technologies. Tell us about your idea and we will get back to you.",
+  alternates: { canonical: "/contact" },
+};
+
+export const revalidate = 300;
+
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
+  const socials = Object.entries(settings.social).filter(([, u]) => u);
+  return (
+    <>
+      <PageHero title="Start a project" text="Tell us what you want to build. The more detail you share, the more useful our first reply will be." />
+      <Section tone="light">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.5fr] lg:gap-10">
+          <aside className="space-y-5">
+            <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm">
+            <div><h2 className="text-lg font-semibold text-navy">Email</h2>
+              <a href={`mailto:${settings.email}`} className="mt-2 inline-block break-all text-blue underline-offset-4 hover:underline">{settings.email}</a>
+              {settings.phone && <p className="mt-1 text-charcoal/80">{settings.phone}</p>}</div>
+            </div>
+            <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm"><h2 className="text-lg font-semibold text-navy">What to include</h2>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-charcoal/80">
+                <li>What the project should do</li><li>Who will use it</li><li>Any deadline you have in mind</li><li>Examples you like, if any</li></ul></div>
+            {socials.length > 0 && (<div className="rounded-3xl border border-mist bg-white p-6 shadow-sm"><h2 className="text-lg font-semibold text-navy">Social media</h2>
+              <ul className="mt-2 space-y-1">{socials.map(([n, u]) => (<li key={n}><a href={u} rel="noopener noreferrer" target="_blank" className="capitalize text-blue hover:underline">{n}</a></li>))}</ul></div>)}
+          </aside>
+          <div className="rounded-3xl border border-mist bg-white p-5 shadow-sm sm:p-8"><ContactForm /></div>
+        </div>
+      </Section>
+    </>
+  );
+}

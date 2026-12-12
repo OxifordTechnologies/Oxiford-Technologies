@@ -1,0 +1,135 @@
+import Link from "next/link";
+import { Section, SectionHeading } from "@/components/ui/section";
+import { ButtonLink } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
+import { reasons, technologies } from "@/data/site";
+import type { Project } from "@/data/projects";
+import type { Testimonial } from "@/types/content";
+import { getSiteSettings } from "@/services/settings";
+import { IndustrySelector } from "./industry-selector";
+import { ProjectCard } from "./project-card";
+import { ProcessTimeline } from "./process-timeline";
+
+export function Intro() {
+  return (
+    <Section tone="light">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+        <div>
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
+          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Software that fits the way your business works.</h2>
+        </div>
+        <div className="space-y-5 text-lg leading-relaxed text-charcoal/80">
+          <p>Oxiford Technologies is a software development company focused on modern web applications, custom software and business platforms that solve real problems.</p>
+          <p>We are a new company, and we work closely with each client: you talk directly to the people building your product.</p>
+          <Link href="/about" className="inline-flex items-center gap-2 font-semibold text-blue underline-offset-4 transition hover:gap-3 hover:underline">About Oxiford <span aria-hidden>→</span></Link>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+export function Industries() {
+  return (
+    <Section tone="dark">
+      <SectionHeading dark title="Solutions for the businesses we serve" text="Choose an industry to see the problems we address and the features we would build." />
+      <IndustrySelector />
+    </Section>
+  );
+}
+
+export function FeaturedProjects({ projects }: { projects: Project[] }) {
+  const featured = (projects.some((p) => p.featured) ? projects.filter((p) => p.featured) : projects).slice(0, 3);
+  return (
+    <Section tone="dark">
+      <SectionHeading dark title="Featured projects" text="Selected work by Anwarsha N S across full-stack applications, web experiences and games." />
+      <ul className="grid gap-6 md:grid-cols-3">
+        {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
+      </ul>
+      <div className="mt-10"><ButtonLink href="/projects" variant="light">View all projects</ButtonLink></div>
+    </Section>
+  );
+}
+
+export function Process() {
+  return (
+    <Section tone="white">
+      <SectionHeading title="How we work" text="A clear process, so you always know what is happening and what comes next." />
+      <ProcessTimeline />
+    </Section>
+  );
+}
+
+export function WhyOxiford() {
+  return (
+    <Section tone="light">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Why work with Oxiford</h2>
+        <dl className="divide-y divide-mist border-y border-mist">
+          {reasons.map((r) => (
+            <Reveal key={r.title} className="py-5">
+              <dt className="text-lg font-semibold text-navy">{r.title}</dt>
+              <dd className="mt-1 text-charcoal/75">{r.text}</dd>
+            </Reveal>
+          ))}
+        </dl>
+      </div>
+    </Section>
+  );
+}
+
+export function Technologies() {
+  return (
+    <Section tone="navy">
+      <SectionHeading dark title="Technologies we use" text="A modern, well-supported stack that keeps your software fast, secure and easy to extend." />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {technologies.map((g) => (
+          <div key={g.group} className="rounded-2xl border border-white/10 bg-white/5 p-5 transition duration-300 hover:-translate-y-1 hover:border-cyan/40 hover:bg-white/10">
+            <h3 className="text-base font-semibold text-cyan">{g.group}</h3>
+            <ul className="mt-3 space-y-2 text-sm text-softwhite/85">{g.items.map((i) => <li key={i}>{i}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+export function Testimonials({ items }: { items: Testimonial[] }) {
+  if (items.length === 0) return null; // never shown until real testimonials are published
+  return (
+    <Section tone="white">
+      <SectionHeading title="What clients say" />
+      <ul className="grid gap-8 md:grid-cols-2">
+        {items.map((t) => (
+          <li key={t.id} className="rounded-2xl border border-mist bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <blockquote className="border-l-2 border-cyan pl-5">
+              <p className="text-lg leading-relaxed text-charcoal">{t.quote}</p>
+              <footer className="mt-4 text-sm text-charcoal/70">
+                <span className="font-semibold text-navy">{t.authorName}</span>
+                {(t.authorRole || t.company) && <span>, {[t.authorRole, t.company].filter(Boolean).join(", ")}</span>}
+              </footer>
+            </blockquote>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export async function CtaBand({ heading }: { heading?: string }) {
+  const settings = await getSiteSettings();
+  return (
+    <Section tone="dark" className="py-12 sm:py-16">
+      <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-7 shadow-2xl sm:p-10 lg:p-14">
+        <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cyan/15 blur-3xl" />
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan">Have an idea?</p>
+          <h2 className="max-w-2xl text-3xl font-semibold text-white sm:text-4xl">{heading ?? settings.ctaHeading}</h2>
+          <p className="mt-3 text-lg text-softwhite/75">Tell us about your project at {settings.email} or use the enquiry form.</p>
+        </div>
+        <ButtonLink href="/contact" variant="primary" className="shrink-0">Start a project</ButtonLink>
+        </div>
+      </div>
+    </Section>
+  );
+}

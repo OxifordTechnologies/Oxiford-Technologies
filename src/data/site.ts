@@ -1,0 +1,44 @@
+// Local content. When the database is connected later, these files are replaced by Supabase queries.
+export const site = {
+  name: "Oxiford Technologies",
+  tagline: "Innovate. Develop. Deliver.",
+  message: "Turn your ideas into digital solutions.",
+  email: "oxifordtechnologies@gmail.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  founder: { name: "Anwarsha N S", title: "Founder" },
+  // Add real profile URLs here; empty entries are not displayed.
+  social: { linkedin: "", instagram: "", github: "", x: "", facebook: "" } as Record<string, string>,
+};
+
+export const nav = [
+  { href: "/", label: "Home" },
+  { href: "/services", label: "Services" },
+  { href: "/solutions", label: "Solutions" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
+];
+
+export const technologies = [
+  { group: "Frontend", items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion"] },
+  { group: "Backend", items: ["Node.js", "REST APIs", "Server Actions", "Zod validation"] },
+  { group: "Data", items: ["PostgreSQL", "Supabase", "Row Level Security", "File storage"] },
+  { group: "3D and delivery", items: ["Three.js", "React Three Fiber", "Git and GitHub", "Vercel"] },
+];
+
+export const processSteps = [
+  { title: "Discover", text: "We learn your goals, users and constraints, and agree what success looks like." },
+  { title: "Plan", text: "We define scope, priorities and a realistic roadmap before any code is written." },
+  { title: "Design", text: "We shape the interface and key user flows, and review them with you." },
+  { title: "Build", text: "We develop in small steps so you can see working software early." },
+  { title: "Test", text: "We check the product on real devices and real scenarios, including security basics." },
+  { title: "Launch and support", text: "We deploy, hand over, and stay available for fixes and improvements." },
+];
+
+export const reasons = [
+  { title: "Built around your workflow", text: "We start from how your business works, not from a template." },
+  { title: "Honest scope and communication", text: "Clear plans, plain language, and no surprises about what is included." },
+  { title: "Secure by default", text: "Authentication, validation and access control are part of every build, not an add-on." },
+  { title: "Modern, maintainable stack", text: "Current, well-supported tools so your software is easy to extend later." },
+  { title: "Room to grow", text: "We begin with a focused first release and build on it as your needs change." },
+];
