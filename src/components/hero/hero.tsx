@@ -10,9 +10,8 @@ const lines = ["TURN YOUR IDEAS", "INTO DIGITAL", "SOLUTIONS."];
 export function Hero() {
   const reduce = useReducedMotion();
   const section = useRef<HTMLElement>(null);
-  const heroCopy = useRef<HTMLDivElement>(null);
   const [wideScreen, setWideScreen] = useState(false);
-  const [zoomMetrics, setZoomMetrics] = useState({ scale: 3.5, screenOffset: 0, mobileTopOffset: 0, mobileTextShift: 0 });
+  const [zoomMetrics, setZoomMetrics] = useState({ scale: 3.5, screenOffset: 0, mobileTopOffset: 0 });
   const { scrollYProgress } = useScroll({
     target: section,
     offset: ["start start", "end end"],
@@ -40,12 +39,10 @@ export function Hero() {
   const textOpacity = useTransform(smoothProgress, (value) => cinematic
     ? wideScreen
       ? 1 - textProgress(value)
-      : value < 0.16 ? 1 - ease(value / 0.16) : ease((value - 0.8) / 0.14)
+      : 1
     : 1);
   const textTravel = useTransform(smoothProgress, (value) => cinematic && wideScreen ? -32 * textProgress(value) : 0);
-  const textReturn = useTransform(smoothProgress, (value) => cinematic && !wideScreen
-    ? `${zoomMetrics.mobileTextShift * ease((value - 0.72) / 0.08)}px`
-    : "0px");
+  const textReturn = "0px";
   const visualOpacity = useTransform(smoothProgress, (value) => cinematic && !wideScreen
     ? 1 - ease((animationProgress(value) - 0.96) / 0.04)
     : 1);
@@ -72,18 +69,10 @@ export function Hero() {
       const scale = query.matches
         ? Math.max(widthScale, heightScale) * 1.4
         : Math.max(widthScale, Math.min(heightScale, widthScale * 1.4));
-      const sectionTop = section.current
-        ? section.current.getBoundingClientRect().top + window.scrollY
-        : 0;
-      const sectionHeight = section.current?.offsetHeight ?? window.innerHeight * 2.2;
-      const copyTop = heroCopy.current
-        ? heroCopy.current.getBoundingClientRect().top + window.scrollY
-        : sectionTop;
       setZoomMetrics({
         scale,
         screenOffset: imageHeight * 0.047,
         mobileTopOffset: imageHeight / 2,
-        mobileTextShift: Math.max(0, sectionTop + sectionHeight - window.innerHeight + 80 - copyTop),
       });
     };
     update();
@@ -99,7 +88,7 @@ export function Hero() {
     <section ref={section} className="cinematic-hero relative bg-white text-navy lg:h-[220svh]">
       <div className="hero-bg" aria-hidden />
       <div className="cinematic-hero__stage relative z-10 mx-auto flex min-h-[220svh] max-w-[1840px] flex-col items-center gap-8 px-5 pb-12 pt-16 sm:px-8 lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)] lg:min-h-0 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:gap-0 lg:overflow-hidden lg:px-10 lg:py-0">
-        <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturn }}>
+        <motion.div className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturn }}>
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-blue shadow-sm backdrop-blur sm:text-sm">
             <span className="size-2 rounded-full bg-cyan" />
             Innovate. Develop. Deliver.
@@ -123,7 +112,7 @@ export function Hero() {
           </motion.div>
         </motion.div>
         <motion.div
-          className="sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start lg:absolute lg:inset-y-0 lg:left-1/2 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
+          className="z-20 mx-auto order-1 w-full max-w-[820px] self-start lg:absolute lg:inset-y-0 lg:left-1/2 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
           style={{ scale: zoom, x: travel, y: screenY, rotateX, rotateY, opacity: visualOpacity, transformPerspective: 1400 }}
         >
           <motion.div
@@ -132,7 +121,7 @@ export function Hero() {
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,168,240,0.16)_0%,transparent_70%)]" />
             <HeroVisual markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
             <motion.div className="pointer-events-none absolute left-0 top-[15%] hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-xl shadow-navy/10 backdrop-blur-md sm:flex" style={{ opacity: badgeOpacity }}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-blue/5 text-blue"><Code2 aria-hidden className="size-5" /></span>
