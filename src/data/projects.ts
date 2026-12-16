@@ -9,6 +9,16 @@ const imagePath = (filename: string) => `/images/${encodeURIComponent(filename)}
 
 export const projects: Project[] = [
   {
+    slug: "chankile-biriyani", name: "Chankile Biriyani", category: "Web Apps", status: "Live Product", featured: true,
+    summary: "A Kerala biriyani website sharing the brand's story, menu highlights and ordering options.",
+    description: "A restaurant website for Chankile Biriyani, featuring its Kerala-inspired food, brand story, WhatsApp ordering and event enquiries.",
+    features: ["Menu highlights and restaurant information", "WhatsApp ordering", "Party and event enquiries", "Responsive experience"],
+    tech: [],
+    image: imagePath("Chanile biriyani 1.png"),
+    gallery: [imagePath("chankile biriyani 2.png")],
+    projectUrl: "https://chankilebiriyani.vercel.app/",
+  },
+  {
     slug: "skillera", name: "Skillera", category: "Full-Stack", status: "Product Demo", featured: true,
     summary: "An e-learning platform for teaching and learning personal skills.",
     description: "Developed as an academic project at Santhigiri College, Skillera brings courses, learner accounts and AI-assisted learning together in a responsive Django platform.",

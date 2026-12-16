@@ -47,7 +47,7 @@ export default async function ProjectPage({ params }: Props) {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {gallery.map((image, index) => (
                   <div key={image} className="overflow-hidden rounded-2xl border border-mist shadow-sm">
-                    <Image src={image} alt={`${p.name} project screenshot ${index + 2}`} width={800} height={500} className="aspect-[16/10] w-full object-cover" />
+                    <Image src={image} alt={`${p.name} project screenshot ${index + 2}`} width={1000} height={500} className="aspect-[2/1] w-full object-cover object-center" />
                   </div>
                 ))}
               </div>
@@ -56,8 +56,10 @@ export default async function ProjectPage({ params }: Props) {
           <div className="space-y-5">
             <div className="rounded-3xl border border-mist bg-paper p-6"><h2 className="text-lg font-semibold text-navy">Key features</h2>
               <ul className="mt-3 space-y-2 text-charcoal/80">{p.features.map((f) => <li key={f}>{f}</li>)}</ul></div>
-            <div className="rounded-3xl border border-mist bg-paper p-6"><h2 className="text-lg font-semibold text-navy">Technology</h2>
-              <div className="mt-3 flex flex-wrap gap-2">{p.tech.map((item) => <span key={item} className="rounded-full border border-blue/15 bg-white px-3 py-1 text-sm text-blue">{item}</span>)}</div></div>
+            {p.tech.length > 0 && (
+              <div className="rounded-3xl border border-mist bg-paper p-6"><h2 className="text-lg font-semibold text-navy">Technology</h2>
+                <div className="mt-3 flex flex-wrap gap-2">{p.tech.map((item) => <span key={item} className="rounded-full border border-blue/15 bg-white px-3 py-1 text-sm text-blue">{item}</span>)}</div></div>
+            )}
             {(p.demoUrl || p.repositoryUrl || p.projectUrl) && (
               <div className="flex flex-wrap gap-3">
                 {p.demoUrl && <a href={p.demoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-navy px-4 text-sm font-semibold text-white transition hover:bg-blue">Live demo ↗</a>}
@@ -65,7 +67,6 @@ export default async function ProjectPage({ params }: Props) {
                 {p.projectUrl && <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-navy/20 px-4 text-sm font-semibold text-navy transition hover:border-blue hover:text-blue">Project site ↗</a>}
               </div>
             )}
-            <p className="rounded-2xl border border-cyan/20 bg-cyan/5 p-4 text-sm leading-relaxed text-charcoal/70">Portfolio project by Anwarsha N S. Status: {p.status}.</p>
             <ButtonLink href="/contact">Build something similar</ButtonLink>
           </div>
         </div>

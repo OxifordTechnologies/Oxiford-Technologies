@@ -7,13 +7,13 @@ export function HeroVisual({ markReveal, markRotation, wideScreen }: {
   markRotation: MotionValue<number>;
   wideScreen: boolean;
 }) {
-  const markEntry = useTransform(markReveal, (value) => value > 0 ? 1 : 0);
+  const markEntry = useTransform<number, number>(markReveal, (value) => value > 0 ? 1 : 0);
   const textFade = markReveal;
   const markX = useTransform(markReveal, (value) => `${wideScreen ? 164 * value : 0}px`);
   const markY = useTransform(markReveal, (value) => `${10 * value}px`);
   const markRotate = useTransform(markRotation, (value) => value * 360);
   const laptopOpacity = useTransform(markRotation, (value) => wideScreen ? 1 : 1 - value);
-  const markOpacity = useTransform([markEntry, markRotation], ([entry, rotation]) =>
+  const markOpacity = useTransform([markEntry, markRotation], ([entry = 0, rotation = 0]: number[]) =>
     wideScreen ? entry * (rotation < 0.76 ? 1 : Math.max(0, (1 - rotation) / 0.24)) : entry,
   );
 

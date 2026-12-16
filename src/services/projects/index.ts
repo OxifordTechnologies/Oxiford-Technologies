@@ -22,7 +22,7 @@ export const getProjects = cache(async (): Promise<Project[]> => {
     console.error("[projects] Supabase query failed, using local content:", error?.message);
     return localProjects;
   }
-  return (data as Row[]).map((r) => ({
+  const projects = (data as Row[]).map((r) => ({
     slug: r.slug, name: r.name, category: r.category, summary: r.summary, description: r.description,
     features: r.key_features, status: projectStatusLabel(r.project_status), featured: r.is_featured,
     image: r.cover_image_url ?? undefined,
@@ -30,6 +30,12 @@ export const getProjects = cache(async (): Promise<Project[]> => {
     repositoryUrl: r.repository_url ?? undefined, demoUrl: r.demo_url ?? undefined,
     tech: [...(r.project_technologies ?? [])].sort((a, b) => a.display_order - b.display_order).map((t) => t.name),
   }));
+  const firstLocalProject = localProjects[0];
+  if (!firstLocalProject) return projects;
+  return [
+    projects.find((project) => project.slug === firstLocalProject.slug) ?? firstLocalProject,
+    ...projects.filter((project) => project.slug !== firstLocalProject.slug),
+  ];
 });
 
 export async function getProject(slug: string) {
