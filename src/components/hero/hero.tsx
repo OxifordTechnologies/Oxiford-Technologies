@@ -121,7 +121,7 @@ export function Hero() {
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,168,240,0.16)_0%,transparent_70%)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" />
             <HeroVisual markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
             <motion.div className="pointer-events-none absolute left-0 top-[15%] hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-xl shadow-navy/10 backdrop-blur-md sm:flex" style={{ opacity: badgeOpacity }}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-blue/5 text-blue"><Code2 aria-hidden className="size-5" /></span>

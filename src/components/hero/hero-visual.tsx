@@ -27,7 +27,8 @@ export function HeroVisual({ markReveal, markRotation, wideScreen }: {
           height={1052}
           sizes="(min-width: 1640px) 820px, (min-width: 1024px) 50vw, (min-width: 640px) 82vw, 100vw"
           preload
-          className="h-auto w-full object-contain"
+          unoptimized
+          className="h-auto w-full object-contain drop-shadow-[0_24px_36px_rgba(11,31,74,0.12)]"
         />
         <motion.div aria-hidden className="pointer-events-none absolute left-[20.7%] top-[32.8%] h-[24%] w-[18.5%] bg-white" style={{ opacity: markEntry }} />
         <motion.div aria-hidden className="pointer-events-none absolute left-[40%] top-[36%] h-[28%] w-[43%] bg-white" style={{ opacity: textFade }} />
@@ -38,7 +39,7 @@ export function HeroVisual({ markReveal, markRotation, wideScreen }: {
         className="pointer-events-none absolute top-[33.5%] z-10 w-[17.2%]"
         style={{ left: wideScreen ? "21.5%" : "43.4%", opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
       >
-        <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} className="h-auto w-full" />
+        <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} unoptimized className="h-auto w-full" />
       </motion.div>
     </div>
   );
