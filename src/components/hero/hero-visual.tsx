@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { motion, useTransform, type MotionValue } from "framer-motion";
 
-export function HeroVisual({ markReveal, markRotation, wideScreen }: {
+export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }: {
+  laptopFade: MotionValue<number>;
   markReveal: MotionValue<number>;
   markRotation: MotionValue<number>;
   wideScreen: boolean;
@@ -10,10 +11,12 @@ export function HeroVisual({ markReveal, markRotation, wideScreen }: {
   const markEntry = useTransform<number, number>(markReveal, (value) => value > 0 ? 1 : 0);
   const textFade = markReveal;
   const markX = useTransform(markReveal, (value) => `${wideScreen ? 164 * value : 0}px`);
-  const markY = useTransform(markReveal, (value) => `${10 * value}px`);
+  const markY = useTransform(markReveal, (value) => `${wideScreen ? 10 * value : 0}px`);
+  const markLeft = useTransform(markReveal, (value) => `${wideScreen ? 21.5 : 21.5 + 19.9 * value}%`);
+  const markTop = useTransform(markReveal, (value) => `${wideScreen ? 33.5 : 33.5 + 5.8 * value}%`);
   const markRotate = useTransform(markRotation, (value) => value * 360);
-  const laptopOpacity = useTransform(markRotation, (value) => wideScreen ? 1 : 1 - value);
-  const markOpacity = useTransform([markEntry, markRotation], ([entry = 0, rotation = 0]: number[]) =>
+  const laptopOpacity = useTransform(laptopFade, (value) => wideScreen ? 1 : 1 - value);
+  const markOpacity = useTransform([markEntry, markRotation, markReveal], ([entry = 0, rotation = 0, reveal = 0]: number[]) =>
     wideScreen ? entry * (rotation < 0.76 ? 1 : Math.max(0, (1 - rotation) / 0.24)) : entry,
   );
 
@@ -36,8 +39,8 @@ export function HeroVisual({ markReveal, markRotation, wideScreen }: {
       </motion.div>
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute top-[33.5%] z-10 w-[17.2%]"
-        style={{ left: wideScreen ? "21.5%" : "43.4%", opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
+        className="pointer-events-none absolute z-10 w-[17.2%]"
+        style={{ left: markLeft, top: markTop, opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
       >
         <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} unoptimized className="h-auto w-full" />
       </motion.div>

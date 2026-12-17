@@ -12,12 +12,13 @@ export function Hero() {
   const section = useRef<HTMLElement>(null);
   const heroCopy = useRef<HTMLDivElement>(null);
   const [wideScreen, setWideScreen] = useState(false);
-  const [zoomMetrics, setZoomMetrics] = useState({ scale: 3.5, screenOffset: 0, mobileTopOffset: 0, mobileTextShift: 0 });
+  const [zoomMetrics, setZoomMetrics] = useState({ scale: 3.5, screenOffset: 0, mobileTopOffset: 0, mobileTextYOffset: 0, mobileCenterYOffset: 0 });
   const { scrollYProgress } = useScroll({
     target: section,
     offset: ["start start", "end end"],
   });
   const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 28, mass: 0.45 });
+  const animationProgressValue = wideScreen ? smoothProgress : scrollYProgress;
   const cinematic = !reduce;
   const animationProgress = (value: number) => wideScreen ? value : Math.min(1, value / 0.75);
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -26,33 +27,42 @@ export function Hero() {
     return t * t * (3 - 2 * t);
   };
   const centerProgress = (value: number) => ease(animationProgress(value) / 0.38);
-  const zoomProgress = (value: number) => ease((animationProgress(value) - 0.4) / 0.56);
-  const zoom = useTransform(smoothProgress, (value) => cinematic ? 1 + zoomProgress(value) * (zoomMetrics.scale - 1) : 1);
-  const travel = useTransform(smoothProgress, (value) => cinematic
+  const logoCenterProgress = (value: number) => wideScreen ? 0 : ease((animationProgress(value) - 0.58) / 0.2);
+  const zoomProgress = (value: number) => wideScreen
+    ? ease((animationProgress(value) - 0.4) / 0.56)
+    : ease(animationProgress(value) / 0.4);
+  const zoom = useTransform(animationProgressValue, (value) => cinematic ? 1 + zoomProgress(value) * (zoomMetrics.scale - 1) : 1);
+  const travel = useTransform(animationProgressValue, (value) => cinematic
     ? `${wideScreen ? -25 * centerProgress(value) : 0}vw`
     : "0vw");
-  const screenY = useTransform(smoothProgress, (value) => cinematic
-    ? `${(wideScreen ? 0 : zoomMetrics.mobileTopOffset * (zoomMetrics.scale - 1) * zoomProgress(value)) + zoomMetrics.screenOffset * (1 + zoomProgress(value) * (zoomMetrics.scale - 1))}px`
+  const screenY = useTransform(animationProgressValue, (value) => cinematic
+    ? `${(wideScreen ? 0 : zoomMetrics.mobileTopOffset * (zoomMetrics.scale - 1) * zoomProgress(value)) + zoomMetrics.screenOffset * (1 + zoomProgress(value) * (zoomMetrics.scale - 1)) + zoomMetrics.mobileCenterYOffset * logoCenterProgress(value)}px`
     : "0px");
-  const rotateY = useTransform(smoothProgress, (value) => cinematic ? -6 + centerProgress(value) * 6 : 0);
-  const rotateX = useTransform(smoothProgress, (value) => cinematic ? 2 * (1 - centerProgress(value)) : 0);
+  const rotateY = useTransform(animationProgressValue, (value) => cinematic ? -6 + centerProgress(value) * 6 : 0);
+  const rotateX = useTransform(animationProgressValue, (value) => cinematic ? 2 * (1 - centerProgress(value)) : 0);
   const textProgress = (value: number) => ease((value - 0.04) / 0.34);
-  const textOpacity = useTransform(smoothProgress, (value) => cinematic
+  const textOpacity = useTransform(animationProgressValue, (value) => cinematic
     ? wideScreen
       ? 1 - textProgress(value)
       : value < 0.16 ? 1 - ease(value / 0.16) : ease((value - 0.8) / 0.14)
     : 1);
-  const textTravel = useTransform(smoothProgress, (value) => cinematic && wideScreen ? -32 * textProgress(value) : 0);
-  const textReturn = useTransform(smoothProgress, (value) => cinematic && !wideScreen
-    ? `${zoomMetrics.mobileTextShift * ease((value - 0.72) / 0.08)}px`
+  const textTravel = useTransform(animationProgressValue, (value) => cinematic && wideScreen ? -32 * textProgress(value) : 0);
+  const textReturnY = useTransform(animationProgressValue, (value) => cinematic && !wideScreen
+    ? `${zoomMetrics.mobileTextYOffset * ease((value - 0.72) / 0.08)}px`
     : "0px");
-  const visualOpacity = useTransform(smoothProgress, (value) => cinematic && !wideScreen
+  const visualOpacity = useTransform(animationProgressValue, (value) => cinematic && !wideScreen
     ? 1 - ease((animationProgress(value) - 0.96) / 0.04)
     : 1);
-  const badgeOpacity = useTransform(smoothProgress, (value) => cinematic ? 1 - ease((animationProgress(value) - 0.12) / 0.24) : 1);
+  const backgroundOpacity = useTransform(animationProgressValue, (value) => cinematic && !wideScreen
+    ? 1 - ease((animationProgress(value) - 0.78) / 0.12)
+    : 1);
+  const badgeOpacity = useTransform(animationProgressValue, (value) => cinematic ? 1 - ease((animationProgress(value) - 0.12) / 0.24) : 1);
+  const laptopFade = useTransform(smoothProgress, (value) => cinematic && !wideScreen ? ease((animationProgress(value) - 0.58) / 0.2) : 0);
   const markReveal = useTransform(smoothProgress, (value) => cinematic ? ease((animationProgress(value) - 0.58) / 0.2) : 0);
-  const markRotation = useTransform(smoothProgress, (value) => cinematic ? ease((animationProgress(value) - 0.78) / 0.18) : 0);
-  const promptOpacity = useTransform(smoothProgress, (value) => cinematic ? 1 - ease(animationProgress(value) / 0.18) : 0);
+  const markRotation = useTransform(smoothProgress, (value) => cinematic
+    ? ease((animationProgress(value) - 0.78) / (wideScreen ? 0.18 : 0.21))
+    : 0);
+  const promptOpacity = useTransform(animationProgressValue, (value) => cinematic ? 1 - ease(animationProgress(value) / 0.18) : 0);
   const fade = (i: number) => reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: 0.1 + i * 0.12, ease: "easeOut" as const } };
 
   useEffect(() => {
@@ -71,7 +81,7 @@ export function Hero() {
       const heightScale = (window.innerHeight - 80) / screenHeight;
       const scale = query.matches
         ? Math.max(widthScale, heightScale) * 1.4
-        : Math.max(widthScale, Math.min(heightScale, widthScale * 1.4));
+        : Math.min(heightScale, window.innerWidth / imageWidth);
       const sectionTop = section.current
         ? section.current.getBoundingClientRect().top + window.scrollY
         : 0;
@@ -83,7 +93,8 @@ export function Hero() {
         scale,
         screenOffset: imageHeight * 0.047,
         mobileTopOffset: imageHeight / 2,
-        mobileTextShift: Math.max(0, sectionTop + sectionHeight - window.innerHeight + 80 - copyTop),
+        mobileTextYOffset: Math.max(0, sectionTop + sectionHeight - window.innerHeight + 80 - copyTop),
+        mobileCenterYOffset: window.innerHeight / 2 - (80 + imageHeight * 0.047 * scale + imageHeight * scale / 2),
       });
     };
     update();
@@ -96,10 +107,10 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={section} className="cinematic-hero relative bg-white text-navy lg:h-[220svh]">
-      <div className="hero-bg" aria-hidden />
+    <section ref={section} className="cinematic-hero relative overflow-x-clip bg-white text-navy lg:h-[220svh]">
+      <motion.div className="hero-bg" aria-hidden style={{ opacity: backgroundOpacity }} />
       <div className="cinematic-hero__stage relative z-10 mx-auto flex min-h-[220svh] max-w-[1840px] flex-col items-center gap-8 px-5 pb-12 pt-16 sm:px-8 lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)] lg:min-h-0 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:gap-0 lg:overflow-hidden lg:px-10 lg:py-0">
-        <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturn }}>
+        <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturnY }}>
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-blue shadow-sm backdrop-blur sm:text-sm">
             <span className="size-2 rounded-full bg-cyan" />
             Innovate. Develop. Deliver.
@@ -132,8 +143,8 @@ export function Hero() {
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" />
-            <HeroVisual markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
+            <motion.div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" style={{ opacity: backgroundOpacity }} />
+            <HeroVisual laptopFade={laptopFade} markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
             <motion.div className="pointer-events-none absolute left-0 top-[15%] hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-xl shadow-navy/10 backdrop-blur-md sm:flex" style={{ opacity: badgeOpacity }}>
               <span className="flex size-10 items-center justify-center rounded-xl bg-blue/5 text-blue"><Code2 aria-hidden className="size-5" /></span>
               <span><span className="block text-sm font-semibold text-navy">Modern web stack</span><span className="block text-xs text-charcoal/60">Next.js · React · TypeScript</span></span>
