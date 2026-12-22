@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { CtaBand, Process } from "@/components/sections/home-sections";
 import { site } from "@/data/site";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "About",
-  description: "Oxiford Technologies is a software development company building modern web applications and custom software. Founded by Anwarsha N S.",
-  alternates: { canonical: "/about" },
-};
+  description: "Learn about Oxiford Technologies, founded by Anwarsha N S to build practical websites, web applications and custom software for businesses.",
+  path: "/about",
+});
 
 const values = [
   { title: "Clarity", text: "Plain language, clear scope and honest timelines." },

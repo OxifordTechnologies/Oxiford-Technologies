@@ -1,7 +1,7 @@
 export type ProjectStatus = "Concept Project" | "Product Demo" | "Live Product" | "Client Project";
 export type Project = {
   slug: string; name: string; category: string; status: ProjectStatus; summary: string;
-  description: string; features: string[]; tech: string[]; featured?: boolean;
+  description: string; features: string[]; tech: string[]; highlights?: string[]; featured?: boolean;
   image?: string; gallery?: string[]; repositoryUrl?: string; demoUrl?: string; projectUrl?: string;
 };
 
@@ -10,17 +10,18 @@ const imagePath = (filename: string) => `/images/${encodeURIComponent(filename)}
 export const projects: Project[] = [
   {
     slug: "chankile-biriyani", name: "Chankile Biriyani", category: "Web Apps", status: "Live Product", featured: true,
-    summary: "A Kerala biriyani website sharing the brand's story, menu highlights and ordering options.",
+    summary: "A restaurant website presenting the brand and menu, with WhatsApp ordering and event enquiries.",
     description: "A restaurant website for Chankile Biriyani, featuring its Kerala-inspired food, brand story, WhatsApp ordering and event enquiries.",
     features: ["Menu highlights and restaurant information", "WhatsApp ordering", "Party and event enquiries", "Responsive experience"],
     tech: [],
+    highlights: ["Menu", "WhatsApp orders", "Event enquiries"],
     image: imagePath("Chanile biriyani 1.png"),
     gallery: [imagePath("chankile biriyani 2.png")],
     projectUrl: "https://chankilebiriyani.vercel.app/",
   },
   {
     slug: "skillera", name: "Skillera", category: "Full-Stack", status: "Product Demo", featured: true,
-    summary: "An e-learning platform for teaching and learning personal skills.",
+    summary: "An e-learning platform for exploring courses and developing practical skills.",
     description: "Developed as an academic project at Santhigiri College, Skillera brings courses, learner accounts and AI-assisted learning together in a responsive Django platform.",
     features: ["Course management", "Secure authentication", "AI-assisted learning features", "Responsive learning experience"],
     tech: ["Python", "Django", "MySQL", "Bootstrap"],

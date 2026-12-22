@@ -28,6 +28,10 @@ export function ProjectVisual({ project }: { project: Project }) {
 }
 
 export function ProjectCard({ project }: { project: Project }) {
+  const details = project.tech.length > 0
+    ? { items: project.tech.slice(0, 4), label: `${project.name} technologies` }
+    : { items: project.highlights ?? [], label: `${project.name} highlights` };
+
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-navy/70 shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-cyan/40 hover:shadow-2xl focus-within:-translate-y-1 motion-reduce:transform-none">
       <div className="overflow-hidden border-b border-white/10 bg-midnight">
@@ -43,13 +47,15 @@ export function ProjectCard({ project }: { project: Project }) {
         <h3 className="mt-3 text-2xl font-semibold text-white">
           <Link href={`/projects/${project.slug}`} className="rounded-sm transition-colors hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan">{project.name}</Link>
         </h3>
-        <p className="mt-3 flex-1 text-sm leading-relaxed text-softwhite/75">{project.summary}</p>
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label={`${project.name} technologies`}>
-          {project.tech.map((item) => (
-            <li key={item} className="rounded-full border border-cyan/15 bg-white/5 px-2.5 py-1 text-xs text-softwhite/75">{item}</li>
-          ))}
-        </ul>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+        <p className="mt-3 h-12 flex-none line-clamp-2 text-sm leading-relaxed text-softwhite/75">{project.summary}</p>
+        {details.items.length > 0 && (
+          <ul className="mt-5 flex min-h-[3.75rem] flex-wrap content-start gap-2" aria-label={details.label}>
+            {details.items.map((item) => (
+              <li key={item} className="rounded-full border border-cyan/15 bg-white/5 px-2.5 py-1 text-xs text-softwhite/75">{item}</li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
           <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan transition hover:text-white">
             View project <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>

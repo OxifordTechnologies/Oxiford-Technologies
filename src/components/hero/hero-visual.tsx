@@ -30,7 +30,6 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
           height={1052}
           sizes="(min-width: 1640px) 820px, (min-width: 1024px) 50vw, (min-width: 640px) 82vw, 100vw"
           preload
-          unoptimized
           className="h-auto w-full object-contain drop-shadow-[0_24px_36px_rgba(11,31,74,0.12)]"
         />
         <motion.div aria-hidden className="pointer-events-none absolute left-[20.7%] top-[32.8%] h-[24%] w-[18.5%] bg-white" style={{ opacity: markEntry }} />

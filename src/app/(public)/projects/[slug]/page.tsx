@@ -19,7 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProject(slug);
   if (!p) return {};
-  return { title: `${p.name} (${p.status})`, description: p.summary, alternates: { canonical: `/projects/${p.slug}` } };
+  const image = isAllowedImage(p.image) ? p.image : undefined;
+  return {
+    title: p.name,
+    description: p.summary,
+    alternates: { canonical: `/projects/${p.slug}` },
+    openGraph: { type: "website", title: p.name, description: p.summary, images: image ? [image] : undefined },
+  };
 }
 
 export default async function ProjectPage({ params }: Props) {

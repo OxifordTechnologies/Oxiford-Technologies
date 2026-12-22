@@ -60,4 +60,11 @@ export const services: Service[] = [
     features: ["Bug fixes", "Security updates", "Performance checks", "Feature improvements"],
     approach: "We agree a support scope with you, watch the essentials, and handle requests in a clear order of priority.",
     examples: [] },
+  { slug: "mobile-app-development", title: "Mobile Application Development", icon: "Smartphone",
+    short: "Mobile applications shaped around the needs of your customers and team.",
+    description: "We plan and build mobile applications around a clear user need, with thoughtful onboarding, secure accounts and reliable connections to your services.",
+    problems: ["Customers need a mobile experience beyond a website", "Staff rely on disconnected tools while away from a desk", "A product idea needs a focused first mobile release"],
+    features: ["User flows designed for small screens", "Secure sign-in and API integration", "Notifications where they genuinely help", "Device testing and release guidance"],
+    approach: "We validate the core mobile use case, prototype essential screens, build and test on target devices, then prepare a measured release.",
+    examples: [] },
 ];

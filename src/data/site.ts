@@ -4,7 +4,7 @@ export const site = {
   tagline: "Innovate. Develop. Deliver.",
   message: "Turn your ideas into digital solutions.",
   email: "oxifordtechnologies@gmail.com",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://oxifordtechnologies.in").replace(/\/+$/, ""),
   founder: { name: "Anwarsha N S", title: "Founder" },
   // Add real profile URLs here; empty entries are not displayed.
   social: { linkedin: "", instagram: "", github: "", x: "", facebook: "" } as Record<string, string>,

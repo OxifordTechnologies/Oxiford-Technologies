@@ -16,10 +16,10 @@ export function Intro() {
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
-          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Software that fits the way your business works.</h2>
+          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Websites and software that fit the way your business works.</h2>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-charcoal/80">
-          <p>Oxiford Technologies is a software development company focused on modern web applications, custom software and business platforms that solve real problems.</p>
+          <p>Oxiford Technologies builds modern websites, web applications, custom software and business platforms for startups, entrepreneurs and small businesses in Kerala and across India.</p>
           <p>We are a new company, and we work closely with each client: you talk directly to the people building your product.</p>
           <Link href="/about" className="inline-flex items-center gap-2 font-semibold text-blue underline-offset-4 transition hover:gap-3 hover:underline">About Oxiford <span aria-hidden>→</span></Link>
         </div>

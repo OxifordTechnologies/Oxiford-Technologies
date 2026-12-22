@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
@@ -6,12 +5,13 @@ import { Section } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
 import { getPosts } from "@/services/blog";
 import { formatDate, isAllowedImage } from "@/lib/utils/content";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Articles from Oxiford Technologies on web development, software and automation.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata = createPageMetadata({
+  title: "Web Development & Software Articles",
+  description: "Articles from Oxiford Technologies about web development, software, product building and business automation.",
+  path: "/blog",
+});
 export const revalidate = 300;
 
 export default async function BlogPage() {

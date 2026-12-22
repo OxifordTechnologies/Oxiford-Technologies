@@ -5,11 +5,35 @@ import { getSiteSettings } from "@/services/settings";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings();
+  const socialLinks = Object.values(settings.social).filter((url) => url.startsWith("https://"));
   const orgJsonLd = {
-    "@context": "https://schema.org", "@type": "Organization",
-    name: site.name, url: site.url, email: settings.email, slogan: site.tagline,
-    founder: { "@type": "Person", name: site.founder.name },
-    sameAs: Object.values(settings.social).filter(Boolean),
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${site.url}/#organization`,
+        name: site.name,
+        url: site.url,
+        logo: `${site.url}/logo/oxiford-mark.png`,
+        email: settings.email,
+        ...(settings.phone ? { telephone: settings.phone } : {}),
+        slogan: site.tagline,
+        founder: { "@type": "Person", name: site.founder.name },
+        areaServed: [
+          { "@type": "AdministrativeArea", name: "Kerala" },
+          { "@type": "Country", name: "India" },
+        ],
+        ...(socialLinks.length ? { sameAs: socialLinks } : {}),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${site.url}/#website`,
+        name: site.name,
+        url: site.url,
+        inLanguage: "en-IN",
+        publisher: { "@id": `${site.url}/#organization` },
+      },
+    ],
   };
   return (
     <>

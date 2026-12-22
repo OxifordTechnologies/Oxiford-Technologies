@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
 import { ContactForm } from "@/components/forms/contact-form";
 import { getSiteSettings } from "@/services/settings";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Contact",
-  description: "Start a project with Oxiford Technologies. Tell us about your idea and we will get back to you.",
-  alternates: { canonical: "/contact" },
-};
+  description: "Tell Oxiford Technologies about your website, software or app project and get in touch with the team.",
+  path: "/contact",
+});
 
 export const revalidate = 300;
 

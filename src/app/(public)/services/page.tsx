@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
@@ -7,20 +6,36 @@ import { ServiceIcon } from "@/components/ui/service-icon";
 import { CtaBand } from "@/components/sections/home-sections";
 import { getServices } from "@/services/services";
 import { getProjects } from "@/services/projects";
+import { site } from "@/data/site";
+import { createPageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description: "Website development, custom software, web applications, SaaS, APIs, business automation, AI applications and ongoing support from Oxiford Technologies.",
-  alternates: { canonical: "/services" },
-};
+export const metadata = createPageMetadata({
+  title: "Web & Software Development Services in Kerala",
+  description: "Website development, custom software, web applications, SaaS and business automation for startups and businesses in Kerala and across India.",
+  path: "/services",
+});
 
 export const revalidate = 300;
 
 export default async function ServicesPage() {
   const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  const servicesJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": services.map((service) => ({
+      "@type": "Service",
+      name: service.title,
+      description: service.description,
+      provider: { "@id": `${site.url}/#organization` },
+      areaServed: [
+        { "@type": "AdministrativeArea", name: "Kerala" },
+        { "@type": "Country", name: "India" },
+      ],
+      url: `${site.url}/services#${service.slug}`,
+    })),
+  };
   return (
     <>
-      <PageHero title="Services" text="Everything you need to take an idea from first sketch to a live, supported product." />
+      <PageHero title="Web & Software Development Services" text="Website development, custom software, web applications and business automation for startups and businesses in Kerala and across India." />
       <Section tone="white" className="pb-4 sm:pb-8">
         <nav aria-label="Services" className="flex flex-wrap gap-2">
           {services.map((s) => (
@@ -56,6 +71,7 @@ export default async function ServicesPage() {
         </Section>
       ))}
       <CtaBand />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd).replace(/</g, "\\u003c") }} />
     </>
   );
 }
