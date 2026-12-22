@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description:
     "Oxiford Technologies builds professional websites, custom software, mobile applications and business automation solutions for businesses in Kerala and across India.",
   applicationName: site.name,
+  verification: { google: "qq3f3wvo9dlPBddcs2r3I56959rhh99FbRht52KWW0Y" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
