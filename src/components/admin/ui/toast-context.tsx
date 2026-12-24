@@ -63,10 +63,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           const Icon = t.kind === "success" ? CheckCircle2 : t.kind === "error" ? AlertCircle : Info;
           const colors =
             t.kind === "success"
-              ? "border-emerald-200 bg-white text-emerald-900 dark:border-emerald-500/30 dark:bg-navy dark:text-emerald-200"
+              ? "border-emerald-200 bg-white text-emerald-900 dark:border-emerald-500/30 dark:bg-zinc-900 dark:text-emerald-200"
               : t.kind === "error"
-                ? "border-red-200 bg-white text-red-900 dark:border-red-500/30 dark:bg-navy dark:text-red-200"
-                : "border-slate-200 bg-white text-slate-900 dark:border-white/15 dark:bg-navy dark:text-slate-100";
+                ? "border-red-200 bg-white text-red-900 dark:border-red-500/30 dark:bg-zinc-900 dark:text-red-200"
+                : "border-mist bg-white text-charcoal dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
           return (
             <div
               key={t.id}
@@ -96,8 +96,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           aria-labelledby="confirm-title"
           aria-describedby="confirm-message"
         >
-          <div className="absolute inset-0 bg-midnight/60 backdrop-blur-xs" onClick={() => closeConfirm(false)} aria-hidden />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-white/10 dark:bg-navy">
+          <div className="absolute inset-0 bg-midnight/40 backdrop-blur-xs" onClick={() => closeConfirm(false)} aria-hidden />
+          <div className="relative z-10 w-full max-w-md rounded-2xl border border-mist bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
             <h2 id="confirm-title" className="text-lg font-semibold text-slate-900 dark:text-white">
               {confirmState.title}
             </h2>

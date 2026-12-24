@@ -55,7 +55,20 @@ export type EnquiryNoteRow = {
   author?: { full_name: string | null; email: string | null } | null;
 };
 
-export type CustomerStatus = "Lead" | "Active" | "Inactive" | "Archived";
+export type PipelineStatus =
+  | "New Enquiry"
+  | "Requirements & Discussion"
+  | "Model / Prototype"
+  | "Quotation & Approval"
+  | "Development"
+  | "Deployment & Delivery"
+  | "Maintenance & Support"
+  | "On Hold"
+  | "Rejected"
+  | "Cancelled"
+  | "Archived";
+
+export type CustomerStatus = PipelineStatus;
 
 export type CustomerRow = {
   id: string;
@@ -73,7 +86,7 @@ export type CustomerRow = {
   updated_at: string;
 };
 
-export type ClientProjectStatus = "Planning" | "In Progress" | "Review" | "Completed" | "On Hold" | "Cancelled";
+export type ClientProjectStatus = PipelineStatus;
 
 export type ClientProjectRow = {
   id: string;

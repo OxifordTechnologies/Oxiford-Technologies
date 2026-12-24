@@ -37,10 +37,17 @@ export function Badge({
 export function statusTone(status: string): BadgeTone {
   switch (status) {
     case "New":
+    case "New Enquiry":
     case "Planning":
     case "Lead":
     case "Draft":
       return "blue";
+    case "Requirements & Discussion":
+    case "Model / Prototype":
+    case "In Discussion":
+    case "Proposal Sent":
+      return "purple";
+    case "Quotation & Approval":
     case "Contacted":
     case "In Progress":
     case "Sent":
@@ -48,6 +55,10 @@ export function statusTone(status: string): BadgeTone {
     case "Partially Paid":
     case "On Hold":
       return "amber";
+    case "Development":
+      return "cyan";
+    case "Deployment & Delivery":
+    case "Maintenance & Support":
     case "Converted":
     case "Completed":
     case "Active":
@@ -61,9 +72,9 @@ export function statusTone(status: string): BadgeTone {
     case "Overdue":
     case "Expired":
       return "red";
-    case "In Discussion":
-    case "Proposal Sent":
-      return "purple";
+    case "Archived":
+    case "Inactive":
+      return "neutral";
     default:
       return "neutral";
   }

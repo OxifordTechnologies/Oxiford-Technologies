@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminCardClass, adminInputClass, formatCurrency, formatShortDate } from "@/lib/admin/format";
-import { customerStatuses } from "@/lib/validation/admin";
+import { inactivePipelineStatuses, mainPipelineStages } from "@/lib/validation/admin";
 import type { ClientProjectRow, CustomerRow, CustomerStatus, EnquiryRow, InvoiceRow, MediaAssetRow, QuotationRow } from "@/types/admin";
 import { Badge, statusTone } from "@/components/admin/ui/badge";
+import { StageTracker } from "@/components/admin/ui/stage-tracker";
 import { useToast } from "@/components/admin/ui/toast-context";
 
 export function CustomerDetailClient({
@@ -100,6 +101,8 @@ export function CustomerDetailClient({
         )}
       </div>
 
+      <StageTracker status={form.status} onSelect={(next) => setForm((f) => ({ ...f, status: next }))} />
+
       <div className="grid gap-6 lg:grid-cols-3">
         <form onSubmit={handleSave} className={`${adminCardClass} space-y-4 p-6 lg:col-span-2`}>
           <h2 className="text-base font-semibold">Customer Details</h2>
@@ -112,7 +115,12 @@ export function CustomerDetailClient({
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-500">Status</label>
               <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as CustomerStatus })} className={adminInputClass}>
-                {customerStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                <optgroup label="Main Stages (1–7)">
+                  {mainPipelineStages.map((s) => <option key={s.value} value={s.value}>{s.step}. {s.value}</option>)}
+                </optgroup>
+                <optgroup label="Inactive Statuses">
+                  {inactivePipelineStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                </optgroup>
               </select>
             </div>
           </div>

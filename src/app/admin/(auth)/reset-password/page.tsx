@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, KeyRound, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
@@ -40,26 +40,22 @@ export default function ResetPasswordPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center gap-2.5">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
-          <KeyRound className="size-4.5" aria-hidden />
-        </span>
-        <div>
-          <h1 className="text-lg font-semibold text-white">Choose a new password</h1>
-          <p className="text-xs text-softwhite/65">Minimum 8 characters</p>
-        </div>
+      <div className="mb-6">
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-white">New password</h2>
+        <p className="mt-1.5 text-sm text-sky-100/70">Choose a strong password (minimum 8 characters).</p>
       </div>
 
       {error && (
-        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-100">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+        <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-100">
+          <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-300" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label htmlFor="new-password" className="block text-xs font-medium text-softwhite/80">
+          <label htmlFor="new-password" className="flex items-center gap-1.5 text-xs font-medium text-sky-100/90">
+            <Lock className="size-3.5 text-sky-200/80" aria-hidden />
             New password
           </label>
           <input
@@ -69,11 +65,13 @@ export default function ResetPasswordPage() {
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 block w-full rounded-xl border border-white/15 bg-midnight/70 px-4 py-2.5 text-sm text-white focus:border-cyan focus:outline-none focus:ring-4 focus:ring-cyan/15"
+            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
+            placeholder="Minimum 8 characters"
           />
         </div>
         <div>
-          <label htmlFor="confirm-password" className="block text-xs font-medium text-softwhite/80">
+          <label htmlFor="confirm-password" className="flex items-center gap-1.5 text-xs font-medium text-sky-100/90">
+            <Lock className="size-3.5 text-sky-200/80" aria-hidden />
             Confirm new password
           </label>
           <input
@@ -83,13 +81,14 @@ export default function ResetPasswordPage() {
             minLength={8}
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
-            className="mt-1.5 block w-full rounded-xl border border-white/15 bg-midnight/70 px-4 py-2.5 text-sm text-white focus:border-cyan focus:outline-none focus:ring-4 focus:ring-cyan/15"
+            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
+            placeholder="Re-enter password"
           />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-semibold text-midnight transition hover:bg-white disabled:opacity-50"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00c6ff] via-[#0095ff] to-[#1a6dff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,149,255,0.4)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50"
         >
           {loading ? <><Loader2 className="size-4 animate-spin" /> Updating…</> : "Update password"}
         </button>

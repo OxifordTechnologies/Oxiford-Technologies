@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus, Search, Users } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatShortDate } from "@/lib/admin/format";
-import { customerStatuses } from "@/lib/validation/admin";
+import { inactivePipelineStatuses, mainPipelineStages } from "@/lib/validation/admin";
 import type { CustomerRow, CustomerStatus } from "@/types/admin";
 import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
@@ -18,7 +18,7 @@ const blank = {
   phone: "",
   website: "",
   address: "",
-  status: "Active" as CustomerStatus,
+  status: "New Enquiry" as CustomerStatus,
   notes: "",
 };
 
@@ -97,8 +97,13 @@ export function CustomersClient() {
           />
         </div>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={adminInputClass}>
-          <option value="">All statuses</option>
-          {customerStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+          <option value="">All stages &amp; statuses</option>
+          <optgroup label="Main Stages (1–7)">
+            {mainPipelineStages.map((s) => <option key={s.value} value={s.value}>{s.step}. {s.value}</option>)}
+          </optgroup>
+          <optgroup label="Inactive Statuses">
+            {inactivePipelineStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+          </optgroup>
         </select>
       </div>
 
@@ -181,7 +186,12 @@ export function CustomersClient() {
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Status</label>
               <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as CustomerStatus })} className={adminInputClass}>
-                {customerStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                <optgroup label="Main Stages (1–7)">
+                  {mainPipelineStages.map((s) => <option key={s.value} value={s.value}>{s.step}. {s.value}</option>)}
+                </optgroup>
+                <optgroup label="Inactive Statuses">
+                  {inactivePipelineStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                </optgroup>
               </select>
             </div>
           </div>

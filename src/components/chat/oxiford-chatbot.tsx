@@ -1,10 +1,42 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import type { ChatLink } from "@/lib/chat/engine";
+
+function BotAvatar({ className = "size-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      {/* Antenna */}
+      <path d="M20 7.5V12" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="20" cy="6" r="2.6" fill="#00A8F0" />
+      {/* Ear caps */}
+      <rect x="4.5" y="18.5" width="3.5" height="9" rx="1.75" fill="#00A8F0" />
+      <rect x="32" y="18.5" width="3.5" height="9" rx="1.75" fill="#00A8F0" />
+      {/* Rounded robot head */}
+      <rect x="8" y="12" width="24" height="21" rx="8.5" fill="#FFFFFF" />
+      {/* Dark visor */}
+      <rect x="11.5" y="16.5" width="17" height="10.5" rx="4.5" fill="#07132B" />
+      {/* Glowing cyan eyes */}
+      <circle cx="16.2" cy="21.5" r="2.2" fill="#00A8F0" />
+      <circle cx="23.8" cy="21.5" r="2.2" fill="#00A8F0" />
+      {/* Minimal friendly smile */}
+      <path
+        d="M17.2 29.3C18 30.2 19 30.6 20 30.6C21 30.6 22 30.2 22.8 29.3"
+        stroke="#0B57C9"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 type Message = {
   id: string;
@@ -207,11 +239,11 @@ export function OxifordChatbot() {
               />
               <div className="relative flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-md ring-2 ring-cyan/40">
-                    <Image src="/logo/oxiford-mark.png" alt="Oxiford" width={32} height={28} className="size-7 object-contain" />
+                  <div className="relative flex size-10 shrink-0 items-center justify-center rounded-2xl bg-navy/90 ring-1 ring-white/15">
+                    <BotAvatar className="size-8.5" />
                     <span
                       aria-hidden
-                      className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-midnight bg-emerald-400"
+                      className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-midnight bg-emerald-400"
                     />
                   </div>
                   <div>
@@ -263,8 +295,8 @@ export function OxifordChatbot() {
                 return (
                   <div key={msg.id} className="flex flex-col items-start gap-2">
                     <div className="flex max-w-[94%] items-end gap-2">
-                      <span className="mb-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-navy/10 bg-white p-1 shadow-2xs">
-                        <Image src="/logo/oxiford-mark.png" alt="" width={18} height={16} className="size-4 object-contain" />
+                      <span className="mb-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-navy shadow-2xs">
+                        <BotAvatar className="size-5" />
                       </span>
                       <div className="rounded-2xl rounded-bl-sm border border-navy/10 bg-white px-3.5 py-2.5 text-charcoal shadow-[0_2px_12px_rgba(11,31,74,0.06)]">
                         <MessageText text={msg.text} />
@@ -325,8 +357,8 @@ export function OxifordChatbot() {
 
               {loading && (
                 <div className="flex items-end gap-2">
-                  <span className="mb-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-navy/10 bg-white p-1 shadow-2xs">
-                    <Image src="/logo/oxiford-mark.png" alt="" width={18} height={16} className="size-4 object-contain" />
+                  <span className="mb-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-navy shadow-2xs">
+                    <BotAvatar className="size-5" />
                   </span>
                   <div className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-sm border border-navy/10 bg-white px-4 py-3 shadow-sm">
                     <span className="size-1.5 animate-bounce rounded-full bg-navy [animation-delay:-0.2s]" />
@@ -391,31 +423,20 @@ export function OxifordChatbot() {
           )}
         </AnimatePresence>
 
-        {/* Gradient-ringed Brand Orb Launcher */}
+        {/* Clean Minimal AI Robot Launcher */}
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? "Close Oxiford chat assistant" : "Open Oxiford chat assistant"}
-          className="group relative flex size-14 items-center justify-center rounded-full bg-gradient-to-tr from-navy via-blue to-cyan p-[2.5px] shadow-[0_12px_30px_rgba(7,19,43,0.35)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,168,240,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan"
+          className="relative flex size-14 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_12px_28px_rgba(7,19,43,0.28)] ring-1 ring-white/15 transition duration-200 hover:-translate-y-0.5 hover:bg-blue focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan"
         >
-          <span className="flex size-full items-center justify-center rounded-full bg-midnight text-white transition group-hover:bg-navy">
-            {open ? (
-              <X className="size-5.5 text-cyan" />
-            ) : (
-              <span className="flex size-9 items-center justify-center rounded-full bg-white p-1.5 shadow-inner">
-                <Image src="/logo/oxiford-mark.png" alt="" width={28} height={24} className="size-6 object-contain" />
-              </span>
-            )}
-          </span>
+          {open ? <X className="size-5.5" /> : <BotAvatar className="size-11" />}
           {!open && (
             <span
               aria-hidden
-              className="absolute right-0.5 top-0.5 flex size-3.5 items-center justify-center"
-            >
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-cyan opacity-60" />
-              <span className="relative inline-flex size-2.5 rounded-full border-2 border-midnight bg-emerald-400" />
-            </span>
+              className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-400"
+            />
           )}
         </button>
       </div>

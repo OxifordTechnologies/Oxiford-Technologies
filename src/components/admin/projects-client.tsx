@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Archive, Briefcase, Plus, Search } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatCurrency, formatShortDate } from "@/lib/admin/format";
-import { clientProjectStatuses } from "@/lib/validation/admin";
+import { inactivePipelineStatuses, mainPipelineStages } from "@/lib/validation/admin";
 import type { ClientProjectRow, ClientProjectStatus } from "@/types/admin";
 import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
@@ -18,7 +18,7 @@ const blank = {
   customer_id: "",
   description: "",
   requirements: "",
-  status: "Planning" as ClientProjectStatus,
+  status: "New Enquiry" as ClientProjectStatus,
   progress: 0,
   budget: "",
   currency: "INR",
@@ -108,8 +108,13 @@ export function ProjectsClient({ customers }: { customers: CustomerOption[] }) {
           />
         </div>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={adminInputClass}>
-          <option value="">All statuses</option>
-          {clientProjectStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+          <option value="">All stages &amp; statuses</option>
+          <optgroup label="Main Stages (1–7)">
+            {mainPipelineStages.map((s) => <option key={s.value} value={s.value}>{s.step}. {s.value}</option>)}
+          </optgroup>
+          <optgroup label="Inactive Statuses">
+            {inactivePipelineStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+          </optgroup>
         </select>
       </div>
 
@@ -185,7 +190,12 @@ export function ProjectsClient({ customers }: { customers: CustomerOption[] }) {
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Status</label>
               <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as ClientProjectStatus })} className={adminInputClass}>
-                {clientProjectStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                <optgroup label="Main Stages (1–7)">
+                  {mainPipelineStages.map((s) => <option key={s.value} value={s.value}>{s.step}. {s.value}</option>)}
+                </optgroup>
+                <optgroup label="Inactive Statuses">
+                  {inactivePipelineStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
+                </optgroup>
               </select>
             </div>
             <div>

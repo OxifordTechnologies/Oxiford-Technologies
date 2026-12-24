@@ -42,14 +42,14 @@ export function Modal({
       aria-modal="true"
       aria-label={title}
     >
-      <div className="absolute inset-0 bg-midnight/60 backdrop-blur-xs" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-midnight/40 backdrop-blur-xs" onClick={onClose} aria-hidden />
       <div
         className={cn(
-          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-navy",
+          "relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-mist bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900",
           width,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4 dark:border-white/10">
+        <div className="flex items-start justify-between gap-4 border-b border-mist px-6 py-4 dark:border-zinc-800">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
             {subtitle && <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}

@@ -79,16 +79,16 @@ export async function apiJson<T = unknown>(
 }
 
 export const adminInputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition placeholder:text-slate-400 focus:border-blue focus:outline-none focus:ring-4 focus:ring-blue/10 dark:border-white/10 dark:bg-midnight/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-cyan dark:focus:ring-cyan/15";
+  "w-full rounded-xl border border-mist bg-paper/70 px-3.5 py-2.5 text-sm text-charcoal transition placeholder:text-charcoal/40 focus:border-blue focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-cyan dark:focus:ring-cyan/15";
 
 export const adminBtnPrimary =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue px-4 py-2 text-sm font-semibold text-white transition hover:bg-navy disabled:cursor-not-allowed disabled:opacity-60 dark:bg-cyan dark:text-midnight dark:hover:bg-cyan/90";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white";
 
 export const adminBtnSecondary =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-mist bg-white px-4 py-2 text-sm font-medium text-charcoal transition hover:bg-paper disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800";
 
 export const adminBtnDanger =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const adminCardClass =
-  "rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-white/10 dark:bg-navy/70";
+  "rounded-2xl border border-mist bg-white shadow-[0_1px_3px_rgba(11,31,74,0.04)] dark:border-zinc-800 dark:bg-zinc-900";

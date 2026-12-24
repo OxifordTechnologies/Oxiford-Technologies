@@ -24,7 +24,7 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
       company_name: enquiry.company || null,
       email: enquiry.email,
       phone: enquiry.phone || null,
-      status: "Lead",
+      status: "New Enquiry",
       notes: `Converted from enquiry (${enquiry.project_type}): ${enquiry.message.slice(0, 400)}`,
       source_enquiry_id: enquiry.id,
       created_by: auth.user.userId,

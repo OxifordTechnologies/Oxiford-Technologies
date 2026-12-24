@@ -36,8 +36,35 @@ export const enquiryNoteSchema = z.object({
   note: z.string().trim().min(1, "Note cannot be empty.").max(4000),
 });
 
+// ── Shared 7-Stage Pipeline + 4 Inactive Statuses ──
+export const mainPipelineStages = [
+  { value: "New Enquiry", step: 1, description: "Customer contacts your company." },
+  { value: "Requirements & Discussion", step: 2, description: "Understand requirements and discuss pricing." },
+  { value: "Model / Prototype", step: 3, description: "Build and present a sample design or prototype." },
+  { value: "Quotation & Approval", step: 4, description: "Finalize pricing, scope, and customer confirmation." },
+  { value: "Development", step: 5, description: "Design, coding, testing, and revisions." },
+  { value: "Deployment & Delivery", step: 6, description: "Publish the product, receive final payment, and hand over." },
+  { value: "Maintenance & Support", step: 7, description: "Ongoing support, upgrades, and future business." },
+] as const;
+
+export const inactivePipelineStatuses = ["On Hold", "Rejected", "Cancelled", "Archived"] as const;
+
+export const pipelineStatuses = [
+  "New Enquiry",
+  "Requirements & Discussion",
+  "Model / Prototype",
+  "Quotation & Approval",
+  "Development",
+  "Deployment & Delivery",
+  "Maintenance & Support",
+  "On Hold",
+  "Rejected",
+  "Cancelled",
+  "Archived",
+] as const;
+
 // ── Customers ──
-export const customerStatuses = ["Lead", "Active", "Inactive", "Archived"] as const;
+export const customerStatuses = pipelineStatuses;
 export const customerSchema = z.object({
   full_name: z.string().trim().min(2, "Customer name is required.").max(140),
   company_name: z.string().trim().max(140).optional().or(z.literal("")),
@@ -45,18 +72,18 @@ export const customerSchema = z.object({
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   website: optionalUrl,
   address: z.string().trim().max(500).optional().or(z.literal("")),
-  status: z.enum(customerStatuses).default("Active"),
+  status: z.enum(customerStatuses).default("New Enquiry"),
   notes: z.string().trim().max(5000).optional().or(z.literal("")),
 });
 
 // ── Client Projects ──
-export const clientProjectStatuses = ["Planning", "In Progress", "Review", "Completed", "On Hold", "Cancelled"] as const;
+export const clientProjectStatuses = pipelineStatuses;
 export const clientProjectSchema = z.object({
   customer_id: uuidSchema.nullable().optional().or(z.literal("")),
   title: z.string().trim().min(2, "Project title is required.").max(160),
   description: z.string().trim().max(5000).optional().or(z.literal("")),
   requirements: z.string().trim().max(10000).optional().or(z.literal("")),
-  status: z.enum(clientProjectStatuses).default("Planning"),
+  status: z.enum(clientProjectStatuses).default("New Enquiry"),
   progress: z.coerce.number().int().min(0).max(100).default(0),
   budget: z.union([z.coerce.number().min(0).max(999999999), z.literal(""), z.null()]).optional(),
   currency: z.string().trim().min(3).max(6).default("INR"),

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
-import { ArrowDown, Code2 } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { HeroVisual } from "./hero-visual";
 
@@ -56,7 +56,6 @@ export function Hero() {
   const backgroundOpacity = useTransform(animationProgressValue, (value) => cinematic && !wideScreen
     ? 1 - ease((animationProgress(value) - 0.78) / 0.12)
     : 1);
-  const badgeOpacity = useTransform(animationProgressValue, (value) => cinematic ? 1 - ease((animationProgress(value) - 0.12) / 0.24) : 1);
   const laptopFade = useTransform(smoothProgress, (value) => cinematic && !wideScreen ? ease((animationProgress(value) - 0.58) / 0.2) : 0);
   const markReveal = useTransform(smoothProgress, (value) => cinematic ? ease((animationProgress(value) - 0.58) / 0.2) : 0);
   const markRotation = useTransform(smoothProgress, (value) => cinematic
@@ -145,10 +144,6 @@ export function Hero() {
           >
             <motion.div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" style={{ opacity: backgroundOpacity }} />
             <HeroVisual laptopFade={laptopFade} markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
-            <motion.div className="pointer-events-none absolute left-0 top-[15%] hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 shadow-xl shadow-navy/10 backdrop-blur-md sm:flex" style={{ opacity: badgeOpacity }}>
-              <span className="flex size-10 items-center justify-center rounded-xl bg-blue/5 text-blue"><Code2 aria-hidden className="size-5" /></span>
-              <span><span className="block text-sm font-semibold text-navy">Modern web stack</span><span className="block text-xs text-charcoal/60">Next.js · React · TypeScript</span></span>
-            </motion.div>
           </motion.div>
         </motion.div>
         <motion.div

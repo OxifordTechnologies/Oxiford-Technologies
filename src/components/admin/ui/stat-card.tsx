@@ -28,8 +28,8 @@ export function StatCard({
   const body = (
     <div
       className={cn(
-        "group flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition dark:border-white/10 dark:bg-navy/70",
-        href && "hover:-translate-y-0.5 hover:border-blue/30 hover:shadow-md dark:hover:border-cyan/40",
+        "group flex h-full flex-col justify-between rounded-2xl border border-mist bg-white p-5 shadow-[0_1px_3px_rgba(11,31,74,0.04)] transition dark:border-zinc-800 dark:bg-zinc-900",
+        href && "hover:-translate-y-0.5 hover:border-blue/30 hover:shadow-md dark:hover:border-zinc-700",
       )}
     >
       <div className="flex items-start justify-between gap-3">

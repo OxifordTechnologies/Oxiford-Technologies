@@ -53,8 +53,18 @@ export default async function AdminOverviewPage() {
       .from("client_projects")
       .select("id", { count: "exact", head: true })
       .eq("is_archived", false)
-      .in("status", ["Planning", "In Progress", "Review", "On Hold"]),
-    supabase.from("client_projects").select("id", { count: "exact", head: true }).eq("status", "Completed"),
+      .in("status", [
+        "New Enquiry",
+        "Requirements & Discussion",
+        "Model / Prototype",
+        "Quotation & Approval",
+        "Development",
+        "On Hold",
+      ]),
+    supabase
+      .from("client_projects")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["Deployment & Delivery", "Maintenance & Support"]),
     supabase.from("invoices").select("total_amount,amount_paid,status"),
     supabase.from("payments").select("amount,payment_date"),
     supabase.from("enquiries").select("created_at").order("created_at", { ascending: false }).limit(2000),

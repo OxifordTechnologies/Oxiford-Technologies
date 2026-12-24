@@ -46,10 +46,13 @@ describe("admin Zod schemas", () => {
     expect(enquiryUpdateSchema.safeParse({ status: "Converted", is_read: true }).success).toBe(true);
     expect(enquiryUpdateSchema.safeParse({ status: "Invalid" }).success).toBe(false);
 
-    expect(customerSchema.safeParse({ full_name: "Acme Corp", email: "info@acme.com", status: "Active" }).success).toBe(true);
+    expect(customerSchema.safeParse({ full_name: "Acme Corp", email: "info@acme.com", status: "Requirements & Discussion" }).success).toBe(true);
+    expect(customerSchema.safeParse({ full_name: "Acme Corp", status: "OldInvalid" }).success).toBe(false);
     expect(customerSchema.safeParse({ full_name: "A" }).success).toBe(false);
 
-    expect(clientProjectSchema.safeParse({ title: "ERP Portal", status: "In Progress", progress: 45 }).success).toBe(true);
+    expect(clientProjectSchema.safeParse({ title: "ERP Portal", status: "Development", progress: 45 }).success).toBe(true);
+    expect(clientProjectSchema.safeParse({ title: "ERP Portal", status: "Maintenance & Support", progress: 100 }).success).toBe(true);
+    expect(clientProjectSchema.safeParse({ title: "ERP Portal", status: "On Hold", progress: 30 }).success).toBe(true);
     expect(clientProjectSchema.safeParse({ title: "ERP Portal", progress: 150 }).success).toBe(false);
   });
 

@@ -14,7 +14,7 @@ export async function POST() {
       .from("client_projects")
       .select("id,title,deadline,status")
       .eq("is_archived", false)
-      .not("status", "in", "(Completed,Cancelled)")
+      .not("status", "in", '("Deployment & Delivery","Maintenance & Support","Rejected","Cancelled","Archived")')
       .gte("deadline", today)
       .lte("deadline", sevenDays),
     auth.supabase

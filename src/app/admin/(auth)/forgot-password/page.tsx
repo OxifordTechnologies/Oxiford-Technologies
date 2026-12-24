@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, Loader2, Mail } from "lucide-react";
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
@@ -29,36 +29,35 @@ export default function ForgotPasswordPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center gap-2.5">
-        <span className="flex size-9 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
-          <Mail className="size-4.5" aria-hidden />
-        </span>
-        <div>
-          <h1 className="text-lg font-semibold text-white">Reset password</h1>
-          <p className="text-xs text-softwhite/65">We will email you a secure recovery link</p>
-        </div>
+      <div className="mb-6">
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-white">Reset password</h2>
+        <p className="mt-1.5 text-sm text-sky-100/70">We will email you a secure recovery link.</p>
       </div>
 
       {sent ? (
         <div className="space-y-4">
-          <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm text-emerald-100">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-300" />
             <span>Check your inbox for a password reset link.</span>
           </div>
-          <Link href="/admin/login" className="block text-center text-sm font-medium text-cyan hover:underline">
-            Return to sign in
+          <Link
+            href="/admin/login"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-sky-200/20 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-sky-100/90 transition hover:border-cyan/45 hover:bg-white/[0.09] hover:text-white"
+          >
+            <ArrowLeft className="size-4" aria-hidden /> Return to sign in
           </Link>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-4">
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-100">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <div className="flex items-start gap-2 rounded-xl border border-red-400/35 bg-red-500/15 px-3.5 py-2.5 text-xs text-red-100">
+              <AlertCircle className="mt-0.5 size-4 shrink-0 text-red-300" />
               <span>{error}</span>
             </div>
           )}
           <div>
-            <label htmlFor="reset-email" className="block text-xs font-medium text-softwhite/80">
+            <label htmlFor="reset-email" className="flex items-center gap-1.5 text-xs font-medium text-sky-100/90">
+              <Mail className="size-3.5 text-sky-200/80" aria-hidden />
               Account email
             </label>
             <input
@@ -67,19 +66,22 @@ export default function ForgotPasswordPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 block w-full rounded-xl border border-white/15 bg-midnight/70 px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-cyan focus:outline-none focus:ring-4 focus:ring-cyan/15"
+              className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
               placeholder="oxifordtechnologies@gmail.com"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-cyan px-4 py-2.5 text-sm font-semibold text-midnight transition hover:bg-white disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00c6ff] via-[#0095ff] to-[#1a6dff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(0,149,255,0.4)] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50"
           >
             {loading ? <><Loader2 className="size-4 animate-spin" /> Sending…</> : "Send reset link"}
           </button>
-          <Link href="/admin/login" className="block text-center text-xs text-softwhite/70 hover:text-cyan">
-            ← Back to sign in
+          <Link
+            href="/admin/login"
+            className="flex items-center justify-center gap-1.5 pt-1 text-xs font-medium text-sky-100/70 transition hover:text-cyan"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden /> Back to sign in
           </Link>
         </form>
       )}
