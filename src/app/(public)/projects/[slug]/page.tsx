@@ -72,10 +72,9 @@ export default async function ProjectPage({ params }: Props) {
               <div className="rounded-3xl border border-mist bg-paper p-6"><h2 className="text-lg font-semibold text-navy">Technology</h2>
                 <div className="mt-3 flex flex-wrap gap-2">{p.tech.map((item) => <span key={item} className="rounded-full border border-blue/15 bg-white px-3 py-1 text-sm text-blue">{item}</span>)}</div></div>
             )}
-            {(p.demoUrl || p.repositoryUrl || p.projectUrl) && (
+            {(p.demoUrl || p.projectUrl) && (
               <div className="flex flex-wrap gap-3">
                 {p.demoUrl && <a href={p.demoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full bg-navy px-4 text-sm font-semibold text-white transition hover:bg-blue">Live demo ↗</a>}
-                {p.repositoryUrl && <a href={p.repositoryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-navy/20 px-4 text-sm font-semibold text-navy transition hover:border-blue hover:text-blue">GitHub ↗</a>}
                 {p.projectUrl && <a href={p.projectUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center rounded-full border border-navy/20 px-4 text-sm font-semibold text-navy transition hover:border-blue hover:text-blue">Project site ↗</a>}
               </div>
             )}

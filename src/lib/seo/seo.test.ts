@@ -120,12 +120,13 @@ describe("structured-data helpers", () => {
       features: ["Courses"],
       tech: ["Python", "Django"],
       image: "/images/oxiford-laptop-hq.png",
+      demoUrl: "https://skillera.example.com",
       repositoryUrl: "https://github.com/anwarshans/Skillera",
     });
     expect(project["@type"]).toBe("CreativeWork");
     expect(project.url).toBe(`${BASE}/projects/skillera`);
     expect(project.image).toBe(`${BASE}/images/oxiford-laptop-hq.png`);
-    expect(project.sameAs).toEqual(["https://github.com/anwarshans/Skillera"]);
+    expect(project.sameAs).toEqual(["https://skillera.example.com"]);
 
     const article = buildArticleJsonLd({
       slug: "launch-post",

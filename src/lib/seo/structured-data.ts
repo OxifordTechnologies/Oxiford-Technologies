@@ -185,7 +185,7 @@ export function buildIndustriesJsonLd(items: Industry[]): Record<string, unknown
 
 export function buildProjectJsonLd(project: Project): Record<string, unknown> {
   const url = toAbsoluteUrl(`/projects/${project.slug}`);
-  const sameAs = [project.demoUrl, project.projectUrl, project.repositoryUrl].filter(
+  const sameAs = [project.demoUrl, project.projectUrl].filter(
     (link): link is string => Boolean(link && /^https?:\/\//i.test(link)),
   );
 

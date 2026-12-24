@@ -20,14 +20,31 @@ export function Header() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  function handleHomeClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    setOpen(false);
+    if (pathname === "/") {
+      e.preventDefault();
+      if (window.location.hash) {
+        window.history.replaceState(null, "", "/");
+      }
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+
   return (
     <header className="sticky top-0 z-50 border-b border-mist/80 bg-white/85 shadow-[0_8px_28px_rgba(11,31,74,0.06)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1840px] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-10">
-        <Logo />
+        <Logo onClick={handleHomeClick} />
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {nav.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn("relative rounded-full px-4 py-2 text-sm font-medium text-charcoal/75 transition-colors hover:bg-blue/5 hover:text-blue", isActive(item.href) && "bg-blue/5 text-blue")}>
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={item.href === "/" ? handleHomeClick : undefined}
+              aria-current={isActive(item.href) ? "page" : undefined}
+              className={cn("relative rounded-full px-4 py-2 text-sm font-medium text-charcoal/75 transition-colors hover:bg-blue/5 hover:text-blue", isActive(item.href) && "bg-blue/5 text-blue")}
+            >
               {item.label}
               {isActive(item.href) && (
                 <motion.span layoutId="nav-active" className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-cyan" />
@@ -49,7 +66,11 @@ export function Header() {
             <ul className="divide-y divide-mist">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className={cn("flex min-h-14 items-center text-xl font-medium text-charcoal", isActive(item.href) && "text-blue")}>
+                  <Link
+                    href={item.href}
+                    onClick={item.href === "/" ? handleHomeClick : undefined}
+                    className={cn("flex min-h-14 items-center text-xl font-medium text-charcoal", isActive(item.href) && "text-blue")}
+                  >
                     {item.label}
                   </Link>
                 </li>
