@@ -6,6 +6,11 @@ import { getSiteSettings } from "@/services/settings";
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings();
   const socialLinks = Object.values(settings.social).filter((url) => url.startsWith("https://"));
+  const alternateNames = [
+    "Oxiford",
+    "Oxiford Technologies Private Limited",
+    "Oxiford Technologies Pvt Ltd",
+  ];
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -13,6 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
         "@type": "Organization",
         "@id": `${site.url}/#organization`,
         name: site.name,
+        alternateName: alternateNames,
         url: site.url,
         logo: `${site.url}/logo/oxiford-mark.png`,
         email: settings.email,
@@ -29,6 +35,7 @@ export default async function PublicLayout({ children }: { children: React.React
         "@type": "WebSite",
         "@id": `${site.url}/#website`,
         name: site.name,
+        alternateName: alternateNames,
         url: site.url,
         inLanguage: "en-IN",
         publisher: { "@id": `${site.url}/#organization` },
