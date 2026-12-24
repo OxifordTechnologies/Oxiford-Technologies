@@ -1,5 +1,5 @@
-"use client";
 import { BarChart3 } from "lucide-react";
+import { formatCurrency } from "@/lib/admin/format";
 import type { MonthlyPoint } from "@/types/admin";
 import { EmptyState } from "./empty-state";
 
@@ -7,14 +7,16 @@ export function BarChart({
   data,
   color = "#0b57c9",
   darkColor = "#00a8f0",
-  formatValue = (v) => String(v),
+  valueFormat = "number",
+  currency = "INR",
   emptyTitle = "No data yet",
   emptyDescription = "Data will appear here once records are created.",
 }: {
   data: MonthlyPoint[];
   color?: string;
   darkColor?: string;
-  formatValue?: (v: number) => string;
+  valueFormat?: "number" | "currency";
+  currency?: string;
   emptyTitle?: string;
   emptyDescription?: string;
 }) {
@@ -32,7 +34,7 @@ export function BarChart({
             <div key={point.label} className="group flex flex-1 flex-col items-center gap-2">
               <div className="relative flex h-40 w-full max-w-12 items-end justify-center">
                 <span className="pointer-events-none absolute -top-6 rounded-md bg-navy px-1.5 py-0.5 text-[11px] font-medium text-white opacity-0 shadow-sm transition group-hover:opacity-100 dark:bg-cyan dark:text-midnight">
-                  {formatValue(point.value)}
+                  {valueFormat === "currency" ? formatCurrency(point.value, currency) : String(point.value)}
                 </span>
                 <div
                   className="w-full rounded-t-lg transition-all duration-300 group-hover:opacity-90"

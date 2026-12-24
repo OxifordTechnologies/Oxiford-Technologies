@@ -175,7 +175,7 @@ export default async function AdminOverviewPage() {
             <BarChart
               data={monthlyRevenue}
               color="#059669"
-              formatValue={(v) => formatCurrency(v)}
+              valueFormat="currency"
               emptyTitle="No payment records yet"
               emptyDescription="Revenue appears here automatically once invoice payments are recorded."
             />

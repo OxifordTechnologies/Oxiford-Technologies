@@ -29,11 +29,15 @@ async function resolveDashboardUser(): Promise<
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { status: "unauthenticated" };
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, is_active, full_name, email, theme_preference")
     .eq("id", user.id)
     .maybeSingle();
+
+  if (profileError) {
+    console.error("[auth] profiles lookup failed:", profileError.message);
+  }
 
   if (!profile || !profile.is_active || (profile.role !== "admin" && profile.role !== "staff")) {
     return { status: "unauthorized" };

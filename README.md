@@ -31,7 +31,8 @@ Requires Node 20.9+.
    5. `supabase/migrations/0005_mobile_app_service.sql`
    6. `supabase/migrations/0006_admin_dashboard_schema.sql`
    7. `supabase/migrations/0007_admin_dashboard_rls_and_storage.sql`
-   8. `supabase/seed.sql` (idempotent; safe to re-run)
+   8. `supabase/migrations/0008_role_grants.sql`
+   9. `supabase/seed.sql` (idempotent; safe to re-run)
 
 This creates two Storage buckets:
 - `site-media` — public read, staff/admin upload, admin delete (5 MB max; JPEG/PNG/WebP/AVIF).
