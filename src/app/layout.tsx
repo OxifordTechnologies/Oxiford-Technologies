@@ -1,50 +1,76 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Figtree } from "next/font/google";
 import { site } from "@/data/site";
+import { DEFAULT_SOCIAL_IMAGE, toAbsoluteUrl } from "@/lib/seo/metadata";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
+const defaultTitle = "Oxiford Technologies | Web Development & Custom Software Solutions";
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Oxiford Technologies | Web Development & Software Solutions", template: "%s | Oxiford Technologies" },
-  description:
-    "Oxiford Technologies builds professional websites, custom software, mobile applications and business automation solutions for businesses in Kerala and across India.",
+  title: { default: defaultTitle, template: "%s | Oxiford Technologies" },
+  description: site.description,
   applicationName: site.name,
+  keywords: [
+    "Oxiford Technologies",
+    "Oxiford",
+    "web development Kerala",
+    "software development company Kerala",
+    "custom software India",
+    "web applications",
+    "mobile app development",
+    "SaaS development",
+    "business automation",
+    "Next.js development",
+  ],
+  authors: [{ name: site.founder.name, url: toAbsoluteUrl("/about") }],
+  creator: site.name,
+  publisher: site.name,
+  category: "Technology",
   verification: { google: "qq3f3wvo9dlPBddcs2r3I56959rhh99FbRht52KWW0Y" },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: site.name,
-    title: "Oxiford Technologies | Web Development & Software Solutions",
-    description:
-      "Professional websites, custom software, mobile applications and business automation for businesses in Kerala and across India.",
+    title: defaultTitle,
+    description: site.description,
     url: site.url,
     images: [
       {
-        url: "/images/oxiford-laptop-hq.png",
-        width: 1495,
-        height: 1052,
-        alt: "Oxiford Technologies digital solutions displayed on a laptop",
+        ...DEFAULT_SOCIAL_IMAGE,
+        url: toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE.url),
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Oxiford Technologies | Web Development & Software Solutions",
-    description:
-      "Professional websites, custom software, mobile applications and business automation for businesses in Kerala and across India.",
-    images: ["/images/oxiford-laptop-hq.png"],
+    title: defaultTitle,
+    description: site.description,
+    images: [toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE.url)],
   },
   icons: {
     icon: [
       { url: "/favicon.ico" },
       { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icons/icon-64.png", sizes: "64x64", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/icons/icon-192.png",
+    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
 };
 

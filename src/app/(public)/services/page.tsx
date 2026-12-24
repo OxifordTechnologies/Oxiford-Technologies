@@ -4,14 +4,18 @@ import { Section } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
 import { ServiceIcon } from "@/components/ui/service-icon";
 import { CtaBand } from "@/components/sections/home-sections";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getServices } from "@/services/services";
 import { getProjects } from "@/services/projects";
-import { site } from "@/data/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildServicesJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
+
+const pageTitle = "Web & Software Development Services in Kerala";
+const pageDescription = "Website development, custom software, web applications, SaaS and business automation for startups and businesses in Kerala and across India.";
 
 export const metadata = createPageMetadata({
-  title: "Web & Software Development Services in Kerala",
-  description: "Website development, custom software, web applications, SaaS and business automation for startups and businesses in Kerala and across India.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/services",
 });
 
@@ -19,20 +23,6 @@ export const revalidate = 300;
 
 export default async function ServicesPage() {
   const [services, projects] = await Promise.all([getServices(), getProjects()]);
-  const servicesJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": services.map((service) => ({
-      "@type": "Service",
-      name: service.title,
-      description: service.description,
-      provider: { "@id": `${site.url}/#organization` },
-      areaServed: [
-        { "@type": "AdministrativeArea", name: "Kerala" },
-        { "@type": "Country", name: "India" },
-      ],
-      url: `${site.url}/services#${service.slug}`,
-    })),
-  };
   return (
     <>
       <PageHero title="Web & Software Development Services" text="Website development, custom software, web applications and business automation for startups and businesses in Kerala and across India." />
@@ -71,7 +61,20 @@ export default async function ServicesPage() {
         </Section>
       ))}
       <CtaBand />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesJsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd
+        data={[
+          buildWebPageJsonLd({
+            name: pageTitle,
+            description: pageDescription,
+            path: "/services",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Services", path: "/services" },
+          ]),
+          buildServicesJsonLd(services),
+        ]}
+      />
     </>
   );
 }

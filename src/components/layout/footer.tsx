@@ -14,8 +14,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <div className="inline-block rounded-2xl bg-white p-3 shadow-lg shadow-black/10">
             <Image src="/logo/oxiford-full.jpg" alt="Oxiford Technologies — Innovate. Develop. Deliver." width={1254} height={1254} className="h-28 w-auto" />
           </div>
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-softwhite/70">
-            Websites, web applications and custom software that turn business ideas into practical digital solutions.
+          <p className="mt-4 text-sm font-semibold text-white">{site.name}</p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-softwhite/70">
+            Oxiford Technologies builds websites, web applications, mobile apps and custom software for businesses in Kerala and across India.
           </p>
         </div>
         <nav aria-label="Footer">

@@ -7,7 +7,16 @@ import type { Project } from "@/data/projects";
 /** Placeholder interface preview until a real image is uploaded for the project. */
 export function ProjectVisual({ project }: { project: Project }) {
   if (isAllowedImage(project.image)) {
-    return <Image src={project.image} alt={`${project.name} project screenshot`} width={1000} height={500} className="aspect-[2/1] w-full object-cover object-center" />;
+    return (
+      <Image
+        src={project.image}
+        alt={`${project.name} project screenshot`}
+        width={1000}
+        height={500}
+        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        className="aspect-[2/1] w-full object-cover object-center"
+      />
+    );
   }
   return (
     <div role="img" aria-label={`${project.name} project preview`} className="relative aspect-[2/1] w-full overflow-hidden bg-navy">

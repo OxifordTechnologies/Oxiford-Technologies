@@ -3,13 +3,18 @@ import Link from "next/link";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getPosts } from "@/services/blog";
 import { formatDate, isAllowedImage } from "@/lib/utils/content";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
+
+const pageTitle = "Web Development & Software Articles";
+const pageDescription = "Articles from Oxiford Technologies about web development, software, product building and business automation.";
 
 export const metadata = createPageMetadata({
-  title: "Web Development & Software Articles",
-  description: "Articles from Oxiford Technologies about web development, software, product building and business automation.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/blog",
 });
 export const revalidate = 300;
@@ -32,7 +37,7 @@ export default async function BlogPage() {
               <li key={p.slug} className="group relative flex flex-col overflow-hidden rounded-2xl border border-mist bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue/25 hover:shadow-xl">
                 {isAllowedImage(p.coverImage) && (
                   <div className="overflow-hidden">
-                    <Image src={p.coverImage} alt="" width={800} height={450} sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
+                    <Image src={p.coverImage} alt={p.title} width={800} height={450} sizes="(min-width:1024px) 33vw, (min-width:768px) 50vw, 100vw" className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col p-5">
@@ -48,6 +53,20 @@ export default async function BlogPage() {
           </ul>
         )}
       </Section>
+      <JsonLd
+        data={[
+          buildWebPageJsonLd({
+            name: pageTitle,
+            description: pageDescription,
+            path: "/blog",
+            type: "CollectionPage",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog" },
+          ]),
+        ]}
+      />
     </>
   );
 }

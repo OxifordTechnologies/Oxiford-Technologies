@@ -1,12 +1,17 @@
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
 import { ContactForm } from "@/components/forms/contact-form";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getSiteSettings } from "@/services/settings";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
+
+const pageTitle = "Contact";
+const pageDescription = "Tell Oxiford Technologies about your website, software or app project and get in touch with the team.";
 
 export const metadata = createPageMetadata({
-  title: "Contact",
-  description: "Tell Oxiford Technologies about your website, software or app project and get in touch with the team.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/contact",
 });
 
@@ -35,6 +40,20 @@ export default async function ContactPage() {
           <div className="rounded-3xl border border-mist bg-white p-5 shadow-sm sm:p-8"><ContactForm /></div>
         </div>
       </Section>
+      <JsonLd
+        data={[
+          buildWebPageJsonLd({
+            name: "Contact Oxiford Technologies",
+            description: pageDescription,
+            path: "/contact",
+            type: "ContactPage",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Contact", path: "/contact" },
+          ]),
+        ]}
+      />
     </>
   );
 }

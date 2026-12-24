@@ -6,7 +6,21 @@ export type BlogPost = BlogPostSummary & { content: string };
 
 export type Testimonial = { id: string; authorName: string; authorRole: string; company: string; quote: string };
 
+export type FaqItem = { id?: string; question: string; answer: string };
+
 export type SiteSettings = {
-  email: string; phone: string; address: string; social: Record<string, string>;
-  footerText: string | null; ctaHeading: string;
+  email: string;
+  phone: string;
+  address: string;
+  social: Record<string, string>;
+  footerText: string | null;
+  ctaHeading: string;
+  companyName?: string;
+  tagline?: string;
+  logoUrl?: string;
+  heroBadge?: string;
+  heroSubtext?: string;
+  introHeading?: string;
+  seoTitle?: string;
+  seoDescription?: string;
 };

@@ -113,7 +113,7 @@ export function Hero() {
         <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturnY }}>
           <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-blue shadow-sm backdrop-blur sm:text-sm">
             <span className="size-2 rounded-full bg-cyan" />
-            Innovate. Develop. Deliver.
+            Oxiford Technologies · Innovate. Develop. Deliver.
           </p>
           <h1 className="max-w-4xl text-[2.65rem] font-semibold leading-[1.02] tracking-tight text-navy sm:text-6xl lg:text-[clamp(3.25rem,4.1vw,4.8rem)]">
             {lines.map((l, i) => (
@@ -121,7 +121,7 @@ export function Hero() {
             ))}
           </h1>
           <motion.p className="mt-6 max-w-2xl text-lg leading-relaxed text-charcoal/75 sm:text-xl" {...fade(3)}>
-            We design and develop modern websites, intelligent applications and custom software that transform business ideas into practical digital experiences.
+            Oxiford Technologies designs and develops modern websites, web applications, mobile apps and custom software that transform business ideas into practical digital experiences.
           </motion.p>
           <motion.div className="mt-9 flex flex-col gap-3 sm:flex-row" {...fade(4)}>
             <ButtonLink href="/contact" variant="primary">Start a project</ButtonLink>

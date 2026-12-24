@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
-import { reasons, technologies } from "@/data/site";
+import { faqs as localFaqs, reasons, technologies } from "@/data/site";
+import type { FaqItem } from "@/types/content";
 import type { Project } from "@/data/projects";
 import type { Testimonial } from "@/types/content";
 import { getSiteSettings } from "@/services/settings";
@@ -16,7 +17,7 @@ export function Intro() {
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
-          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Websites and software that fit the way your business works.</h2>
+          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Websites and software by Oxiford Technologies, built around your business.</h2>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-charcoal/80">
           <p>Oxiford Technologies builds modern websites, web applications, custom software and business platforms for startups, entrepreneurs and small businesses in Kerala and across India.</p>
@@ -111,6 +112,26 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
           </li>
         ))}
       </ul>
+    </Section>
+  );
+}
+
+export function FaqSection({ items }: { items?: FaqItem[] }) {
+  const list = items && items.length > 0 ? items : localFaqs;
+  return (
+    <Section tone="light">
+      <SectionHeading title="Frequently asked questions" text="Common questions about working with Oxiford Technologies." />
+      <div className="mx-auto max-w-3xl space-y-4">
+        {list.map((faq) => (
+          <details key={faq.question} className="group rounded-2xl border border-mist bg-white p-6 shadow-sm">
+            <summary className="cursor-pointer list-none text-lg font-semibold text-navy marker:content-none flex items-center justify-between gap-4">
+              <span>{faq.question}</span>
+              <span aria-hidden className="shrink-0 text-xl font-normal text-blue transition-transform duration-200 group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 leading-relaxed text-charcoal/80">{faq.answer}</p>
+          </details>
+        ))}
+      </div>
     </Section>
   );
 }

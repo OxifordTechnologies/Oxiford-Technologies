@@ -1,4 +1,5 @@
 import { Section, SectionHeading } from "@/components/ui/section";
+import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import type { Service } from "@/data/services";
 import { ServiceCard } from "./service-card";
@@ -14,6 +15,9 @@ export function ServicesOverview({ services }: { services: Service[] }) {
           ))}
         </ul>
       </Reveal>
+      <div className="mt-10 flex justify-center">
+        <ButtonLink href="/services" variant="outline">Explore all services</ButtonLink>
+      </div>
     </Section>
   );
 }

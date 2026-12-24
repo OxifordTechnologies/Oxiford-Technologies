@@ -3,12 +3,38 @@ export const site = {
   name: "Oxiford Technologies",
   tagline: "Innovate. Develop. Deliver.",
   message: "Turn your ideas into digital solutions.",
+  description:
+    "Oxiford Technologies builds professional websites, custom software, web applications, mobile apps and business automation solutions for businesses in Kerala and across India.",
   email: "oxifordtechnologies@gmail.com",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://oxifordtechnologies.in").replace(/\/+$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oxifordtechnologies.in").replace(/\/+$/, ""),
+  location: { region: "Kerala", country: "India", countryCode: "IN" },
   founder: { name: "Anwarsha N S", title: "Founder" },
   // Add real profile URLs here; empty entries are not displayed.
   social: { linkedin: "", instagram: "", github: "", x: "", facebook: "" } as Record<string, string>,
 };
+
+export const faqs = [
+  {
+    question: "What services does Oxiford Technologies offer?",
+    answer:
+      "Oxiford Technologies provides website development, custom software, web applications, mobile application development, SaaS development, backend and API development, business automation, AI applications, and ongoing maintenance and support.",
+  },
+  {
+    question: "Where is Oxiford Technologies based and who do you work with?",
+    answer:
+      "Oxiford Technologies is based in Kerala, India and works with startups, entrepreneurs, and small-to-growing businesses across Kerala, India, and remotely with teams worldwide.",
+  },
+  {
+    question: "How does Oxiford Technologies run a project?",
+    answer:
+      "Every project follows six clear steps: Discover, Plan, Design, Build, Test, and Launch and support. You speak directly with the people building your product and see working progress early.",
+  },
+  {
+    question: "How can I start a project with Oxiford Technologies?",
+    answer:
+      "Use the enquiry form on our Contact page or email oxifordtechnologies@gmail.com with a short summary of what you want to build, who will use it, and any target timeline.",
+  },
+] as const;
 
 export const nav = [
   { href: "/", label: "Home" },

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Oxiford design tokens — sampled from the logo's navy → blue → cyan range */
 @theme {

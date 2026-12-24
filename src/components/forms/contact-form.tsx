@@ -71,6 +71,8 @@ export function ContactForm() {
         <div><label htmlFor="budgetRange" className="font-medium">Budget range <span className="font-normal text-charcoal/60">(optional)</span></label>
           <select id="budgetRange" name="budgetRange" defaultValue="" className={field}>
             <option value="">Prefer not to say</option>{budgetRanges.map((t) => <option key={t}>{t}</option>)}</select></div>
+        <div className="sm:col-span-2"><label htmlFor="subject" className="font-medium">Subject <span className="font-normal text-charcoal/60">(optional)</span></label>
+          <input id="subject" name="subject" maxLength={160} placeholder="Brief summary of your enquiry" className={field} {...a11y("subject")} />{err("subject")}</div>
       </div>
       <div><label htmlFor="message" className="font-medium">Project description</label>
         <textarea id="message" name="message" rows={6} required className={field} {...a11y("message")} />{err("message")}</div>

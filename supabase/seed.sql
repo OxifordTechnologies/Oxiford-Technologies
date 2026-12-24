@@ -145,6 +145,25 @@ insert into public.site_settings (key, value, is_public) values
 ('social', jsonb_build_object('linkedin','','instagram','','github','','x','','facebook',''), true),
 ('seo', jsonb_build_object('default_title','Oxiford Technologies — Innovate. Develop. Deliver.',
    'default_description','Modern websites, web applications and custom software that turn business ideas into practical digital solutions.'), true),
+('home', jsonb_build_object(
+   'hero_badge','Oxiford Technologies · Innovate. Develop. Deliver.',
+   'hero_subtext','Oxiford Technologies designs and develops modern websites, web applications, mobile apps and custom software that transform business ideas into practical digital experiences.',
+   'intro_heading','Websites and software by Oxiford Technologies, built around your business.'), true),
 ('footer', jsonb_build_object('text','© Oxiford Technologies. All rights reserved.'), true),
 ('home_cta', jsonb_build_object('heading','Have an idea? Let us build it.','button','Start a project'), true)
 on conflict (key) do nothing;
+
+-- Seed default FAQs only when missing (idempotent)
+insert into public.faqs (question, answer, display_order, is_published)
+select q, a, ord, true
+from (values
+  ('What services does Oxiford Technologies offer?',
+   'Oxiford Technologies provides website development, custom software, web applications, mobile application development, SaaS development, backend and API development, business automation, AI applications, and ongoing maintenance and support.', 1),
+  ('Where is Oxiford Technologies based and who do you work with?',
+   'Oxiford Technologies is based in Kerala, India and works with startups, entrepreneurs, and small-to-growing businesses across Kerala, India, and remotely with teams worldwide.', 2),
+  ('How does Oxiford Technologies run a project?',
+   'Every project follows six clear steps: Discover, Plan, Design, Build, Test, and Launch and support. You speak directly with the people building your product and see working progress early.', 3),
+  ('How can I start a project with Oxiford Technologies?',
+   'Use the enquiry form on our Contact page or email oxifordtechnologies@gmail.com with a short summary of what you want to build, who will use it, and any target timeline.', 4)
+) as v(q, a, ord)
+where not exists (select 1 from public.faqs f where f.question = v.q);

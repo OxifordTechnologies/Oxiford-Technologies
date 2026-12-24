@@ -1,12 +1,17 @@
 import { PageHero } from "@/components/layout/page-hero";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { CtaBand, Process } from "@/components/sections/home-sections";
+import { JsonLd } from "@/components/seo/json-ld";
 import { site } from "@/data/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
+
+const pageTitle = "About";
+const pageDescription = "Learn about Oxiford Technologies, founded by Anwarsha N S to build practical websites, web applications and custom software for businesses.";
 
 export const metadata = createPageMetadata({
-  title: "About",
-  description: "Learn about Oxiford Technologies, founded by Anwarsha N S to build practical websites, web applications and custom software for businesses.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/about",
 });
 
@@ -48,6 +53,20 @@ export default function AboutPage() {
         </div>
       </Section>
       <CtaBand />
+      <JsonLd
+        data={[
+          buildWebPageJsonLd({
+            name: "About Oxiford Technologies",
+            description: pageDescription,
+            path: "/about",
+            type: "AboutPage",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "About", path: "/about" },
+          ]),
+        ]}
+      />
     </>
   );
 }

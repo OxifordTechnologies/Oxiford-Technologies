@@ -1,12 +1,17 @@
 import { Section } from "@/components/ui/section";
 import { ProjectsExplorer } from "@/components/sections/projects-explorer";
 import { CtaBand } from "@/components/sections/home-sections";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getProjects } from "@/services/projects";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
+
+const pageTitle = "Web Development & Software Projects";
+const pageDescription = "Explore web applications, full-stack platforms and digital projects built by Oxiford Technologies and founder Anwarsha N S.";
 
 export const metadata = createPageMetadata({
-  title: "Web Development & Software Projects",
-  description: "Explore web applications, full-stack platforms and digital projects built by Anwarsha N S.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/projects",
 });
 
@@ -24,12 +29,26 @@ export default async function ProjectsPage() {
           </p>
           <h1 className="mt-5 text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">Selected Projects</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-softwhite/75">
-            Selected work by Anwarsha N S, from full-stack applications and web experiences to browser games.
+            Selected work by Oxiford Technologies and founder Anwarsha N S, from full-stack applications and web experiences to browser games.
           </p>
         </div>
         <ProjectsExplorer projects={projects} />
       </Section>
       <CtaBand heading="Want something like this for your business?" />
+      <JsonLd
+        data={[
+          buildWebPageJsonLd({
+            name: pageTitle,
+            description: pageDescription,
+            path: "/projects",
+            type: "CollectionPage",
+          }),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Projects", path: "/projects" },
+          ]),
+        ]}
+      />
     </>
   );
 }

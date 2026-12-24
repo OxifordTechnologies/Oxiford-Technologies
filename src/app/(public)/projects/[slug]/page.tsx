@@ -6,6 +6,10 @@ import { Section } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
 import { ProjectVisual } from "@/components/sections/project-card";
 import { CtaBand } from "@/components/sections/home-sections";
+import { JsonLd } from "@/components/seo/json-ld";
+import { site } from "@/data/site";
+import { createPageMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbJsonLd, buildProjectJsonLd } from "@/lib/seo/structured-data";
 import { isAllowedImage } from "@/lib/utils/content";
 import { getProject, getProjects } from "@/services/projects";
 
@@ -20,12 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProject(slug);
   if (!p) return {};
   const image = isAllowedImage(p.image) ? p.image : undefined;
-  return {
+  return createPageMetadata({
     title: p.name,
     description: p.summary,
-    alternates: { canonical: `/projects/${p.slug}` },
-    openGraph: { type: "website", title: p.name, description: p.summary, images: image ? [image] : undefined },
-  };
+    path: `/projects/${p.slug}`,
+    image,
+    imageAlt: `${p.name} — Oxiford Technologies project`,
+    keywords: [p.name, p.category, ...p.tech, site.name],
+  });
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -78,6 +84,16 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </Section>
       <CtaBand />
+      <JsonLd
+        data={[
+          buildProjectJsonLd(p),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Projects", path: "/projects" },
+            { name: p.name, path: `/projects/${p.slug}` },
+          ]),
+        ]}
+      />
     </>
   );
 }
