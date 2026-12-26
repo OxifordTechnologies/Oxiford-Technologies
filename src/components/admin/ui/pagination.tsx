@@ -14,9 +14,11 @@ export function Pagination({
 }) {
   if (totalPages <= 1) {
     return (
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        {total} {total === 1 ? "record" : "records"}
-      </p>
+      <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-white/10">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {total} {total === 1 ? "record" : "records"}
+        </p>
+      </div>
     );
   }
   return (

@@ -20,7 +20,7 @@ export default function AdminAuthLayout({ children }: { children: React.ReactNod
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(62% 58% at 14% 12%, rgba(219, 234, 254, 0.94) 0%, rgba(125, 175, 224, 0.45) 30%, rgba(11, 45, 98, 0.35) 56%, rgba(3, 11, 26, 0) 78%), radial-gradient(45% 45% at 78% 22%, rgba(0, 149, 255, 0.16) 0%, rgba(3, 11, 26, 0) 72%), radial-gradient(50% 40% at 62% 96%, rgba(0, 168, 240, 0.22) 0%, rgba(3, 11, 26, 0) 70%), linear-gradient(128deg, #0b2248 0%, #06142e 42%, #030b1a 100%)",
+              "radial-gradient(50% 46% at 16% 18%, rgba(56, 189, 248, 0.3) 0%, rgba(11, 65, 138, 0.28) 38%, rgba(3, 11, 26, 0) 74%), radial-gradient(45% 45% at 78% 22%, rgba(0, 149, 255, 0.16) 0%, rgba(3, 11, 26, 0) 72%), radial-gradient(50% 40% at 62% 96%, rgba(0, 168, 240, 0.22) 0%, rgba(3, 11, 26, 0) 70%), linear-gradient(128deg, #0b2248 0%, #06142e 42%, #030b1a 100%)",
           }}
         />
 
@@ -139,15 +139,23 @@ export default function AdminAuthLayout({ children }: { children: React.ReactNod
       <div className="relative z-10 mx-auto grid min-h-screen max-w-[1320px] items-center gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12 lg:px-12">
         {/* Left Brand & Workspace Showcase */}
         <section className="flex flex-col items-center text-center lg:items-start lg:text-left">
-          {/* Stacked Brand Lockup sitting on the luminous top-left mist */}
-          <Link href="/" className="group inline-flex flex-col items-center lg:mb-12">
+          {/* Stacked Brand Lockup over a seamless soft radial light shade (no card box) */}
+          <Link href="/" className="group relative inline-flex flex-col items-center lg:mb-12">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -inset-x-24 -inset-y-16 -z-10 rounded-full blur-2xl"
+              style={{
+                background:
+                  "radial-gradient(ellipse 68% 64% at 50% 52%, rgba(255, 255, 255, 0.98) 0%, rgba(224, 242, 254, 0.88) 38%, rgba(147, 197, 253, 0.34) 64%, rgba(3, 11, 26, 0) 82%)",
+              }}
+            />
             <Image
               src="/logo/oxiford-mark.png"
               alt="Oxiford Technologies logo"
               width={132}
               height={115}
               preload
-              className="h-16 w-auto object-contain drop-shadow-[0_6px_18px_rgba(11,31,74,0.18)] transition duration-300 group-hover:scale-[1.03] sm:h-20"
+              className="relative z-10 h-16 w-auto object-contain transition duration-300 group-hover:scale-[1.03] sm:h-20"
             />
             <Image
               src="/logo/oxiford-wordmark.png"
@@ -155,12 +163,12 @@ export default function AdminAuthLayout({ children }: { children: React.ReactNod
               width={320}
               height={65}
               preload
-              className="mt-2.5 h-8 w-auto object-contain sm:h-10"
+              className="relative z-10 mt-2.5 h-8 w-auto object-contain sm:h-10"
             />
-            <span className="mt-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-navy/80">
-              <span aria-hidden className="h-px w-5 bg-navy/35" />
+            <span className="relative z-10 mt-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-navy/90">
+              <span aria-hidden className="h-px w-5 bg-navy/45" />
               Innovate. Develop. Deliver.
-              <span aria-hidden className="h-px w-5 bg-navy/35" />
+              <span aria-hidden className="h-px w-5 bg-navy/45" />
             </span>
           </Link>
 

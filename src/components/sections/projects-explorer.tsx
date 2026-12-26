@@ -29,7 +29,7 @@ export function ProjectsExplorer({ projects }: { projects: Project[] }) {
         ))}
       </div>
       <p className="mt-4 text-sm text-softwhite/55" aria-live="polite">{shown.length} {shown.length === 1 ? "project" : "projects"}</p>
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
       </ul>
     </div>
