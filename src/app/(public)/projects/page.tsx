@@ -8,7 +8,7 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
 
 const pageTitle = "Web Development & Software Projects";
-const pageDescription = "Explore web applications, full-stack platforms and digital projects built by Oxiford Technologies and founder Anwarsha N S.";
+const pageDescription = "Explore web applications, full-stack platforms and digital projects built by Oxiford Technologies.";
 
 export const metadata = createPageMetadata({
   title: pageTitle,
@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
           </p>
           <h1 className="mt-5 text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">Selected Projects</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-softwhite/75">
-            Selected work by Oxiford Technologies and founder Anwarsha N S, from full-stack applications and web experiences to browser games.
+            Selected work by Oxiford Technologies, from full-stack applications and web experiences to browser games.
           </p>
         </div>
         <ProjectsExplorer projects={projects} />

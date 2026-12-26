@@ -10,7 +10,6 @@ export const site = {
   email: "oxifordtechnologies@gmail.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oxifordtechnologies.in").replace(/\/+$/, ""),
   location: { city: "Thodupuzha", district: "Idukki", region: "Kerala", country: "India", countryCode: "IN" },
-  founder: { name: "Anwarsha N S", title: "Founder" },
   // Add real profile URLs here; empty entries are not displayed.
   social: {
     linkedin: "",

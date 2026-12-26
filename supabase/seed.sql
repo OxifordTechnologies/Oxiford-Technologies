@@ -72,7 +72,7 @@ values
  array['/images/Anwarsha%20N%20S%20-%20Project%20-%20Urban%20Drive%202.webp'],null,
  'https://github.com/anwarshans/Urban_Drive',null,2,true,true),
 ('jobbridge','JobBridge','Full-Stack','A Django job portal matching opportunities with candidates'' qualifications and skills.',
- 'JobBridge helps job seekers discover suitable roles by education, skills and location. Anwarsha contributed front-end and back-end features during a Software Developer internship at Santhisoft Technologies.',
+ 'JobBridge helps job seekers discover suitable roles by education, skills and location with front-end and back-end matching workflows.',
  array['Job search and applications','Qualification-based matching','Candidate and employer workflows','Responsive interface'],'demo',
  '/images/Anwarsha%20N%20S%20-%20Project%20-%20JobBridge.webp',
  array['/images/Anwarsha%20N%20S%20-%20Project%20-%20JobBridge%202.webp'],null,
@@ -139,8 +139,7 @@ insert into public.site_settings (key, value, is_public) values
 ('company', jsonb_build_object(
    'name','Oxiford Technologies','tagline','Innovate. Develop. Deliver.',
    'message','Turn your ideas into digital solutions.',
-   'description','Oxiford Technologies is a software development company building modern web applications, custom software, business platforms and digital solutions.',
-   'founder_name','Anwarsha N S','founder_title','Founder'), true),
+   'description','Oxiford Technologies is a software development company building modern web applications, custom software, business platforms and digital solutions.'), true),
 ('contact', jsonb_build_object('email','oxifordtechnologies@gmail.com','phone','','address',''), true),
 ('social', jsonb_build_object('linkedin','','instagram','https://www.instagram.com/oxifordtechnologies','github','','x','','facebook',''), true),
 ('seo', jsonb_build_object('default_title','Oxiford Technologies — Innovate. Develop. Deliver.',

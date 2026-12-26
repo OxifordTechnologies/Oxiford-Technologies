@@ -13,7 +13,6 @@ const kb: ChatKnowledge = {
   email: site.email,
   phone: "",
   address: "",
-  founder: site.founder,
   location: { city: site.location.city, region: site.location.region, country: site.location.country },
   services,
   projects,
@@ -93,6 +92,11 @@ describe("Oxiford chatbot knowledge engine", () => {
     expect(answerFromKnowledge("I have a startup idea for an MVP", kb).reply).toContain("MVP");
     expect(answerFromKnowledge("any internship or job available?", kb).reply).toContain(site.email);
     expect(answerFromKnowledge("where is your office in Thodupuzha?", kb).reply).toContain("Thodupuzha");
+  });
+
+  it("does not mention an individual founder name in about or project replies", () => {
+    expect(answerFromKnowledge("who is the founder?", kb).reply).not.toMatch(/anwarsha/i);
+    expect(answerFromKnowledge("show me your projects", kb).reply).not.toMatch(/anwarsha/i);
   });
 
   it("returns a helpful fallback for unmatched queries", () => {

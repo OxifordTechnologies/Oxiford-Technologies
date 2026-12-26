@@ -42,7 +42,7 @@ export const projects: Project[] = [
   {
     slug: "jobbridge", name: "JobBridge", category: "Full-Stack", status: "Product Demo", featured: true,
     summary: "A Django job portal matching opportunities with candidates' qualifications and skills.",
-    description: "JobBridge helps job seekers discover suitable roles by education, skills and location. Anwarsha contributed front-end and back-end features during a Software Developer internship at Santhisoft Technologies.",
+    description: "JobBridge helps job seekers discover suitable roles by education, skills and location with front-end and back-end matching workflows.",
     features: ["Job search and applications", "Qualification-based matching", "Candidate and employer workflows", "Responsive interface"],
     tech: ["Python", "Django", "Bootstrap"],
     image: imagePath("Anwarsha N S - Project - JobBridge.webp"),

@@ -122,7 +122,6 @@ export async function POST(request: Request) {
     email: settings.email || site.email,
     phone: settings.phone || "",
     address: settings.address || "",
-    founder: site.founder,
     location: { city: site.location.city, region: site.location.region, country: site.location.country },
     services,
     projects,

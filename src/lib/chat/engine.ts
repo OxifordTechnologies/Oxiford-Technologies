@@ -20,7 +20,6 @@ export type ChatKnowledge = {
   email: string;
   phone: string;
   address: string;
-  founder: { name: string; title: string };
   location: { city?: string; region: string; country: string };
   services: Service[];
   projects: Project[];
@@ -699,7 +698,7 @@ export function answerFromKnowledge(rawMessage: string, kb: ChatKnowledge, turnC
     const list = (featured.length ? featured : kb.projects).slice(0, 5);
     return {
       reply: [
-        `Here are selected projects by ${kb.companyName} and founder ${kb.founder.name}:`,
+        `Here are selected projects by ${kb.companyName}:`,
         ...list.map((p) => `- ${p.name} (${p.category}, ${p.status}): ${p.summary}`),
         `Total published projects: ${kb.projects.length}. Ask me about any project by name for full details!`,
       ].join("\n"),
@@ -741,13 +740,12 @@ export function answerFromKnowledge(rawMessage: string, kb: ChatKnowledge, turnC
     };
   }
 
-  // 15. About / Founder / Location / Why Oxiford
-  if (hasAny(norm, ["about", "who", "founder", "anwarsha", "oxiford", "owner", "where", "kerala", "india", "location", "based", "why"])) {
+  // 15. About / Location / Why Oxiford
+  if (hasAny(norm, ["about", "who", "founder", "owner", "oxiford", "where", "kerala", "india", "location", "based", "why"])) {
     return {
       reply: [
         `${kb.companyName}${legalSuffix} — "${kb.tagline}"`,
         kb.description,
-        `- Founder: ${kb.founder.name} (${kb.founder.title})`,
         `- Location: ${locText} (serving clients across India and remotely worldwide)`,
         "Why businesses work with us:",
         ...kb.reasons.map((r) => `- ${r.title}`),
@@ -845,11 +843,11 @@ PERSONALITY & CONVERSATION:
 - If the visitor asks for jokes, comedy, riddles, fun facts, motivation, Malayalam/friendly greetings, or casual small talk, happily play along with clean, genuinely funny replies!
 - If the visitor asks general real-world work, software, web, SEO, business, or startup questions, give practical, honest, easy-to-read advice.
 - Keep all facts strictly grounded when talking about ${kb.companyName}: NEVER invent prices, fake clients, or unavailable links, and NEVER share GitHub source code links.
+- If a visitor asks who founded or owns ${kb.companyName}, do NOT state any individual founder's name — simply say ${kb.companyName} is led by its dedicated team in ${locText}.
 - If a user wants a quote or custom discussion, invite them to use the Contact page (/contact) or email ${kb.email}.
 
 COMPANY:
 ${kb.description}
-Founder: ${kb.founder.name} (${kb.founder.title})
 Location: ${locText} (remote worldwide)
 Email: ${kb.email}${kb.phone ? `\nPhone: ${kb.phone}` : ""}${kb.address ? `\nAddress: ${kb.address}` : ""}
 

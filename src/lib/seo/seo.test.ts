@@ -86,7 +86,7 @@ describe("structured-data helpers", () => {
 
     expect(graph["@context"]).toBe("https://schema.org");
     const entities = graph["@graph"] as Array<Record<string, unknown>>;
-    expect(entities.map((e) => e["@type"])).toEqual(["Organization", "ProfessionalService", "Person", "WebSite"]);
+    expect(entities.map((e) => e["@type"])).toEqual(["Organization", "ProfessionalService", "WebSite"]);
     const org = entities[0]!;
     expect(org.url).toBe(BASE);
     expect(org.legalName).toBe("Oxiford Technologies Private Limited");

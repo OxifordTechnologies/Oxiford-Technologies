@@ -42,7 +42,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
   const featured = (projects.some((p) => p.featured) ? projects.filter((p) => p.featured) : projects).slice(0, 3);
   return (
     <Section id="projects" tone="dark">
-      <SectionHeading dark title="Featured projects" text="Selected work by Anwarsha N S across full-stack applications, web experiences and games." />
+      <SectionHeading dark title="Featured projects" text="Selected work by Oxiford Technologies across full-stack applications, web experiences and games." />
       <ul className="grid gap-5 md:grid-cols-3">
         {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
       </ul>

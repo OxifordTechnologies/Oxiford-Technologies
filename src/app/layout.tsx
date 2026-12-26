@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "business automation",
     "Next.js development",
   ],
-  authors: [{ name: site.founder.name, url: toAbsoluteUrl("/about") }],
+  authors: [{ name: site.name, url: toAbsoluteUrl("/about") }],
   creator: site.name,
   publisher: site.name,
   category: "Technology",

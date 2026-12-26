@@ -9,7 +9,6 @@ import { DEFAULT_SOCIAL_IMAGE, toAbsoluteUrl } from "./metadata";
 const ORGANIZATION_ID = () => `${site.url}/#organization`;
 const LOCAL_BUSINESS_ID = () => `${site.url}/#localbusiness`;
 const WEBSITE_ID = () => `${site.url}/#website`;
-const FOUNDER_ID = () => `${site.url}/#founder`;
 
 const ALTERNATE_NAMES = [
   "Oxiford Technologies Private Limited",
@@ -64,7 +63,6 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
         email: settings.email,
         ...(settings.phone ? { telephone: settings.phone } : {}),
         slogan: site.tagline,
-        founder: { "@id": FOUNDER_ID() },
         address,
         areaServed: AREA_SERVED,
         contactPoint: {
@@ -104,14 +102,6 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
         areaServed: AREA_SERVED,
         parentOrganization: { "@id": ORGANIZATION_ID() },
         ...(socialLinks.length ? { sameAs: socialLinks } : {}),
-      },
-      {
-        "@type": "Person",
-        "@id": FOUNDER_ID(),
-        name: site.founder.name,
-        jobTitle: site.founder.title,
-        url: toAbsoluteUrl("/about"),
-        worksFor: { "@id": ORGANIZATION_ID() },
       },
       {
         "@type": "WebSite",
@@ -222,7 +212,7 @@ export function buildProjectJsonLd(project: Project): Record<string, unknown> {
     url,
     ...(isAllowedImage(project.image) ? { image: toAbsoluteUrl(project.image) } : {}),
     creator: { "@id": ORGANIZATION_ID() },
-    author: { "@id": FOUNDER_ID() },
+    author: { "@id": ORGANIZATION_ID() },
     ...(project.tech.length ? { keywords: project.tech.join(", ") } : {}),
     ...(sameAs.length ? { sameAs } : {}),
   };
