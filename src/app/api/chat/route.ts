@@ -2,14 +2,48 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { industries } from "@/data/industries";
 import { processSteps, reasons, site, technologies } from "@/data/site";
-import { answerFromKnowledge, buildSystemPrompt, type ChatKnowledge } from "@/lib/chat/engine";
+import {
+  buildSystemPrompt,
+  mergeKnowledgeEntries,
+  processChatTurn,
+  retrieveRelevantEntries,
+  type ChatContext,
+  type ChatKnowledge,
+} from "@/lib/chat/engine";
 import { getPosts } from "@/services/blog";
+import { createChatLead, getChatbotKnowledgeEntries, logUnansweredQuestion } from "@/services/chatbot";
 import { getFaqs } from "@/services/faqs";
 import { getProjects } from "@/services/projects";
 import { getServices } from "@/services/services";
 import { getSiteSettings } from "@/services/settings";
 
 export const runtime = "nodejs";
+
+const leadDraftSchema = z
+  .object({
+    stage: z.enum(["idle", "collecting", "awaiting_consent", "submitted"]).optional(),
+    fullName: z.string().max(120).optional(),
+    company: z.string().max(120).optional(),
+    email: z.string().max(254).optional(),
+    phone: z.string().max(40).optional(),
+    projectType: z.string().max(80).optional(),
+    message: z.string().max(1000).optional(),
+    budgetRange: z.string().max(60).optional(),
+    timeline: z.string().max(80).optional(),
+    consent: z.boolean().optional(),
+  })
+  .optional();
+
+const chatContextSchema = z
+  .object({
+    activeTopic: z.string().max(120).optional(),
+    activeService: z.string().max(80).optional(),
+    activeIntent: z.string().max(80).optional(),
+    preferredLanguage: z.enum(["en", "ml", "manglish"]).optional(),
+    greeted: z.boolean().optional(),
+    lead: leadDraftSchema,
+  })
+  .optional();
 
 const chatSchema = z.object({
   message: z.string().trim().min(1, "Enter a message.").max(600, "Message is too long."),
@@ -20,8 +54,9 @@ const chatSchema = z.object({
         text: z.string().max(1000),
       }),
     )
-    .max(8)
+    .max(12)
     .optional(),
+  context: chatContextSchema,
 });
 
 // Lightweight per-instance rate limit: 30 messages / minute / IP.
@@ -40,14 +75,29 @@ function isRateLimited(ip: string): boolean {
   return entry.count > MAX_PER_WINDOW;
 }
 
+function sanitizeAiOutput(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  // Block accidental prompt/credential leaks or forbidden names.
+  if (/(system prompt|service_role_key|gemini_api_key|anwarsha)/i.test(trimmed)) {
+    return null;
+  }
+  // Strip any GitHub repository URLs if hallucinated.
+  const withoutGithub = trimmed.replace(/https?:\/\/(?:www\.)?github\.com\/\S+/gi, "").replace(/\s{2,}/g, " ").trim();
+  return withoutGithub || null;
+}
+
 async function tryGeminiReply(
   apiKey: string,
   kb: ChatKnowledge,
   message: string,
   history: Array<{ role: "user" | "assistant"; text: string }>,
+  context: ChatContext,
 ): Promise<string | null> {
+  const merged = mergeKnowledgeEntries(kb.chatbotEntries);
+  const relevant = retrieveRelevantEntries(message, merged, 6, context.preferredLanguage);
   const contents = [
-    ...history.map((h) => ({
+    ...history.slice(-10).map((h) => ({
       role: h.role === "assistant" ? "model" : "user",
       parts: [{ text: h.text }],
     })),
@@ -61,11 +111,11 @@ async function tryGeminiReply(
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(6000),
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: buildSystemPrompt(kb) }] },
+        system_instruction: { parts: [{ text: buildSystemPrompt(kb, relevant, context) }] },
         contents,
         generationConfig: {
-          temperature: 0.65,
-          maxOutputTokens: 420,
+          temperature: 0.45,
+          maxOutputTokens: 380,
         },
       }),
     },
@@ -74,8 +124,8 @@ async function tryGeminiReply(
   const json = (await res.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
-  const text = json.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-  return text || null;
+  const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
+  return text ? sanitizeAiOutput(text) : null;
 }
 
 export async function POST(request: Request) {
@@ -83,6 +133,7 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
     "unknown";
+  const userAgent = request.headers.get("user-agent") || "unknown";
 
   if (isRateLimited(ip)) {
     return NextResponse.json(
@@ -106,12 +157,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const [services, projects, faqs, settings, posts] = await Promise.all([
+  const [services, projects, faqs, settings, posts, chatbotEntries] = await Promise.all([
     getServices(),
     getProjects(),
     getFaqs(),
     getSiteSettings(),
     getPosts(),
+    getChatbotKnowledgeEntries(),
   ]);
 
   const kb: ChatKnowledge = {
@@ -131,22 +183,75 @@ export async function POST(request: Request) {
     technologies,
     reasons,
     posts,
+    chatbotEntries,
   };
 
-  const fallback = answerFromKnowledge(parsed.data.message, kb, parsed.data.history?.length ?? 0);
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const turn = processChatTurn(
+    parsed.data.message,
+    kb,
+    parsed.data.context ?? {},
+    parsed.data.history ?? [],
+  );
 
-  if (apiKey) {
+  // ── Handle consented lead submission truthfully against the real database ──
+  if (turn.pendingLeadSubmission) {
+    const leadResult = await createChatLead(turn.pendingLeadSubmission, { ip, userAgent });
+    let reply = "";
+    const links = [{ label: "Contact page", href: "/contact" }];
+    let nextLeadState = turn.context.lead;
+
+    if (leadResult === "ok") {
+      reply = "Thank you! Your enquiry has been saved for our team. We've recorded your project details and you can also reach us anytime through the Contact page.";
+      nextLeadState = { stage: "submitted" };
+    } else if (leadResult === "duplicate") {
+      reply = "It looks like we already received a similar enquiry from your email address in the last 24 hours. No duplicate was created — our team has your details.";
+      nextLeadState = { stage: "submitted" };
+    } else if (leadResult === "rate_limited") {
+      reply = "You've reached the hourly enquiry limit right now. Please try again later or reach us directly via the Contact page.";
+    } else {
+      reply = "I couldn't save your enquiry automatically right now, so it has NOT been submitted yet. Please send your details directly through our Contact page so nothing is missed.";
+    }
+
+    return NextResponse.json({
+      ok: true,
+      data: {
+        reply,
+        links,
+        suggestions: ["Our Services", "Featured projects"],
+        source: "knowledge" as const,
+        context: { ...turn.context, lead: nextLeadState },
+      },
+    });
+  }
+
+  // ── Best-effort logging of genuinely unanswered business questions ──
+  if (turn.shouldLogUnanswered && !turn.containsSensitiveData) {
+    await logUnansweredQuestion(
+      parsed.data.message,
+      turn.context.preferredLanguage ?? "en",
+    );
+  }
+
+  // ── Optional Gemini reply ONLY when not blocked by guardrails or high-confidence KB match ──
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (apiKey && !turn.skipAi) {
     try {
-      const aiText = await tryGeminiReply(apiKey, kb, parsed.data.message, parsed.data.history ?? []);
+      const aiText = await tryGeminiReply(
+        apiKey,
+        kb,
+        parsed.data.message,
+        parsed.data.history ?? [],
+        turn.context,
+      );
       if (aiText) {
         return NextResponse.json({
           ok: true,
           data: {
             reply: aiText,
-            links: fallback.links,
-            suggestions: fallback.suggestions,
+            links: turn.response.links,
+            suggestions: turn.response.suggestions,
             source: "ai" as const,
+            context: turn.context,
           },
         });
       }
@@ -155,5 +260,11 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, data: fallback });
+  return NextResponse.json({
+    ok: true,
+    data: {
+      ...turn.response,
+      context: turn.context,
+    },
+  });
 }

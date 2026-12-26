@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   Bell,
+  Bot,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -36,6 +37,7 @@ const navItems = [
   { href: "/admin/projects", label: "Projects", icon: Briefcase },
   { href: "/admin/finance", label: "Quotes & Invoices", icon: FileText },
   { href: "/admin/content", label: "Website Content", icon: Globe },
+  { href: "/admin/chatbot", label: "Chatbot KB", icon: Bot },
   { href: "/admin/media", label: "Media Library", icon: FolderOpen },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/notifications", label: "Notifications", icon: Bell },

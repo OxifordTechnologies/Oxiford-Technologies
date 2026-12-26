@@ -264,6 +264,39 @@ export type FaqRow = {
   updated_at: string;
 };
 
+export type ChatbotLanguage = "en" | "ml" | "manglish" | "all";
+
+export type ChatbotKnowledgeRow = {
+  id: string;
+  category: string;
+  intent: string;
+  question: string;
+  variations: string[];
+  answer: string;
+  keywords: string[];
+  language: ChatbotLanguage;
+  priority: number;
+  links: Array<{ label: string; href: string }>;
+  suggestions: string[];
+  is_active: boolean;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ChatbotUnansweredRow = {
+  id: string;
+  question: string;
+  normalized_question: string;
+  language: string;
+  hit_count: number;
+  status: "open" | "resolved" | "ignored";
+  resolved_knowledge_id: string | null;
+  last_asked_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type MonthlyPoint = { label: string; value: number };
 
 export type OverviewStats = {

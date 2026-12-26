@@ -284,3 +284,60 @@ export const mediaMetaUpdateSchema = z.object({
   alt_text: z.string().trim().max(300).nullable().optional(),
   category: z.enum(["website", "portfolio", "project_document", "customer_attachment"]).optional(),
 });
+
+// ── Chatbot Knowledge Base ──
+export const chatbotCategories = [
+  "Greetings & General",
+  "Company Information",
+  "Website Development",
+  "Pricing & Quotations",
+  "Software Development",
+  "Web Apps & SaaS",
+  "Mobile Applications",
+  "Technical Questions",
+  "SEO & Google",
+  "Project Process",
+  "Maintenance & Support",
+  "Objections & Complaints",
+  "Malayalam & Manglish",
+  "Casual & Entertainment",
+] as const;
+
+export const chatbotLanguages = ["en", "ml", "manglish", "all"] as const;
+
+export const chatbotLinkSchema = z.object({
+  label: z.string().trim().min(1).max(80),
+  href: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .refine((v) => v.startsWith("/") || /^https?:\/\//i.test(v), "Link must start with / or https://."),
+});
+
+export const chatbotKnowledgeSchema = z.object({
+  category: z.enum(chatbotCategories),
+  intent: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, "Intent key is required.")
+    .max(80)
+    .regex(/^[a-z0-9][a-z0-9_-]*$/, "Use lowercase letters, numbers, hyphens, or underscores."),
+  question: z.string().trim().min(2, "Primary question is required.").max(400),
+  variations: z.array(z.string().trim().min(1).max(300)).max(50).default([]),
+  answer: z.string().trim().min(2, "Answer is required.").max(3000),
+  keywords: z.array(z.string().trim().min(1).max(80)).max(60).default([]),
+  language: z.enum(chatbotLanguages).default("all"),
+  priority: z.coerce.number().int().min(0).max(1000).default(100),
+  links: z.array(chatbotLinkSchema).max(6).default([]),
+  suggestions: z.array(z.string().trim().min(1).max(60)).max(6).default([]),
+  is_active: z.boolean().default(true),
+  resolve_unanswered_id: uuidSchema.optional(),
+});
+
+export const chatbotUnansweredUpdateSchema = z.object({
+  id: uuidSchema,
+  status: z.enum(["open", "resolved", "ignored"]),
+  resolved_knowledge_id: uuidSchema.nullable().optional(),
+});

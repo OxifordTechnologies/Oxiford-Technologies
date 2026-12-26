@@ -3,7 +3,19 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, RotateCcw, Send, Sparkles, X } from "lucide-react";
-import type { ChatLink } from "@/lib/chat/engine";
+import type { ChatContext, ChatLink } from "@/lib/chat/engine";
+
+const QUICK_REPLIES = [
+  "Our Services",
+  "Website Development",
+  "Software Development",
+  "Get a Quotation",
+  "Project Enquiry",
+  "Pricing",
+  "Contact Our Team",
+  "Support",
+  "മലയാളം",
+] as const;
 
 function BotAvatar({ className = "size-7" }: { className?: string }) {
   return (
@@ -92,6 +104,7 @@ export function OxifordChatbot() {
   const [showPeek, setShowPeek] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const [context, setContext] = useState<ChatContext>({});
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -147,7 +160,7 @@ export function OxifordChatbot() {
     if (!text || loading) return;
 
     const userMsg: Message = { id: `u-${Date.now()}`, role: "user", text };
-    const nextHistory = [...messages, userMsg].slice(-8).map((m) => ({ role: m.role, text: m.text }));
+    const nextHistory = [...messages, userMsg].slice(-12).map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
@@ -156,15 +169,16 @@ export function OxifordChatbot() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history: nextHistory }),
+        body: JSON.stringify({ message: text, history: nextHistory, context }),
       });
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
         error?: string;
-        data?: { reply: string; links?: ChatLink[]; suggestions?: string[] };
+        data?: { reply: string; links?: ChatLink[]; suggestions?: string[]; context?: ChatContext };
       };
 
       if (res.ok && json.ok && json.data) {
+        if (json.data.context) setContext(json.data.context);
         setMessages((prev) => [
           ...prev,
           {
@@ -208,6 +222,7 @@ export function OxifordChatbot() {
 
   function resetChat() {
     setMessages([WELCOME_MESSAGE]);
+    setContext({});
     setInput("");
   }
 
@@ -370,8 +385,24 @@ export function OxifordChatbot() {
               <div ref={endRef} />
             </div>
 
-            {/* Input Bar */}
-            <div className="border-t border-mist bg-white px-3 pb-2.5 pt-2.5">
+            {/* Quick Replies + Input Bar */}
+            <div className="border-t border-mist bg-white px-3 pb-2.5 pt-2">
+              <div
+                aria-label="Quick replies"
+                className="mb-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {QUICK_REPLIES.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void sendMessage(label)}
+                    className="shrink-0 rounded-full border border-navy/15 bg-paper px-2.5 py-1 text-[11px] font-medium text-navy transition hover:border-cyan hover:bg-cyan/10 hover:text-blue disabled:opacity-50"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               <form onSubmit={handleSubmit} className="flex items-center gap-2 rounded-full border border-navy/15 bg-paper p-1 pl-4 transition focus-within:border-blue focus-within:bg-white focus-within:ring-2 focus-within:ring-blue/10">
                 <input
                   ref={inputRef}
