@@ -17,8 +17,8 @@ export function Hero() {
     target: section,
     offset: ["start start", "end end"],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 28, mass: 0.45 });
-  const animationProgressValue = wideScreen ? smoothProgress : scrollYProgress;
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 110, damping: 28, mass: 0.35 });
+  const animationProgressValue = smoothProgress;
   const cinematic = !reduce;
   const animationProgress = (value: number) => wideScreen ? value : Math.min(1, value / 0.75);
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
@@ -84,8 +84,9 @@ export function Hero() {
       const stageHeight = section.current?.offsetHeight ?? window.innerHeight * 2.2;
       const copyOffsetTop = heroCopy.current?.offsetTop ?? 0;
       const copyHeight = heroCopy.current?.offsetHeight ?? 0;
-      const mobileBottomPadding = 48; // matches pb-12 on .cinematic-hero__stage
       const headerHeight = window.innerWidth < 640 ? 64 : 80;
+      const stickyTop = window.innerWidth < 640 ? 80 : 96;
+      const mobileBottomPadding = window.innerWidth < 640 ? 40 : 48;
       setZoomMetrics({
         scale,
         screenOffset: imageHeight * 0.047,
@@ -93,7 +94,7 @@ export function Hero() {
         mobileTextYOffset: Math.max(0, stageHeight - copyHeight - mobileBottomPadding - copyOffsetTop),
         mobileCenterYOffset: Math.max(
           0,
-          (window.innerHeight + headerHeight) / 2 - (80 + imageHeight * 0.047 * scale + (imageHeight * scale) / 2),
+          (window.innerHeight + headerHeight) / 2 - (stickyTop + imageHeight * 0.047 * scale + (imageHeight * scale) / 2),
         ),
       });
     };
@@ -125,32 +126,27 @@ export function Hero() {
   return (
     <section ref={section} className="cinematic-hero relative overflow-x-clip bg-white text-navy lg:h-[220svh]">
       <motion.div className="hero-bg" aria-hidden style={{ opacity: backgroundOpacity }} />
-      <div className="cinematic-hero__stage relative z-10 mx-auto flex min-h-[220svh] max-w-[1840px] flex-col items-center gap-8 px-5 pb-12 pt-16 sm:px-8 lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)] lg:min-h-0 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:gap-0 lg:overflow-hidden lg:px-10 lg:py-0">
+      <div className="cinematic-hero__stage relative z-10 mx-auto flex min-h-[220svh] max-w-[1840px] flex-col items-center gap-5 px-5 pb-10 pt-4 sm:gap-8 sm:px-8 sm:pb-12 sm:pt-4 lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)] lg:min-h-0 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:gap-0 lg:overflow-hidden lg:px-10 lg:py-0">
         <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturnY }}>
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-blue shadow-sm backdrop-blur sm:text-sm">
-            <span className="size-2 rounded-full bg-cyan" />
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue shadow-sm backdrop-blur sm:mb-6 sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em]">
+            <span className="size-2 shrink-0 rounded-full bg-cyan" />
             Oxiford Technologies · Innovate. Develop. Deliver.
           </p>
-          <h1 className="max-w-4xl text-[2.65rem] font-semibold leading-[1.02] tracking-tight text-navy sm:text-6xl lg:text-[clamp(3.25rem,4.1vw,4.8rem)]">
+          <h1 className="max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-tight text-navy sm:text-6xl lg:text-[clamp(3.25rem,4.1vw,4.8rem)]">
             {lines.map((l, i) => (
               <motion.span key={l} className={`block ${i === 2 ? "text-blue" : ""}`} {...fade(i)}>{l}</motion.span>
             ))}
           </h1>
-          <motion.p className="mt-6 max-w-2xl text-lg leading-relaxed text-charcoal/75 sm:text-xl" {...fade(3)}>
+          <motion.p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal/75 sm:mt-6 sm:text-xl" {...fade(3)}>
             Oxiford Technologies designs and develops modern websites, web applications, mobile apps and custom software that transform business ideas into practical digital experiences.
           </motion.p>
-          <motion.div className="mt-9 flex flex-col gap-3 sm:flex-row" {...fade(4)}>
+          <motion.div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row" {...fade(4)}>
             <ButtonLink href="/contact" variant="primary">Start a project</ButtonLink>
             <ButtonLink href="/projects" variant="outline">Explore our work</ButtonLink>
           </motion.div>
-          <motion.div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-charcoal/60" {...fade(5)}>
-            <span>Next.js &amp; React</span>
-            <span>Product thinking</span>
-            <span>Built for real workflows</span>
-          </motion.div>
         </motion.div>
         <motion.div
-          className="pointer-events-none sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start lg:absolute lg:inset-y-0 lg:left-1/2 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
+          className="pointer-events-none sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start will-change-transform sm:top-24 lg:absolute lg:inset-y-0 lg:left-1/2 lg:top-0 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
           style={{ scale: zoom, x: travel, y: screenY, rotateX, rotateY, opacity: visualOpacity, transformPerspective: 1400 }}
         >
           <motion.div
@@ -159,7 +155,7 @@ export function Hero() {
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
-            <motion.div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-full bg-cyan/20 blur-3xl" style={{ opacity: backgroundOpacity }} />
+            <motion.div aria-hidden className="pointer-events-none absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgb(0_168_240/0.22),transparent_68%)]" style={{ opacity: backgroundOpacity }} />
             <HeroVisual laptopFade={laptopFade} markReveal={markReveal} markRotation={markRotation} wideScreen={wideScreen} />
           </motion.div>
         </motion.div>

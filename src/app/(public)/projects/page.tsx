@@ -1,4 +1,5 @@
 import { Section } from "@/components/ui/section";
+import { BackButton } from "@/components/ui/back-button";
 import { ProjectsExplorer } from "@/components/sections/projects-explorer";
 import { CtaBand } from "@/components/sections/home-sections";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -23,6 +24,7 @@ export default async function ProjectsPage() {
     <>
       <Section tone="dark" className="project-showcase">
         <div className="mb-12 max-w-3xl sm:mb-14">
+          <BackButton href="/#projects" label="Back to Featured Projects" dark className="mb-6" />
           <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-cyan">
             <span aria-hidden className="h-px w-11 bg-cyan" />
             Projects

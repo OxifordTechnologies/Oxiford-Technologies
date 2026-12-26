@@ -47,7 +47,14 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     email: str(contact.email) || defaults.email,
     phone: str(contact.phone),
     address: str(contact.address),
-    social: Object.fromEntries(Object.entries(social).map(([k, v]) => [k, str(v)])),
+    social: {
+      ...defaults.social,
+      ...Object.fromEntries(
+        Object.entries(social)
+          .map(([k, v]) => [k, str(v)] as const)
+          .filter(([, v]) => Boolean(v)),
+      ),
+    },
     footerText: str(footer.text) || null,
     ctaHeading: str(cta.heading) || defaults.ctaHeading,
     companyName: str(company.name) || defaults.companyName,

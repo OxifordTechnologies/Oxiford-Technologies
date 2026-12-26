@@ -8,12 +8,10 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
   markRotation: MotionValue<number>;
   wideScreen: boolean;
 }) {
-  const markEntry = useTransform<number, number>(markReveal, (value) => value > 0 ? 1 : 0);
+  const markEntry = useTransform<number, number>(markReveal, (value) => Math.min(1, value * 5));
   const textFade = markReveal;
-  const markX = useTransform(markReveal, (value) => `${wideScreen ? 164 * value : 0}px`);
-  const markY = useTransform(markReveal, (value) => `${wideScreen ? 10 * value : 0}px`);
-  const markLeft = useTransform(markReveal, (value) => `${wideScreen ? 21.5 : 21.5 + 19.9 * value}%`);
-  const markTop = useTransform(markReveal, (value) => `${wideScreen ? 33.5 : 33.5 + 5.8 * value}%`);
+  const markX = useTransform(markReveal, (value) => (wideScreen ? `${164 * value}px` : `${115.7 * value}%`));
+  const markY = useTransform(markReveal, (value) => (wideScreen ? `${10 * value}px` : `${27.2 * value}%`));
   const markRotate = useTransform(markRotation, (value) => value * 360);
   const laptopOpacity = useTransform(laptopFade, (value) => wideScreen ? 1 : 1 - value);
   const markOpacity = useTransform([markEntry, markRotation, markReveal], ([entry = 0, rotation = 0, reveal = 0]: number[]) =>
@@ -38,8 +36,8 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
       </motion.div>
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute z-10 w-[17.2%]"
-        style={{ left: markLeft, top: markTop, opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
+        className="pointer-events-none absolute left-[21.5%] top-[33.5%] z-10 w-[17.2%] will-change-transform"
+        style={{ opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
       >
         <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} sizes="(min-width: 1024px) 150px, 120px" className="h-auto w-full" />
       </motion.div>

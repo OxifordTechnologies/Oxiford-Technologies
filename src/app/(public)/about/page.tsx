@@ -34,7 +34,12 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero title="About Oxiford Technologies" text="A software development company focused on solving real-world problems with modern, practical technology." />
+      <PageHero
+        title="About Oxiford Technologies"
+        text="A software development company focused on solving real-world problems with modern, practical technology."
+        backHref="/#about"
+        backLabel="Back to About"
+      />
       <Section tone="light">
         <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
           <div className="rounded-3xl border border-mist bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-9"><h2 className="text-2xl font-semibold text-navy">Our vision</h2>

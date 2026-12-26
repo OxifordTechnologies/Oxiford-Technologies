@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
-import { faqs as localFaqs, reasons, technologies } from "@/data/site";
+import { faqs as localFaqs, technologies } from "@/data/site";
 import type { FaqItem } from "@/types/content";
 import type { Project } from "@/data/projects";
 import type { Testimonial } from "@/types/content";
@@ -10,10 +9,11 @@ import { getSiteSettings } from "@/services/settings";
 import { IndustrySelector } from "./industry-selector";
 import { ProjectCard } from "./project-card";
 import { ProcessTimeline } from "./process-timeline";
+import { WhyOxifordShowcase } from "./why-oxiford-showcase";
 
 export function Intro() {
   return (
-    <Section tone="light">
+    <Section id="about" tone="light">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
@@ -31,7 +31,7 @@ export function Intro() {
 
 export function Industries() {
   return (
-    <Section tone="dark">
+    <Section id="solutions" tone="dark">
       <SectionHeading dark title="Solutions for the businesses we serve" text="Choose an industry to see the problems we address and the features we would build." />
       <IndustrySelector />
     </Section>
@@ -41,7 +41,7 @@ export function Industries() {
 export function FeaturedProjects({ projects }: { projects: Project[] }) {
   const featured = (projects.some((p) => p.featured) ? projects.filter((p) => p.featured) : projects).slice(0, 3);
   return (
-    <Section tone="dark">
+    <Section id="projects" tone="dark">
       <SectionHeading dark title="Featured projects" text="Selected work by Anwarsha N S across full-stack applications, web experiences and games." />
       <ul className="grid gap-6 md:grid-cols-3">
         {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
@@ -53,7 +53,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
 
 export function Process() {
   return (
-    <Section tone="white">
+    <Section id="process" tone="white">
       <SectionHeading title="How we work" text="A clear process, so you always know what is happening and what comes next." />
       <ProcessTimeline />
     </Section>
@@ -63,17 +63,7 @@ export function Process() {
 export function WhyOxiford() {
   return (
     <Section tone="light">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-        <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Why work with Oxiford</h2>
-        <dl className="divide-y divide-mist border-y border-mist">
-          {reasons.map((r) => (
-            <Reveal key={r.title} className="py-5">
-              <dt className="text-lg font-semibold text-navy">{r.title}</dt>
-              <dd className="mt-1 text-charcoal/75">{r.text}</dd>
-            </Reveal>
-          ))}
-        </dl>
-      </div>
+      <WhyOxifordShowcase />
     </Section>
   );
 }
@@ -136,10 +126,10 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
   );
 }
 
-export async function CtaBand({ heading }: { heading?: string }) {
+export async function CtaBand({ heading, id }: { heading?: string; id?: string }) {
   const settings = await getSiteSettings();
   return (
-    <Section tone="dark" className="py-12 sm:py-16">
+    <Section id={id} tone="dark" className="py-12 sm:py-16">
       <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-7 shadow-2xl sm:p-10 lg:p-14">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cyan/15 blur-3xl" />
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">

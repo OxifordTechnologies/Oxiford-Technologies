@@ -1,3 +1,4 @@
+import { Instagram } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { Section } from "@/components/ui/section";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -29,7 +30,12 @@ export default async function ContactPage() {
   const socials = Object.entries(settings.social).filter(([, u]) => u);
   return (
     <>
-      <PageHero title="Start a project" text="Tell us what you want to build. The more detail you share, the more useful our first reply will be." />
+      <PageHero
+        title="Start a project"
+        text="Tell us what you want to build. The more detail you share, the more useful our first reply will be."
+        backHref="/#contact"
+        backLabel="Back to Home"
+      />
       <Section tone="light">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.5fr] lg:gap-10">
           <aside className="space-y-5">
@@ -42,8 +48,30 @@ export default async function ContactPage() {
             <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm"><h2 className="text-lg font-semibold text-navy">What to include</h2>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-charcoal/80">
                 <li>What the project should do</li><li>Who will use it</li><li>Any deadline you have in mind</li><li>Examples you like, if any</li></ul></div>
-            {socials.length > 0 && (<div className="rounded-3xl border border-mist bg-white p-6 shadow-sm"><h2 className="text-lg font-semibold text-navy">Social media</h2>
-              <ul className="mt-2 space-y-1">{socials.map(([n, u]) => (<li key={n}><a href={u} rel="noopener noreferrer" target="_blank" className="capitalize text-blue hover:underline">{n}</a></li>))}</ul></div>)}
+            {socials.length > 0 && (
+              <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-navy">Social media</h2>
+                <ul className="mt-3 space-y-2">
+                  {socials.map(([n, u]) => {
+                    const igMatch = n === "instagram" ? u.match(/instagram\.com\/([^/?#]+)/i) : null;
+                    const label = n === "instagram" ? (igMatch?.[1] ? `@${igMatch[1]}` : "Instagram") : n;
+                    return (
+                      <li key={n}>
+                        <a
+                          href={u}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          className={`inline-flex items-center gap-2 text-blue hover:underline ${n === "instagram" ? "" : "capitalize"}`}
+                        >
+                          {n === "instagram" && <Instagram className="size-4 shrink-0" aria-hidden />}
+                          <span>{label}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </aside>
           <div className="rounded-3xl border border-mist bg-white p-5 shadow-sm sm:p-8"><ContactForm /></div>
         </div>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/ui/section";
+import { BackButton } from "@/components/ui/back-button";
 import { ArticleBody } from "@/components/sections/article-body";
 import { CtaBand } from "@/components/sections/home-sections";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -43,7 +44,7 @@ export default async function PostPage({ params }: Props) {
     <>
       <Section tone="light" className="pb-8 sm:pb-10">
         <article className="mx-auto max-w-3xl">
-          <Link href="/blog" className="text-sm font-medium text-blue underline-offset-4 hover:underline">All articles</Link>
+          <BackButton href="/blog" label="Back to Blog" />
           <p className="mt-6 text-sm text-charcoal/65">{[post.category, formatDate(post.publishedAt)].filter(Boolean).join(" · ")}</p>
           <h1 className="mt-3 text-4xl font-semibold leading-tight text-navy sm:text-5xl">{post.title}</h1>
           {post.excerpt && <p className="mt-4 text-xl text-charcoal/75">{post.excerpt}</p>}

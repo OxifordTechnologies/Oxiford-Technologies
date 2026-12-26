@@ -64,8 +64,8 @@ async function tryGeminiReply(
         system_instruction: { parts: [{ text: buildSystemPrompt(kb) }] },
         contents,
         generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 320,
+          temperature: 0.65,
+          maxOutputTokens: 420,
         },
       }),
     },
@@ -116,13 +116,14 @@ export async function POST(request: Request) {
 
   const kb: ChatKnowledge = {
     companyName: settings.companyName || site.name,
+    legalName: site.legalName,
     tagline: settings.tagline || site.tagline,
     description: settings.seoDescription || site.description,
     email: settings.email || site.email,
     phone: settings.phone || "",
     address: settings.address || "",
     founder: site.founder,
-    location: { region: site.location.region, country: site.location.country },
+    location: { city: site.location.city, region: site.location.region, country: site.location.country },
     services,
     projects,
     industries,
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
     posts,
   };
 
-  const fallback = answerFromKnowledge(parsed.data.message, kb);
+  const fallback = answerFromKnowledge(parsed.data.message, kb, parsed.data.history?.length ?? 0);
   const apiKey = process.env.GEMINI_API_KEY?.trim();
 
   if (apiKey) {

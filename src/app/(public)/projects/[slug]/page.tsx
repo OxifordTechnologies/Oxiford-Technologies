@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
+import { BackButton } from "@/components/ui/back-button";
 import { ProjectVisual } from "@/components/sections/project-card";
 import { CtaBand } from "@/components/sections/home-sections";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -43,7 +44,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Section tone="light" className="pb-10 sm:pb-12">
-        <Link href="/projects" className="inline-flex items-center gap-2 text-sm font-medium text-blue transition hover:gap-3 hover:underline">← All projects</Link>
+        <BackButton href="/projects" label="Back to Projects" />
         <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
           <span className="text-charcoal/70">{p.category}</span>
           <span className="rounded-full bg-cyan/15 px-3 py-1 font-medium text-blue">{p.status}</span>

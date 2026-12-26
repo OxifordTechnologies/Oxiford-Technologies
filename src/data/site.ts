@@ -12,7 +12,13 @@ export const site = {
   location: { city: "Thodupuzha", district: "Idukki", region: "Kerala", country: "India", countryCode: "IN" },
   founder: { name: "Anwarsha N S", title: "Founder" },
   // Add real profile URLs here; empty entries are not displayed.
-  social: { linkedin: "", instagram: "", github: "", x: "", facebook: "" } as Record<string, string>,
+  social: {
+    linkedin: "",
+    instagram: "https://www.instagram.com/oxifordtechnologies",
+    github: "",
+    x: "",
+    facebook: "",
+  } as Record<string, string>,
 };
 
 export const faqs = [

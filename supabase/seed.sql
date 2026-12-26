@@ -142,7 +142,7 @@ insert into public.site_settings (key, value, is_public) values
    'description','Oxiford Technologies is a software development company building modern web applications, custom software, business platforms and digital solutions.',
    'founder_name','Anwarsha N S','founder_title','Founder'), true),
 ('contact', jsonb_build_object('email','oxifordtechnologies@gmail.com','phone','','address',''), true),
-('social', jsonb_build_object('linkedin','','instagram','','github','','x','','facebook',''), true),
+('social', jsonb_build_object('linkedin','','instagram','https://www.instagram.com/oxifordtechnologies','github','','x','','facebook',''), true),
 ('seo', jsonb_build_object('default_title','Oxiford Technologies — Innovate. Develop. Deliver.',
    'default_description','Modern websites, web applications and custom software that turn business ideas into practical digital solutions.'), true),
 ('home', jsonb_build_object(

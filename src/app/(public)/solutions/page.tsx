@@ -21,7 +21,12 @@ export const revalidate = 300;
 export default function SolutionsPage() {
   return (
     <>
-      <PageHero title="Solutions by industry" text="Every business has different problems. Select your industry to see what we would build." />
+      <PageHero
+        title="Solutions by industry"
+        text="Every business has different problems. Select your industry to see what we would build."
+        backHref="/#solutions"
+        backLabel="Back to Solutions"
+      />
       <Section tone="dark"><IndustrySelector /></Section>
       <Section tone="light">
         <SectionHeading

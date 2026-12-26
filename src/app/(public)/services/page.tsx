@@ -25,7 +25,12 @@ export default async function ServicesPage() {
   const [services, projects] = await Promise.all([getServices(), getProjects()]);
   return (
     <>
-      <PageHero title="Web & Software Development Services" text="Website development, custom software, web applications and business automation for startups and businesses in Kerala and across India." />
+      <PageHero
+        title="Web & Software Development Services"
+        text="Website development, custom software, web applications and business automation for startups and businesses in Kerala and across India."
+        backHref="/#services"
+        backLabel="Back to Services"
+      />
       <Section tone="white" className="pb-4 sm:pb-8">
         <nav aria-label="Services" className="flex flex-wrap gap-2">
           {services.map((s) => (

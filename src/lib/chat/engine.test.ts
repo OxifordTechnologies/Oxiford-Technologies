@@ -7,13 +7,14 @@ import { answerFromKnowledge, type ChatKnowledge } from "./engine";
 
 const kb: ChatKnowledge = {
   companyName: site.name,
+  legalName: site.legalName,
   tagline: site.tagline,
   description: site.description,
   email: site.email,
   phone: "",
   address: "",
   founder: site.founder,
-  location: { region: site.location.region, country: site.location.country },
+  location: { city: site.location.city, region: site.location.region, country: site.location.country },
   services,
   projects,
   industries,
@@ -62,9 +63,41 @@ describe("Oxiford chatbot knowledge engine", () => {
     expect(quote.links?.some((l) => l.href === "/contact")).toBe(true);
   });
 
+  it("replies to jokes, comedy variants, riddles, fun facts, and Malayalam banter", () => {
+    const joke1 = answerFromKnowledge("tell me a joke", kb, 0);
+    const joke2 = answerFromKnowledge("tell me a joke", kb, 1);
+    expect(joke1.suggestions).toContain("Another joke");
+    expect(joke1.reply).not.toBe(joke2.reply);
+
+    const spellingVariant = answerFromKnowledge("any jocks or comedy?", kb);
+    expect(spellingVariant.suggestions).toContain("Another joke");
+
+    const laugh = answerFromKnowledge("haha nice one", kb);
+    expect(laugh.reply.length).toBeGreaterThan(10);
+
+    const malayalam = answerFromKnowledge("namaskaram sughamano", kb);
+    expect(malayalam.reply).toContain("Namaskaram");
+
+    const riddle = answerFromKnowledge("give me a riddle", kb);
+    expect(riddle.reply).toContain("Answer:");
+
+    const fact = answerFromKnowledge("tell me a fun fact", kb);
+    expect(fact.reply).toContain("Fun tech fact:");
+  });
+
+  it("answers real-world work, tech, and Thodupuzha office questions", () => {
+    expect(answerFromKnowledge("how can I rank on google with SEO?", kb).reply).toContain("Google");
+    expect(answerFromKnowledge("WordPress vs custom code?", kb).reply).toContain("Next.js");
+    expect(answerFromKnowledge("do you handle domain and hosting?", kb).reply).toContain("Vercel");
+    expect(answerFromKnowledge("website vs app what should I build?", kb).reply).toContain("Web App");
+    expect(answerFromKnowledge("I have a startup idea for an MVP", kb).reply).toContain("MVP");
+    expect(answerFromKnowledge("any internship or job available?", kb).reply).toContain(site.email);
+    expect(answerFromKnowledge("where is your office in Thodupuzha?", kb).reply).toContain("Thodupuzha");
+  });
+
   it("returns a helpful fallback for unmatched queries", () => {
     const res = answerFromKnowledge("zxqwkj random question", kb);
-    expect(res.reply).toContain("Services");
+    expect(res.reply).toContain("services");
     expect(res.links?.some((l) => l.href === "/contact")).toBe(true);
   });
 });

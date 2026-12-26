@@ -1,7 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Instagram } from "lucide-react";
 import { nav, site } from "@/data/site";
 import type { SiteSettings } from "@/types/content";
+
+function formatSocialLabel(name: string, url: string): string {
+  if (name === "instagram") {
+    const match = url.match(/instagram\.com\/([^/?#]+)/i);
+    return match?.[1] ? `@${match[1]}` : "Instagram";
+  }
+  return name;
+}
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const socials = Object.entries(settings.social).filter(([, url]) => url);
@@ -34,9 +43,20 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <li>{settings.address || "Thodupuzha, Kerala, India"}</li>
           </ul>
           {socials.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-x-5">
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
               {socials.map(([name, url]) => (
-                <li key={name}><a href={url} target="_blank" rel="noopener noreferrer" className={`${link} capitalize`}>{name}</a></li>
+                <li key={name}>
+                  <a
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name === "instagram" ? `Instagram ${formatSocialLabel(name, url)}` : name}
+                    className={`${link} gap-2 ${name === "instagram" ? "" : "capitalize"}`}
+                  >
+                    {name === "instagram" && <Instagram className="size-4 shrink-0 text-cyan" aria-hidden />}
+                    <span>{formatSocialLabel(name, url)}</span>
+                  </a>
+                </li>
               ))}
             </ul>
           )}

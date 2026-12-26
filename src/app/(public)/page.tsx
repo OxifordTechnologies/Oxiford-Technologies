@@ -57,7 +57,7 @@ export default async function HomePage() {
       <Testimonials items={testimonials} />
       <Technologies />
       <FaqSection items={faqItems} />
-      <CtaBand />
+      <CtaBand id="contact" />
       <JsonLd
         data={[
           buildWebPageJsonLd({
