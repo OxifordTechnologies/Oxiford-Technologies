@@ -16,6 +16,8 @@ export const metadata = createPageMetadata({
   path: "/solutions",
 });
 
+export const revalidate = 300;
+
 export default function SolutionsPage() {
   return (
     <>

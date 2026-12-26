@@ -86,9 +86,19 @@ describe("structured-data helpers", () => {
 
     expect(graph["@context"]).toBe("https://schema.org");
     const entities = graph["@graph"] as Array<Record<string, unknown>>;
-    expect(entities.map((e) => e["@type"])).toEqual(["Organization", "Person", "WebSite"]);
+    expect(entities.map((e) => e["@type"])).toEqual(["Organization", "ProfessionalService", "Person", "WebSite"]);
     const org = entities[0]!;
     expect(org.url).toBe(BASE);
+    expect(org.legalName).toBe("Oxiford Technologies Private Limited");
+    expect(org.address).toMatchObject({ addressLocality: "Thodupuzha", addressRegion: "Kerala", addressCountry: "IN" });
+    expect(org.alternateName).toEqual(
+      expect.arrayContaining([
+        "Oxiford Technologies Private Limited",
+        "Oxiford Technologies Pvt Ltd",
+        "Oxiford Technologies Kerala",
+        "Oxiford Technologies Thodupuzha",
+      ]),
+    );
     expect(org.sameAs).toEqual(["https://linkedin.com/company/oxiford"]);
     expect(org.logo).toMatchObject({ "@type": "ImageObject", url: `${BASE}/logo/oxiford-mark.png` });
   });
@@ -154,8 +164,10 @@ describe("robots and manifest routes", () => {
     const m = manifest();
     expect(m.name).toBe(site.name);
     expect(m.icons).toEqual([
-      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ]);
   });
 });

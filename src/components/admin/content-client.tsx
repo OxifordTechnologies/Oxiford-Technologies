@@ -5,6 +5,7 @@ import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInput
 import type { FaqRow } from "@/types/admin";
 import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { Modal } from "@/components/admin/ui/modal";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
 type ServiceCms = {
@@ -33,22 +34,47 @@ type SettingCms = { key: string; value: Record<string, string> };
 
 type Tab = "site" | "services" | "portfolio" | "faqs" | "testimonials" | "blog";
 
-export function ContentClient({ isAdmin }: { isAdmin: boolean }) {
+export type ContentInitialData = {
+  services: ServiceCms[];
+  portfolio: PortfolioCms[];
+  faqs: FaqRow[];
+  testimonials: TestimonialCms[];
+  blog_posts: BlogPostCms[];
+  blog_categories: BlogCategoryCms[];
+  settings: SettingCms[];
+};
+
+const getSettingVal = (settings: SettingCms[] | undefined, key: string) =>
+  settings?.find((s) => s.key === key)?.value ?? {};
+
+export function ContentClient({ isAdmin, initialData }: { isAdmin: boolean; initialData?: ContentInitialData }) {
   const { toast, confirm } = useToast();
   const [tab, setTab] = useState<Tab>("site");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialData);
 
-  const [services, setServices] = useState<ServiceCms[]>([]);
-  const [portfolio, setPortfolio] = useState<PortfolioCms[]>([]);
-  const [faqs, setFaqs] = useState<FaqRow[]>([]);
-  const [testimonials, setTestimonials] = useState<TestimonialCms[]>([]);
-  const [posts, setPosts] = useState<BlogPostCms[]>([]);
-  const [categories, setCategories] = useState<BlogCategoryCms[]>([]);
+  const [services, setServices] = useState<ServiceCms[]>(initialData?.services ?? []);
+  const [portfolio, setPortfolio] = useState<PortfolioCms[]>(initialData?.portfolio ?? []);
+  const [faqs, setFaqs] = useState<FaqRow[]>(initialData?.faqs ?? []);
+  const [testimonials, setTestimonials] = useState<TestimonialCms[]>(initialData?.testimonials ?? []);
+  const [posts, setPosts] = useState<BlogPostCms[]>(initialData?.blog_posts ?? []);
+  const [categories, setCategories] = useState<BlogCategoryCms[]>(initialData?.blog_categories ?? []);
 
-  const [homeSetting, setHomeSetting] = useState({ hero_badge: "", hero_subtext: "", intro_heading: "" });
-  const [ctaSetting, setCtaSetting] = useState({ heading: "", button: "" });
-  const [footerSetting, setFooterSetting] = useState({ text: "" });
-  const [seoSetting, setSeoSetting] = useState({ default_title: "", default_description: "" });
+  const initHome = getSettingVal(initialData?.settings, "home");
+  const initCta = getSettingVal(initialData?.settings, "home_cta");
+  const initFooter = getSettingVal(initialData?.settings, "footer");
+  const initSeo = getSettingVal(initialData?.settings, "seo");
+
+  const [homeSetting, setHomeSetting] = useState({
+    hero_badge: initHome.hero_badge ?? "",
+    hero_subtext: initHome.hero_subtext ?? "",
+    intro_heading: initHome.intro_heading ?? "",
+  });
+  const [ctaSetting, setCtaSetting] = useState({ heading: initCta.heading ?? "", button: initCta.button ?? "" });
+  const [footerSetting, setFooterSetting] = useState({ text: initFooter.text ?? "" });
+  const [seoSetting, setSeoSetting] = useState({
+    default_title: initSeo.default_title ?? "",
+    default_description: initSeo.default_description ?? "",
+  });
   const [savingSetting, setSavingSetting] = useState(false);
 
   const [modalKind, setModalKind] = useState<null | "faq" | "testimonial" | "service" | "portfolio" | "blog">(null);
@@ -61,15 +87,7 @@ export function ContentClient({ isAdmin }: { isAdmin: boolean }) {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await apiJson<{
-      services: ServiceCms[];
-      portfolio: PortfolioCms[];
-      faqs: FaqRow[];
-      testimonials: TestimonialCms[];
-      blog_posts: BlogPostCms[];
-      blog_categories: BlogCategoryCms[];
-      settings: SettingCms[];
-    }>("/api/admin/content");
+    const res = await apiJson<ContentInitialData>("/api/admin/content");
     if (res.ok) {
       setServices(res.data.services);
       setPortfolio(res.data.portfolio);
@@ -77,7 +95,7 @@ export function ContentClient({ isAdmin }: { isAdmin: boolean }) {
       setTestimonials(res.data.testimonials);
       setPosts(res.data.blog_posts);
       setCategories(res.data.blog_categories);
-      const getVal = (k: string) => res.data.settings.find((s) => s.key === k)?.value ?? {};
+      const getVal = (k: string) => getSettingVal(res.data.settings, k);
       const h = getVal("home");
       setHomeSetting({ hero_badge: h.hero_badge ?? "", hero_subtext: h.hero_subtext ?? "", intro_heading: h.intro_heading ?? "" });
       const c = getVal("home_cta");
@@ -91,8 +109,8 @@ export function ContentClient({ isAdmin }: { isAdmin: boolean }) {
   }, [toast]);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!initialData) void load();
+  }, [initialData, load]);
 
   async function saveSettingKey(key: string, payload: Record<string, string>) {
     setSavingSetting(true);
@@ -165,7 +183,7 @@ export function ContentClient({ isAdmin }: { isAdmin: boolean }) {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading website content…</div>
+        <div className={adminCardClass}><TableSkeleton /></div>
       ) : tab === "site" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className={`${adminCardClass} space-y-3 p-6`}>

@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Loader2, Lock } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Loader2, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,32 +60,54 @@ export default function ResetPasswordPage() {
             <Lock className="size-3.5 text-sky-200/80" aria-hidden />
             New password
           </label>
-          <input
-            id="new-password"
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
-            placeholder="Minimum 8 characters"
-          />
+          <div className="relative mt-1.5">
+            <input
+              id="new-password"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] py-2.5 pl-4 pr-11 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
+              placeholder="Minimum 8 characters"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              className="absolute right-2.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
         </div>
         <div>
           <label htmlFor="confirm-password" className="flex items-center gap-1.5 text-xs font-medium text-sky-100/90">
             <Lock className="size-3.5 text-sky-200/80" aria-hidden />
             Confirm new password
           </label>
-          <input
-            id="confirm-password"
-            type="password"
-            required
-            minLength={8}
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            className="mt-1.5 block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
-            placeholder="Re-enter password"
-          />
+          <div className="relative mt-1.5">
+            <input
+              id="confirm-password"
+              type={showConfirm ? "text" : "password"}
+              required
+              minLength={8}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              className="block min-h-11 w-full rounded-xl border border-white/15 bg-white/[0.06] py-2.5 pl-4 pr-11 text-sm text-white placeholder:text-white/40 transition focus:border-cyan focus:bg-white/[0.09] focus:outline-none focus:ring-4 focus:ring-cyan/15"
+              placeholder="Re-enter password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm((v) => !v)}
+              aria-label={showConfirm ? "Hide password" : "Show password"}
+              aria-pressed={showConfirm}
+              className="absolute right-2.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/55 transition hover:bg-white/10 hover:text-white"
+            >
+              {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
         </div>
         <button
           type="submit"

@@ -7,24 +7,41 @@ import { isAllowedImage } from "@/lib/utils/content";
 import { DEFAULT_SOCIAL_IMAGE, toAbsoluteUrl } from "./metadata";
 
 const ORGANIZATION_ID = () => `${site.url}/#organization`;
+const LOCAL_BUSINESS_ID = () => `${site.url}/#localbusiness`;
 const WEBSITE_ID = () => `${site.url}/#website`;
 const FOUNDER_ID = () => `${site.url}/#founder`;
 
 const ALTERNATE_NAMES = [
-  "Oxiford",
-  "Oxiford Technologies Kerala",
-  "Oxiford Technologies India",
   "Oxiford Technologies Private Limited",
   "Oxiford Technologies Pvt Ltd",
+  "Oxiford Technologies Kerala",
+  "Oxiford Technologies Thodupuzha",
+  "Oxiford Technologies Thodupuzha Kerala",
+  "Oxiford",
 ];
 
 const AREA_SERVED = [
+  { "@type": "City", name: site.location.city },
+  { "@type": "AdministrativeArea", name: site.location.district },
   { "@type": "AdministrativeArea", name: site.location.region },
   { "@type": "Country", name: site.location.country },
 ];
 
 export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> {
   const socialLinks = Object.values(settings.social).filter((url) => url.startsWith("https://"));
+  const address = {
+    "@type": "PostalAddress",
+    ...(settings.address ? { streetAddress: settings.address } : {}),
+    addressLocality: site.location.city,
+    addressRegion: site.location.region,
+    addressCountry: site.location.countryCode,
+  };
+  const primaryImage = {
+    "@type": "ImageObject",
+    url: toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE.url),
+    width: DEFAULT_SOCIAL_IMAGE.width,
+    height: DEFAULT_SOCIAL_IMAGE.height,
+  };
 
   return {
     "@context": "https://schema.org",
@@ -33,6 +50,7 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
         "@type": "Organization",
         "@id": ORGANIZATION_ID(),
         name: site.name,
+        legalName: site.legalName,
         alternateName: ALTERNATE_NAMES,
         url: site.url,
         description: site.description,
@@ -42,21 +60,12 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
           width: 657,
           height: 574,
         },
-        image: {
-          "@type": "ImageObject",
-          url: toAbsoluteUrl(DEFAULT_SOCIAL_IMAGE.url),
-          width: DEFAULT_SOCIAL_IMAGE.width,
-          height: DEFAULT_SOCIAL_IMAGE.height,
-        },
+        image: primaryImage,
         email: settings.email,
         ...(settings.phone ? { telephone: settings.phone } : {}),
         slogan: site.tagline,
         founder: { "@id": FOUNDER_ID() },
-        address: {
-          "@type": "PostalAddress",
-          addressRegion: site.location.region,
-          addressCountry: site.location.countryCode,
-        },
+        address,
         areaServed: AREA_SERVED,
         contactPoint: {
           "@type": "ContactPoint",
@@ -78,6 +87,22 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
           "React",
           "TypeScript",
         ],
+        ...(socialLinks.length ? { sameAs: socialLinks } : {}),
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": LOCAL_BUSINESS_ID(),
+        name: site.name,
+        legalName: site.legalName,
+        alternateName: ALTERNATE_NAMES,
+        url: site.url,
+        description: site.description,
+        image: primaryImage,
+        email: settings.email,
+        ...(settings.phone ? { telephone: settings.phone } : {}),
+        address,
+        areaServed: AREA_SERVED,
+        parentOrganization: { "@id": ORGANIZATION_ID() },
         ...(socialLinks.length ? { sameAs: socialLinks } : {}),
       },
       {

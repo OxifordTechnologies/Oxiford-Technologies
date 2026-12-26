@@ -1,34 +1,58 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Copy, ExternalLink, FileText, FolderOpen, Lock, Search, Trash2, Upload } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminCardClass, adminInputClass, formatFileSize, formatShortDate } from "@/lib/admin/format";
 import type { MediaAssetRow, MediaCategory } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
-export function MediaClient({ isAdmin }: { isAdmin: boolean }) {
+export function MediaClient({
+  isAdmin,
+  initialItems,
+}: {
+  isAdmin: boolean;
+  initialItems?: MediaAssetRow[];
+}) {
   const { toast, confirm } = useToast();
-  const [items, setItems] = useState<MediaAssetRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<MediaAssetRow[]>(initialItems ?? []);
+  const [loading, setLoading] = useState(!initialItems);
   const [category, setCategory] = useState("");
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [uploadCategory, setUploadCategory] = useState<MediaCategory>("website");
   const [uploading, setUploading] = useState(false);
+  const loadedKeyRef = useRef<string | null>(initialItems ? "|" : null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const load = useCallback(async (force = false) => {
+    const queryKey = `${category}|${debouncedQ}`;
+    if (!force && loadedKeyRef.current === queryKey) return;
+    loadedKeyRef.current = queryKey;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     const params = new URLSearchParams();
     if (category) params.set("category", category);
-    if (q.trim()) params.set("q", q.trim());
-    const res = await apiJson<MediaAssetRow[]>(`/api/admin/media?${params}`);
+    if (debouncedQ) params.set("q", debouncedQ);
+    const res = await apiJson<MediaAssetRow[]>(`/api/admin/media?${params}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
     if (res.ok) setItems(res.data);
     else toast(res.error, "error");
     setLoading(false);
-  }, [category, q, toast]);
+  }, [category, debouncedQ, toast]);
 
   useEffect(() => {
     void load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -43,7 +67,7 @@ export function MediaClient({ isAdmin }: { isAdmin: boolean }) {
     e.target.value = "";
     if (!res.ok) { toast(res.error, "error"); return; }
     toast("File uploaded");
-    void load();
+    void load(true);
   }
 
   async function openAsset(asset: MediaAssetRow) {
@@ -106,7 +130,7 @@ export function MediaClient({ isAdmin }: { isAdmin: boolean }) {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading media assets…</div>
+        <div className={adminCardClass}><TableSkeleton /></div>
       ) : items.length === 0 ? (
         <EmptyState icon={FolderOpen} title="No uploaded files yet" description="Upload images or confidential documents using the button above." />
       ) : (

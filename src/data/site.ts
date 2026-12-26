@@ -1,13 +1,15 @@
 // Local content. When the database is connected later, these files are replaced by Supabase queries.
 export const site = {
   name: "Oxiford Technologies",
+  legalName: "Oxiford Technologies Private Limited",
+  shortLegalName: "Oxiford Technologies Pvt Ltd",
   tagline: "Innovate. Develop. Deliver.",
   message: "Turn your ideas into digital solutions.",
   description:
-    "Oxiford Technologies builds professional websites, custom software, web applications, mobile apps and business automation solutions for businesses in Kerala and across India.",
+    "Oxiford Technologies (Oxiford Technologies Private Limited) is a web development and custom software company in Thodupuzha, Kerala, building websites, web applications, mobile apps and business automation across India.",
   email: "oxifordtechnologies@gmail.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oxifordtechnologies.in").replace(/\/+$/, ""),
-  location: { region: "Kerala", country: "India", countryCode: "IN" },
+  location: { city: "Thodupuzha", district: "Idukki", region: "Kerala", country: "India", countryCode: "IN" },
   founder: { name: "Anwarsha N S", title: "Founder" },
   // Add real profile URLs here; empty entries are not displayed.
   social: { linkedin: "", instagram: "", github: "", x: "", facebook: "" } as Record<string, string>,
@@ -22,7 +24,7 @@ export const faqs = [
   {
     question: "Where is Oxiford Technologies based and who do you work with?",
     answer:
-      "Oxiford Technologies is based in Kerala, India and works with startups, entrepreneurs, and small-to-growing businesses across Kerala, India, and remotely with teams worldwide.",
+      "Oxiford Technologies (Oxiford Technologies Pvt Ltd) is based in Thodupuzha, Kerala, India and works with startups, entrepreneurs, and businesses across Thodupuzha, Idukki, Kerala, India, and remotely with teams worldwide.",
   },
   {
     question: "How does Oxiford Technologies run a project?",

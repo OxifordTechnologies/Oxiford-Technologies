@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { NextResponse } from "next/server";
 import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -17,13 +18,14 @@ export type AdminContext = {
 /**
  * Verifies the user via Supabase Auth getUser() (server-verified, never unverified cookies)
  * and checks active role in public.profiles. RLS enforces the same rules in Postgres.
+ * Memoized with React.cache() so layout + page share a single auth lookup per request.
  */
-async function resolveDashboardUser(): Promise<
+const resolveDashboardUser = cache(async (): Promise<
   | { status: "not_configured" }
   | { status: "unauthenticated" }
   | { status: "unauthorized" }
   | { status: "ok"; user: AdminContext; supabase: SupabaseClient }
-> {
+> => {
   if (!isSupabaseConfigured()) return { status: "not_configured" };
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -54,15 +56,20 @@ async function resolveDashboardUser(): Promise<
       themePreference: (profile.theme_preference as ThemePreference) ?? "system",
     },
   };
-}
+});
 
-/** Use at the top of dashboard Server Components allowing both admin and staff roles. */
-export async function requireDashboardUser(): Promise<AdminContext> {
+/** Use in dashboard Server Components that need both the verified user and the memoized Supabase client. */
+export async function requireDashboardSession(): Promise<{ user: AdminContext; supabase: SupabaseClient }> {
   const res = await resolveDashboardUser();
   if (res.status === "not_configured") redirect("/admin/login?error=not_configured");
   if (res.status === "unauthenticated") redirect("/admin/login");
   if (res.status === "unauthorized") redirect("/admin/login?error=unauthorized");
-  return res.user;
+  return { user: res.user, supabase: res.supabase };
+}
+
+/** Use at the top of dashboard Server Components allowing both admin and staff roles. */
+export async function requireDashboardUser(): Promise<AdminContext> {
+  return (await requireDashboardSession()).user;
 }
 
 /** Use at the top of admin-only Server Components. */

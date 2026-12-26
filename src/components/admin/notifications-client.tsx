@@ -1,24 +1,44 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell, CheckCheck, RefreshCw, Trash2 } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, relativeTime } from "@/lib/admin/format";
 import type { NotificationRow } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
-export function NotificationsClient({ isAdmin }: { isAdmin: boolean }) {
+export function NotificationsClient({
+  isAdmin,
+  initialItems,
+  initialUnread,
+}: {
+  isAdmin: boolean;
+  initialItems?: NotificationRow[];
+  initialUnread?: number;
+}) {
   const { toast } = useToast();
-  const [items, setItems] = useState<NotificationRow[]>([]);
-  const [unread, setUnread] = useState(0);
+  const [items, setItems] = useState<NotificationRow[]>(initialItems ?? []);
+  const [unread, setUnread] = useState(initialUnread ?? 0);
   const [filter, setFilter] = useState("all");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialItems);
   const [syncing, setSyncing] = useState(false);
+  const loadedKeyRef = useRef<string | null>(initialItems ? "all" : null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
+    if (!force && loadedKeyRef.current === filter) return;
+    loadedKeyRef.current = filter;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
-    const res = await apiJson<{ items: NotificationRow[]; unreadCount: number }>(`/api/admin/notifications?filter=${filter}`);
+    const res = await apiJson<{ items: NotificationRow[]; unreadCount: number }>(`/api/admin/notifications?filter=${filter}`, {
+      signal: controller.signal,
+    });
+    if (controller.signal.aborted) return;
     if (res.ok) {
       setItems(res.data.items);
       setUnread(res.data.unreadCount);
@@ -28,6 +48,7 @@ export function NotificationsClient({ isAdmin }: { isAdmin: boolean }) {
 
   useEffect(() => {
     void load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   async function markAllRead() {
@@ -36,7 +57,7 @@ export function NotificationsClient({ isAdmin }: { isAdmin: boolean }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ all: true }),
     });
-    if (res.ok) { toast("All notifications marked as read"); void load(); }
+    if (res.ok) { toast("All notifications marked as read"); void load(true); }
   }
 
   async function markRead(id: string) {
@@ -53,7 +74,7 @@ export function NotificationsClient({ isAdmin }: { isAdmin: boolean }) {
     setSyncing(true);
     const res = await apiJson<{ checked: number }>("/api/admin/notifications/sync", { method: "POST" });
     setSyncing(false);
-    if (res.ok) { toast(`Checked ${res.data.checked} upcoming deadlines & pending payments`); void load(); }
+    if (res.ok) { toast(`Checked ${res.data.checked} upcoming deadlines & pending payments`); void load(true); }
     else toast(res.error, "error");
   }
 
@@ -95,7 +116,7 @@ export function NotificationsClient({ isAdmin }: { isAdmin: boolean }) {
 
       <div className={`${adminCardClass} overflow-hidden`}>
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading notifications…</div>
+          <TableSkeleton />
         ) : items.length === 0 ? (
           <div className="p-6"><EmptyState icon={Bell} title="All caught up" description="No notifications match this filter." /></div>
         ) : (

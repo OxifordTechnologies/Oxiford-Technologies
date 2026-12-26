@@ -59,7 +59,7 @@ export default async function ProjectPage({ params }: Props) {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {gallery.map((image, index) => (
                   <div key={image} className="overflow-hidden rounded-2xl border border-mist shadow-sm">
-                    <Image src={image} alt={`${p.name} project screenshot ${index + 2}`} width={1000} height={500} className="aspect-[2/1] w-full object-cover object-center" />
+                    <Image src={image} alt={`${p.name} project screenshot ${index + 2}`} width={1000} height={500} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" className="aspect-[2/1] w-full object-cover object-center" />
                   </div>
                 ))}
               </div>

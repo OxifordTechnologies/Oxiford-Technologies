@@ -30,6 +30,10 @@ export async function proxy(request: NextRequest) {
     return applySecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
+  if (isApi || isPublicAuthPage) {
+    return applySecurityHeaders(NextResponse.next());
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, anonKey, {

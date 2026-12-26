@@ -1,27 +1,38 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BarChart3, Eye, Globe, MousePointerClick, TrendingUp, Users } from "lucide-react";
 import { apiJson, adminCardClass } from "@/lib/admin/format";
 import type { AnalyticsSummary } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
 import { DualBarChart } from "@/components/admin/ui/charts";
 import { EmptyState } from "@/components/admin/ui/empty-state";
+import { DashboardSkeleton } from "@/components/admin/ui/skeletons";
 import { StatCard } from "@/components/admin/ui/stat-card";
 
-export function AnalyticsClient() {
+export function AnalyticsClient({ initialData }: { initialData?: AnalyticsSummary }) {
   const [range, setRange] = useState("30d");
-  const [data, setData] = useState<AnalyticsSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<AnalyticsSummary | null>(initialData ?? null);
+  const [loading, setLoading] = useState(!initialData);
+  const loadedKeyRef = useRef<string | null>(initialData ? "30d" : null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
+    if (loadedKeyRef.current === range) return;
+    loadedKeyRef.current = range;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
-    const res = await apiJson<AnalyticsSummary>(`/api/admin/analytics?range=${range}`);
+    const res = await apiJson<AnalyticsSummary>(`/api/admin/analytics?range=${range}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
     if (res.ok) setData(res.data);
     setLoading(false);
   }, [range]);
 
   useEffect(() => {
     void load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   return (
@@ -47,7 +58,7 @@ export function AnalyticsClient() {
       </div>
 
       {loading || !data ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading analytics…</div>
+        <DashboardSkeleton />
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

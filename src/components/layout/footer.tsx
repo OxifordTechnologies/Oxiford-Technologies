@@ -16,7 +16,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           </div>
           <p className="mt-4 text-sm font-semibold text-white">{site.name}</p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-softwhite/70">
-            Oxiford Technologies builds websites, web applications, mobile apps and custom software for businesses in Kerala and across India.
+            Oxiford Technologies builds websites, web applications, mobile apps and custom software for businesses in Thodupuzha, Kerala and across India.
           </p>
         </div>
         <nav aria-label="Footer">
@@ -31,7 +31,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <ul className="mt-4 space-y-2 text-sm text-softwhite/75">
             <li><a href={`mailto:${settings.email}`} className="break-all hover:text-cyan">{settings.email}</a></li>
             {settings.phone && <li><a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="hover:text-cyan">{settings.phone}</a></li>}
-            {settings.address && <li>{settings.address}</li>}
+            <li>{settings.address || "Thodupuzha, Kerala, India"}</li>
           </ul>
           {socials.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-x-5">
@@ -44,7 +44,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
       </div>
       <div className="border-t border-white/10 px-5 py-5 text-center text-xs text-softwhite/55">
         <p>{site.tagline}</p>
-        <p className="mt-1">{settings.footerText ?? `© ${new Date().getFullYear()} ${site.name}. All rights reserved.`}</p>
+        <p className="mt-1">{settings.footerText ?? `© ${new Date().getFullYear()} ${site.legalName}. All rights reserved.`}</p>
       </div>
     </footer>
   );

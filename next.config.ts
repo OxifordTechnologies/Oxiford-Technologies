@@ -11,10 +11,18 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+const staticCacheHeaders = [
+  { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2592000,
     remotePatterns: supabaseHost
       ? [
           { protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" },
@@ -23,7 +31,12 @@ const nextConfig: NextConfig = {
       : [],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/images/:path*", headers: staticCacheHeaders },
+      { source: "/logo/:path*", headers: staticCacheHeaders },
+      { source: "/icons/:path*", headers: staticCacheHeaders },
+    ];
   },
 };
 

@@ -27,7 +27,7 @@ export function Hero() {
     return t * t * (3 - 2 * t);
   };
   const centerProgress = (value: number) => ease(animationProgress(value) / 0.38);
-  const logoCenterProgress = (value: number) => wideScreen ? 0 : ease((animationProgress(value) - 0.58) / 0.2);
+  const mobileCenterProgress = (value: number) => wideScreen ? 0 : centerProgress(value);
   const zoomProgress = (value: number) => wideScreen
     ? ease((animationProgress(value) - 0.4) / 0.56)
     : ease(animationProgress(value) / 0.4);
@@ -36,7 +36,7 @@ export function Hero() {
     ? `${wideScreen ? -25 * centerProgress(value) : 0}vw`
     : "0vw");
   const screenY = useTransform(animationProgressValue, (value) => cinematic
-    ? `${(wideScreen ? 0 : zoomMetrics.mobileTopOffset * (zoomMetrics.scale - 1) * zoomProgress(value)) + zoomMetrics.screenOffset * (1 + zoomProgress(value) * (zoomMetrics.scale - 1)) + zoomMetrics.mobileCenterYOffset * logoCenterProgress(value)}px`
+    ? `${(wideScreen ? 0 : zoomMetrics.mobileTopOffset * (zoomMetrics.scale - 1) * zoomProgress(value)) + zoomMetrics.screenOffset * (1 + zoomProgress(value) * (zoomMetrics.scale - 1)) + zoomMetrics.mobileCenterYOffset * mobileCenterProgress(value)}px`
     : "0px");
   const rotateY = useTransform(animationProgressValue, (value) => cinematic ? -6 + centerProgress(value) * 6 : 0);
   const rotateX = useTransform(animationProgressValue, (value) => cinematic ? 2 * (1 - centerProgress(value)) : 0);
@@ -81,27 +81,44 @@ export function Hero() {
       const scale = query.matches
         ? Math.max(widthScale, heightScale) * 1.4
         : Math.min(heightScale, window.innerWidth / imageWidth);
-      const sectionTop = section.current
-        ? section.current.getBoundingClientRect().top + window.scrollY
-        : 0;
-      const sectionHeight = section.current?.offsetHeight ?? window.innerHeight * 2.2;
-      const copyTop = heroCopy.current
-        ? heroCopy.current.getBoundingClientRect().top + window.scrollY
-        : sectionTop;
+      const stageHeight = section.current?.offsetHeight ?? window.innerHeight * 2.2;
+      const copyOffsetTop = heroCopy.current?.offsetTop ?? 0;
+      const copyHeight = heroCopy.current?.offsetHeight ?? 0;
+      const mobileBottomPadding = 48; // matches pb-12 on .cinematic-hero__stage
+      const headerHeight = window.innerWidth < 640 ? 64 : 80;
       setZoomMetrics({
         scale,
         screenOffset: imageHeight * 0.047,
         mobileTopOffset: imageHeight / 2,
-        mobileTextYOffset: Math.max(0, sectionTop + sectionHeight - window.innerHeight + 80 - copyTop),
-        mobileCenterYOffset: window.innerHeight / 2 - (80 + imageHeight * 0.047 * scale + imageHeight * scale / 2),
+        mobileTextYOffset: Math.max(0, stageHeight - copyHeight - mobileBottomPadding - copyOffsetTop),
+        mobileCenterYOffset: Math.max(
+          0,
+          (window.innerHeight + headerHeight) / 2 - (80 + imageHeight * 0.047 * scale + (imageHeight * scale) / 2),
+        ),
+      });
+    };
+    let rafId: number | null = null;
+    const onResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        update();
       });
     };
     update();
     query.addEventListener("change", update);
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", onResize, { passive: true });
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(onResize);
+      if (section.current) observer.observe(section.current);
+      if (heroCopy.current) observer.observe(heroCopy.current);
+    }
     return () => {
       query.removeEventListener("change", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", onResize);
+      observer?.disconnect();
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -133,7 +150,7 @@ export function Hero() {
           </motion.div>
         </motion.div>
         <motion.div
-          className="sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start lg:absolute lg:inset-y-0 lg:left-1/2 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
+          className="pointer-events-none sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start lg:absolute lg:inset-y-0 lg:left-1/2 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
           style={{ scale: zoom, x: travel, y: screenY, rotateX, rotateY, opacity: visualOpacity, transformPerspective: 1400 }}
         >
           <motion.div

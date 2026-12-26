@@ -41,7 +41,7 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
         className="pointer-events-none absolute z-10 w-[17.2%]"
         style={{ left: markLeft, top: markTop, opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
       >
-        <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} unoptimized className="h-auto w-full" />
+        <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} sizes="(min-width: 1024px) 150px, 120px" className="h-auto w-full" />
       </motion.div>
     </div>
   );

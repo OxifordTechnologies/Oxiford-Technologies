@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Download, Inbox, Mail, MailOpen, Search, Trash2, UserPlus } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatDateTime, relativeTime } from "@/lib/admin/format";
@@ -10,23 +10,29 @@ import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
 import { Modal } from "@/components/admin/ui/modal";
 import { Pagination } from "@/components/admin/ui/pagination";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
+
+type EnquiriesInitialData = { items: EnquiryRow[]; total: number; totalPages: number };
 
 export function EnquiriesClient({
   isAdmin,
   initialSelectedId,
+  initialData,
 }: {
   isAdmin: boolean;
   initialSelectedId?: string;
+  initialData?: EnquiriesInitialData;
 }) {
   const router = useRouter();
   const { toast, confirm } = useToast();
-  const [items, setItems] = useState<EnquiryRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<EnquiryRow[]>(initialData?.items ?? []);
+  const [loading, setLoading] = useState(!initialData);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(initialData?.totalPages ?? 1);
+  const [total, setTotal] = useState(initialData?.total ?? 0);
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [status, setStatus] = useState("");
   const [projectType, setProjectType] = useState("");
   const [readFilter, setReadFilter] = useState("");
@@ -36,15 +42,30 @@ export function EnquiriesClient({
   const [notes, setNotes] = useState<EnquiryNoteRow[]>([]);
   const [noteText, setNoteText] = useState("");
   const [busy, setBusy] = useState(false);
+  const loadedKeyRef = useRef<string | null>(initialData ? "1|false||||" : null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const load = useCallback(async (force = false) => {
+    const queryKey = `${page}|${archived}|${debouncedQ}|${status}|${projectType}|${readFilter}`;
+    if (!force && loadedKeyRef.current === queryKey) return;
+    loadedKeyRef.current = queryKey;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "15", archived: String(archived) });
-    if (q.trim()) params.set("q", q.trim());
+    if (debouncedQ) params.set("q", debouncedQ);
     if (status) params.set("status", status);
     if (projectType) params.set("project_type", projectType);
     if (readFilter) params.set("read", readFilter);
-    const res = await apiJson<{ items: EnquiryRow[]; total: number; totalPages: number }>(`/api/admin/enquiries?${params}`);
+    const res = await apiJson<EnquiriesInitialData>(`/api/admin/enquiries?${params}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
     if (res.ok) {
       setItems(res.data.items);
       setTotal(res.data.total);
@@ -53,10 +74,11 @@ export function EnquiriesClient({
       toast(res.error, "error");
     }
     setLoading(false);
-  }, [page, q, status, projectType, readFilter, archived, toast]);
+  }, [page, debouncedQ, status, projectType, readFilter, archived, toast]);
 
   useEffect(() => {
     void load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   const openDetail = useCallback(async (id: string) => {
@@ -96,7 +118,7 @@ export function EnquiriesClient({
     }
     toast("Enquiry updated");
     setSelected((prev) => (prev && prev.id === id ? res.data : prev));
-    void load();
+    void load(true);
   }
 
   async function addNote(e: React.FormEvent) {
@@ -149,7 +171,7 @@ export function EnquiriesClient({
     }
     toast("Enquiry deleted");
     setSelected(null);
-    void load();
+    void load(true);
   }
 
   const exportUrl = `/api/admin/enquiries/export?archived=${archived}${status ? `&status=${encodeURIComponent(status)}` : ""}`;
@@ -207,7 +229,7 @@ export function EnquiriesClient({
       {/* Table */}
       <div className={`${adminCardClass} overflow-hidden`}>
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading enquiries…</div>
+          <TableSkeleton />
         ) : items.length === 0 ? (
           <div className="p-6">
             <EmptyState

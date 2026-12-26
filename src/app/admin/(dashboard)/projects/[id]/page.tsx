@@ -1,15 +1,13 @@
 import { notFound } from "next/navigation";
-import { requireDashboardUser } from "@/lib/auth/require-admin";
-import { createClient } from "@/lib/supabase/server";
+import { requireDashboardSession } from "@/lib/auth/require-admin";
 import { ProjectDetailClient } from "@/components/admin/project-detail-client";
 import type { ClientProjectRow, MediaAssetRow, MilestoneRow, ProjectMemberRow } from "@/types/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const user = await requireDashboardUser();
+  const { user, supabase } = await requireDashboardSession();
   const { id } = await params;
-  const supabase = await createClient();
 
   const [{ data: project }, milestones, members, documents, customers, staff] = await Promise.all([
     supabase.from("client_projects").select("*, customer:customers(id,full_name,company_name)").eq("id", id).maybeSingle(),

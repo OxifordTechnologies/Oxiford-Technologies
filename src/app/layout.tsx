@@ -7,7 +7,7 @@ import "./globals.css";
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
-const defaultTitle = "Oxiford Technologies | Web Development & Custom Software Solutions";
+const defaultTitle = "Oxiford Technologies | Software & Web Development in Thodupuzha, Kerala";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -16,7 +16,13 @@ export const metadata: Metadata = {
   applicationName: site.name,
   keywords: [
     "Oxiford Technologies",
+    "Oxiford Technologies Private Limited",
+    "Oxiford Technologies Pvt Ltd",
+    "Oxiford Technologies Kerala",
+    "Oxiford Technologies Thodupuzha",
     "Oxiford",
+    "software company Thodupuzha",
+    "web development Thodupuzha",
     "web development Kerala",
     "software development company Kerala",
     "custom software India",
@@ -74,7 +80,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#07132b", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

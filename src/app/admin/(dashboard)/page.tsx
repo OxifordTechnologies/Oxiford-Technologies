@@ -13,8 +13,7 @@ import {
   Plus,
   Users,
 } from "lucide-react";
-import { requireDashboardUser } from "@/lib/auth/require-admin";
-import { createClient } from "@/lib/supabase/server";
+import { requireDashboardSession } from "@/lib/auth/require-admin";
 import { formatCurrency, formatShortDate, getMonthBuckets, relativeTime } from "@/lib/admin/format";
 import { StatCard } from "@/components/admin/ui/stat-card";
 import { Badge, statusTone } from "@/components/admin/ui/badge";
@@ -25,11 +24,14 @@ import type { AuditLogRow, ClientProjectRow, EnquiryRow } from "@/types/admin";
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const user = await requireDashboardUser();
-  const supabase = await createClient();
+  const { user, supabase } = await requireDashboardSession();
 
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
+
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setUTCMonth(sixMonthsAgo.getUTCMonth() - 5, 1);
+  sixMonthsAgo.setUTCHours(0, 0, 0, 0);
 
   const [
     totalEnqRes,
@@ -65,19 +67,33 @@ export default async function AdminOverviewPage() {
       .from("client_projects")
       .select("id", { count: "exact", head: true })
       .in("status", ["Deployment & Delivery", "Maintenance & Support"]),
-    supabase.from("invoices").select("total_amount,amount_paid,status"),
+    supabase
+      .from("invoices")
+      .select("total_amount,amount_paid,status")
+      .neq("status", "Cancelled")
+      .neq("status", "Paid"),
     supabase.from("payments").select("amount,payment_date"),
-    supabase.from("enquiries").select("created_at").order("created_at", { ascending: false }).limit(2000),
-    supabase.from("enquiries").select("*").eq("is_archived", false).order("created_at", { ascending: false }).limit(5),
+    supabase
+      .from("enquiries")
+      .select("created_at")
+      .gte("created_at", sixMonthsAgo.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(2000),
+    supabase
+      .from("enquiries")
+      .select("id,full_name,subject,project_type,status,is_read,created_at")
+      .eq("is_archived", false)
+      .order("created_at", { ascending: false })
+      .limit(5),
     supabase
       .from("client_projects")
-      .select("*, customer:customers(id,full_name,company_name)")
+      .select("id,title,status,progress,deadline,customer:customers(id,full_name,company_name)")
       .eq("is_archived", false)
       .order("updated_at", { ascending: false })
       .limit(5),
     supabase
       .from("admin_audit_logs")
-      .select("*, actor:profiles(full_name,email)")
+      .select("id,action,created_at,actor:profiles(full_name,email)")
       .order("created_at", { ascending: false })
       .limit(6),
   ]);
@@ -105,9 +121,18 @@ export default async function AdminOverviewPage() {
   }
   const monthlyRevenue = buckets.map((b) => ({ label: b.label, value: revMap.get(b.key) ?? 0 }));
 
-  const recentEnquiries = (recentEnqRes.data ?? []) as EnquiryRow[];
-  const recentProjects = (recentProjRes.data ?? []) as ClientProjectRow[];
-  const recentActivity = (recentActivityRes.data ?? []) as AuditLogRow[];
+  const recentEnquiries = (recentEnqRes.data ?? []) as Pick<
+    EnquiryRow,
+    "id" | "full_name" | "subject" | "project_type" | "status" | "is_read" | "created_at"
+  >[];
+  const recentProjects = (recentProjRes.data ?? []) as unknown as Pick<
+    ClientProjectRow,
+    "id" | "title" | "status" | "progress" | "deadline" | "customer"
+  >[];
+  const recentActivity = (recentActivityRes.data ?? []) as unknown as Pick<
+    AuditLogRow,
+    "id" | "action" | "created_at" | "actor"
+  >[];
 
   return (
     <div className="space-y-6">

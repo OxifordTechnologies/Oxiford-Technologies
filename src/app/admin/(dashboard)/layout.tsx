@@ -1,13 +1,11 @@
 import { AdminShell } from "@/components/admin/ui/admin-shell";
-import { requireDashboardUser } from "@/lib/auth/require-admin";
-import { createClient } from "@/lib/supabase/server";
+import { requireDashboardSession } from "@/lib/auth/require-admin";
 import type { NotificationRow } from "@/types/admin";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireDashboardUser();
-  const supabase = await createClient();
+  const { user, supabase } = await requireDashboardSession();
 
   const [{ count }, { data: recent }, { data: companyRow }] = await Promise.all([
     supabase
@@ -17,7 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .eq("is_read", false),
     supabase
       .from("notifications")
-      .select("*")
+      .select("id,recipient_id,type,title,message,link,is_read,created_at")
       .or(`recipient_id.is.null,recipient_id.eq.${user.userId}`)
       .order("created_at", { ascending: false })
       .limit(8),

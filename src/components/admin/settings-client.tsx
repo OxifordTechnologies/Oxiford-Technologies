@@ -1,35 +1,76 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Save, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Plus, Save, ShieldCheck } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatDateTime } from "@/lib/admin/format";
 import type { AuditLogRow, ProfileRow, ThemePreference } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
 import { Modal } from "@/components/admin/ui/modal";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
 type Tab = "company" | "profile" | "notifications" | "users" | "audit";
 
-export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
+export type SettingsInitialData = {
+  profile: ProfileRow | null;
+  settings: Array<{ key: string; value: Record<string, string> }>;
+  auditLogs: AuditLogRow[];
+  users: ProfileRow[];
+  emailStatus: { provider: string; configured: boolean; notifyEmail: string };
+};
+
+const getSettingObj = (settings: SettingsInitialData["settings"] | undefined, key: string) =>
+  settings?.find((s) => s.key === key)?.value ?? {};
+
+export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; initialData?: SettingsInitialData }) {
   const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("company");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialData);
   const [saving, setSaving] = useState(false);
 
-  const [company, setCompany] = useState({ name: "", tagline: "", logo_url: "", description: "" });
-  const [contact, setContact] = useState({ email: "", phone: "", address: "" });
-  const [social, setSocial] = useState({ linkedin: "", instagram: "", github: "", x: "", facebook: "" });
-  const [profile, setProfile] = useState({
-    full_name: "",
-    job_title: "",
-    phone: "",
-    theme_preference: "system" as ThemePreference,
-    notification_preferences: { enquiries: true, projects: true, deadlines: true, payments: true, email: false },
+  const initCompany = getSettingObj(initialData?.settings, "company");
+  const initContact = getSettingObj(initialData?.settings, "contact");
+  const initSocial = getSettingObj(initialData?.settings, "social");
+  const initProfile = initialData?.profile;
+
+  const [company, setCompany] = useState({
+    name: initCompany.name ?? "",
+    tagline: initCompany.tagline ?? "",
+    logo_url: initCompany.logo_url ?? "",
+    description: initCompany.description ?? "",
   });
-  const [emailStatus, setEmailStatus] = useState({ provider: "none", configured: false, notifyEmail: "" });
-  const [users, setUsers] = useState<ProfileRow[]>([]);
-  const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>([]);
+  const [contact, setContact] = useState({
+    email: initContact.email ?? "",
+    phone: initContact.phone ?? "",
+    address: initContact.address ?? "",
+  });
+  const [social, setSocial] = useState({
+    linkedin: initSocial.linkedin ?? "",
+    instagram: initSocial.instagram ?? "",
+    github: initSocial.github ?? "",
+    x: initSocial.x ?? "",
+    facebook: initSocial.facebook ?? "",
+  });
+  const [profile, setProfile] = useState({
+    full_name: initProfile?.full_name ?? "",
+    job_title: initProfile?.job_title ?? "",
+    phone: initProfile?.phone ?? "",
+    theme_preference: (initProfile?.theme_preference ?? "system") as ThemePreference,
+    notification_preferences: initProfile?.notification_preferences ?? {
+      enquiries: true,
+      projects: true,
+      deadlines: true,
+      payments: true,
+      email: false,
+    },
+  });
+  const [emailStatus, setEmailStatus] = useState(
+    initialData?.emailStatus ?? { provider: "none", configured: false, notifyEmail: "" },
+  );
+  const [users, setUsers] = useState<ProfileRow[]>(initialData?.users ?? []);
+  const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>(initialData?.auditLogs ?? []);
   const [userModal, setUserModal] = useState(false);
   const [newUser, setNewUser] = useState({ full_name: "", email: "", role: "staff" as "staff" | "admin", password: "" });
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -43,7 +84,7 @@ export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
       apiJson<ProfileRow[]>("/api/admin/users"),
     ]);
     if (settingsRes.ok) {
-      const getVal = (k: string) => settingsRes.data.settings.find((s) => s.key === k)?.value ?? {};
+      const getVal = (k: string) => getSettingObj(settingsRes.data.settings, k);
       const c = getVal("company");
       setCompany({ name: c.name ?? "", tagline: c.tagline ?? "", logo_url: c.logo_url ?? "", description: c.description ?? "" });
       const ct = getVal("contact");
@@ -68,8 +109,8 @@ export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!initialData) void load();
+  }, [initialData, load]);
 
   async function saveSetting(key: string, payload: Record<string, string>) {
     setSaving(true);
@@ -122,6 +163,7 @@ export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
     if (!res.ok) { toast(res.error, "error"); return; }
     toast("Team member created");
     setNewUser({ full_name: "", email: "", role: "staff", password: "" });
+    setShowNewPassword(false);
     setUserModal(false);
     void load();
   }
@@ -154,7 +196,7 @@ export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
       </div>
 
       {loading ? (
-        <div className="p-8 text-center text-sm text-slate-500">Loading settings…</div>
+        <div className={adminCardClass}><TableSkeleton /></div>
       ) : tab === "company" ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className={`${adminCardClass} space-y-3 p-6`}>
@@ -287,16 +329,35 @@ export function SettingsClient({ isAdmin }: { isAdmin: boolean }) {
         </div>
       )}
 
-      <Modal open={userModal} onClose={() => setUserModal(false)} title="Create Team Account" size="md">
+      <Modal open={userModal} onClose={() => { setUserModal(false); setShowNewPassword(false); }} title="Create Team Account" size="md">
         <form onSubmit={createUser} className="space-y-4">
           <input required placeholder="Full Name" value={newUser.full_name} onChange={(e) => setNewUser({ ...newUser, full_name: e.target.value })} className={adminInputClass} />
           <input required type="email" placeholder="Email Address" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className={adminInputClass} />
           <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value as "staff" | "admin" })} className={adminInputClass}>
             <option value="staff">Staff</option><option value="admin">Admin</option>
           </select>
-          <input required type="password" minLength={8} placeholder="Temporary Password (min 8 chars)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className={adminInputClass} />
+          <div className="relative">
+            <input
+              required
+              type={showNewPassword ? "text" : "password"}
+              minLength={8}
+              placeholder="Temporary Password (min 8 chars)"
+              value={newUser.password}
+              onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+              className={`${adminInputClass} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowNewPassword((v) => !v)}
+              aria-label={showNewPassword ? "Hide password" : "Show password"}
+              aria-pressed={showNewPassword}
+              className="absolute right-2.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+            >
+              {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setUserModal(false)} className={adminBtnSecondary}>Cancel</button>
+            <button type="button" onClick={() => { setUserModal(false); setShowNewPassword(false); }} className={adminBtnSecondary}>Cancel</button>
             <button type="submit" disabled={saving} className={adminBtnPrimary}>{saving ? "Creating…" : "Create Account"}</button>
           </div>
         </form>

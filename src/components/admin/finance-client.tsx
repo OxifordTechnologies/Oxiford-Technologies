@@ -8,6 +8,7 @@ import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
 import { Modal } from "@/components/admin/ui/modal";
 import { StatCard } from "@/components/admin/ui/stat-card";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
 type CustomerOpt = { id: string; full_name: string; company_name: string | null };
@@ -20,16 +21,21 @@ export function FinanceClient({
   isAdmin,
   customers,
   projects,
+  initialQuotations,
+  initialInvoices,
 }: {
   isAdmin: boolean;
   customers: CustomerOpt[];
   projects: ProjectOpt[];
+  initialQuotations?: QuotationRow[];
+  initialInvoices?: InvoiceRow[];
 }) {
   const { toast, confirm } = useToast();
+  const hasInitial = initialQuotations !== undefined && initialInvoices !== undefined;
   const [tab, setTab] = useState<"quotations" | "invoices">("quotations");
-  const [quotations, setQuotations] = useState<QuotationRow[]>([]);
-  const [invoices, setInvoices] = useState<InvoiceRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [quotations, setQuotations] = useState<QuotationRow[]>(initialQuotations ?? []);
+  const [invoices, setInvoices] = useState<InvoiceRow[]>(initialInvoices ?? []);
+  const [loading, setLoading] = useState(!hasInitial);
 
   const [docModal, setDocModal] = useState<null | "quotation" | "invoice">(null);
   const [docForm, setDocForm] = useState({
@@ -59,8 +65,8 @@ export function FinanceClient({
   }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    if (!hasInitial) void load();
+  }, [hasInitial, load]);
 
   const totalCollected = invoices.reduce((sum, i) => sum + Number(i.amount_paid), 0);
   const totalInvoiced = invoices.filter((i) => i.status !== "Cancelled").reduce((sum, i) => sum + Number(i.total_amount), 0);
@@ -193,7 +199,7 @@ export function FinanceClient({
 
       <div className={`${adminCardClass} overflow-hidden`}>
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading financial records…</div>
+          <TableSkeleton />
         ) : tab === "quotations" ? (
           quotations.length === 0 ? (
             <div className="p-6"><EmptyState icon={FileText} title="No quotations yet" description="Create a quotation with line items and convert approved quotes to invoices." /></div>

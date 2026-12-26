@@ -7,13 +7,22 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
 
 const pageTitle = "About";
-const pageDescription = "Learn about Oxiford Technologies, founded by Anwarsha N S to build practical websites, web applications and custom software for businesses.";
+const pageDescription = "Learn about Oxiford Technologies (Oxiford Technologies Private Limited) in Thodupuzha, Kerala, India — founded by Anwarsha N S to build practical websites, web applications and custom software.";
 
 export const metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: "/about",
+  keywords: [
+    "Oxiford Technologies",
+    "Oxiford Technologies Private Limited",
+    "Oxiford Technologies Pvt Ltd",
+    "Oxiford Technologies Kerala",
+    "Oxiford Technologies Thodupuzha",
+  ],
 });
+
+export const revalidate = 300;
 
 const values = [
   { title: "Clarity", text: "Plain language, clear scope and honest timelines." },
@@ -49,7 +58,8 @@ export default function AboutPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue">The person behind the work</p>
           <h2 className="mt-3 text-2xl font-semibold text-navy">Founder</h2>
           <p className="mt-4 text-xl font-semibold text-charcoal">{site.founder.name}</p>
-          <p className="text-charcoal/70">{site.founder.title}, Oxiford Technologies</p>
+          <p className="text-charcoal/70">{site.founder.title}, {site.name}</p>
+          <p className="mt-3 text-sm text-charcoal/65">{site.legalName} ({site.shortLegalName}) · {site.location.city}, {site.location.region}, {site.location.country}</p>
         </div>
       </Section>
       <CtaBand />

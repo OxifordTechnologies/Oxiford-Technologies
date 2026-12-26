@@ -20,7 +20,7 @@ export function Intro() {
           <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Websites and software by Oxiford Technologies, built around your business.</h2>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-charcoal/80">
-          <p>Oxiford Technologies builds modern websites, web applications, custom software and business platforms for startups, entrepreneurs and small businesses in Kerala and across India.</p>
+          <p>Oxiford Technologies builds modern websites, web applications, custom software and business platforms for startups, entrepreneurs and small businesses in Thodupuzha, Kerala and across India.</p>
           <p>We are a new company, and we work closely with each client: you talk directly to the people building your product.</p>
           <Link href="/about" className="inline-flex items-center gap-2 font-semibold text-blue underline-offset-4 transition hover:gap-3 hover:underline">About Oxiford <span aria-hidden>→</span></Link>
         </div>

@@ -77,6 +77,21 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
   -webkit-backface-visibility: hidden;
 }
 .service-flip__back { transform: rotateY(180deg); }
+@keyframes loading-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.animate-loading-bar {
+  animation: loading-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-loading-bar {
+    animation: none;
+    transform: translateX(0);
+    width: 100%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .service-flip__inner { transition-duration: 0.01ms; }
   .cinematic-hero { height: auto !important; }

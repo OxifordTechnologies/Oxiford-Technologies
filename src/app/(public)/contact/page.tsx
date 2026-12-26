@@ -7,12 +7,19 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
 
 const pageTitle = "Contact";
-const pageDescription = "Tell Oxiford Technologies about your website, software or app project and get in touch with the team.";
+const pageDescription = "Contact Oxiford Technologies in Thodupuzha, Kerala to discuss your website, custom software, web application or mobile app project.";
 
 export const metadata = createPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: "/contact",
+  keywords: [
+    "Oxiford Technologies",
+    "Oxiford Technologies Private Limited",
+    "Oxiford Technologies Pvt Ltd",
+    "Oxiford Technologies Kerala",
+    "Oxiford Technologies Thodupuzha",
+  ],
 });
 
 export const revalidate = 300;
@@ -29,7 +36,8 @@ export default async function ContactPage() {
             <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm">
             <div><h2 className="text-lg font-semibold text-navy">Email</h2>
               <a href={`mailto:${settings.email}`} className="mt-2 inline-block break-all text-blue underline-offset-4 hover:underline">{settings.email}</a>
-              {settings.phone && <p className="mt-1 text-charcoal/80">{settings.phone}</p>}</div>
+              {settings.phone && <p className="mt-1 text-charcoal/80">{settings.phone}</p>}
+              <p className="mt-2 text-sm text-charcoal/70">{settings.address || "Thodupuzha, Kerala, India"}</p></div>
             </div>
             <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm"><h2 className="text-lg font-semibold text-navy">What to include</h2>
               <ul className="mt-3 space-y-2 text-sm leading-relaxed text-charcoal/80">

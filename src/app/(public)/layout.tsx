@@ -1,6 +1,6 @@
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { OxifordChatbot } from "@/components/chat/oxiford-chatbot";
+import { LazyChatbot } from "@/components/chat/lazy-chatbot";
 import { PageViewTracker } from "@/components/analytics/page-view-tracker";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildSiteGraph } from "@/lib/seo/structured-data";
@@ -16,7 +16,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <Header />
       <main id="main">{children}</main>
       <Footer settings={settings} />
-      <OxifordChatbot />
+      <LazyChatbot />
       <PageViewTracker />
       <JsonLd data={buildSiteGraph(settings)} />
     </>

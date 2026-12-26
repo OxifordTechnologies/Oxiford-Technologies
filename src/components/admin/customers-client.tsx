@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Plus, Search, Users } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatShortDate } from "@/lib/admin/format";
@@ -9,6 +9,7 @@ import { Badge, statusTone } from "@/components/admin/ui/badge";
 import { EmptyState } from "@/components/admin/ui/empty-state";
 import { Modal } from "@/components/admin/ui/modal";
 import { Pagination } from "@/components/admin/ui/pagination";
+import { TableSkeleton } from "@/components/admin/ui/skeletons";
 import { useToast } from "@/components/admin/ui/toast-context";
 
 const blank = {
@@ -22,35 +23,54 @@ const blank = {
   notes: "",
 };
 
-export function CustomersClient() {
+type CustomersInitialData = { items: CustomerRow[]; total: number; totalPages: number };
+
+export function CustomersClient({ initialData }: { initialData?: CustomersInitialData }) {
   const { toast } = useToast();
-  const [items, setItems] = useState<CustomerRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<CustomerRow[]>(initialData?.items ?? []);
+  const [loading, setLoading] = useState(!initialData);
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(initialData?.totalPages ?? 1);
+  const [total, setTotal] = useState(initialData?.total ?? 0);
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
+  const loadedKeyRef = useRef<string | null>(initialData ? "1||" : null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(q.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const load = useCallback(async (force = false) => {
+    const queryKey = `${page}|${debouncedQ}|${status}`;
+    if (!force && loadedKeyRef.current === queryKey) return;
+    loadedKeyRef.current = queryKey;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: "15" });
-    if (q.trim()) params.set("q", q.trim());
+    if (debouncedQ) params.set("q", debouncedQ);
     if (status) params.set("status", status);
-    const res = await apiJson<{ items: CustomerRow[]; total: number; totalPages: number }>(`/api/admin/customers?${params}`);
+    const res = await apiJson<CustomersInitialData>(`/api/admin/customers?${params}`, { signal: controller.signal });
+    if (controller.signal.aborted) return;
     if (res.ok) {
       setItems(res.data.items);
       setTotal(res.data.total);
       setTotalPages(res.data.totalPages);
     } else toast(res.error, "error");
     setLoading(false);
-  }, [page, q, status, toast]);
+  }, [page, debouncedQ, status, toast]);
 
   useEffect(() => {
     void load();
+    return () => abortRef.current?.abort();
   }, [load]);
 
   async function handleCreate(e: React.FormEvent) {
@@ -69,7 +89,7 @@ export function CustomersClient() {
     toast("Customer added");
     setForm(blank);
     setOpen(false);
-    void load();
+    void load(true);
   }
 
   return (
@@ -109,7 +129,7 @@ export function CustomersClient() {
 
       <div className={`${adminCardClass} overflow-hidden`}>
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Loading customers…</div>
+          <TableSkeleton />
         ) : items.length === 0 ? (
           <div className="p-6">
             <EmptyState

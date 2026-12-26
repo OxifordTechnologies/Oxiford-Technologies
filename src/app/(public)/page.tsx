@@ -20,13 +20,20 @@ import { site } from "@/data/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/seo/structured-data";
 
-const homeTitle = "Oxiford Technologies | Web Development & Custom Software Solutions";
+const homeTitle = "Oxiford Technologies | Software & Web Development in Thodupuzha, Kerala";
 
 export const metadata = createPageMetadata({
   title: homeTitle,
   absoluteTitle: true,
   description: site.description,
   path: "/",
+  keywords: [
+    "Oxiford Technologies",
+    "Oxiford Technologies Private Limited",
+    "Oxiford Technologies Pvt Ltd",
+    "Oxiford Technologies Kerala",
+    "Oxiford Technologies Thodupuzha",
+  ],
 });
 
 export const revalidate = 300; // pick up admin changes within 5 minutes
