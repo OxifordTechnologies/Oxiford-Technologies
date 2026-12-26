@@ -79,7 +79,7 @@ export async function apiJson<T = unknown>(
 }
 
 export const adminInputClass =
-  "w-full rounded-xl border border-mist bg-paper/70 px-3.5 py-2.5 text-sm text-charcoal transition placeholder:text-charcoal/40 focus:border-blue focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-cyan dark:focus:ring-cyan/15";
+  "w-full rounded-xl border border-mist bg-paper/70 px-3.5 py-2.5 text-sm text-charcoal transition placeholder:text-charcoal/40 focus:border-blue focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue/10 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-cyan dark:focus:bg-zinc-900 dark:focus:text-white dark:focus:ring-cyan/15 dark:[color-scheme:dark]";
 
 export const adminBtnPrimary =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white";

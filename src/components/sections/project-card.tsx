@@ -7,7 +7,7 @@ import type { Project } from "@/data/projects";
 /** Placeholder interface preview until a real image is uploaded for the project. */
 export function ProjectVisual({
   project,
-  aspectClass = "aspect-[19/10]",
+  aspectClass = "aspect-[2.32/1]",
 }: {
   project: Project;
   aspectClass?: string;
@@ -18,7 +18,7 @@ export function ProjectVisual({
         src={project.image}
         alt={`${project.name} project screenshot`}
         width={1920}
-        height={1010}
+        height={828}
         sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
         className={`${aspectClass} w-full object-cover object-top`}
       />
@@ -46,15 +46,15 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-navy/75 shadow-xl shadow-black/25 transition duration-300 hover:-translate-y-1 hover:border-cyan/45 hover:shadow-2xl focus-within:-translate-y-1 motion-reduce:transform-none">
       <div className="relative overflow-hidden border-b border-white/10 bg-midnight">
-        <div className="transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none">
-          <ProjectVisual project={project} aspectClass="aspect-[19/10]" />
+        <div className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none">
+          <ProjectVisual project={project} aspectClass="aspect-[2.32/1]" />
         </div>
         <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-midnight/75 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
           {project.status}
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-3.5 py-3 sm:px-4">
+      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4">
         <div className="min-w-0">
           <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan">
             {project.category}
