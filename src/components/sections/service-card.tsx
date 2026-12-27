@@ -25,7 +25,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
 
   return (
     <article
-      className="service-flip h-[340px] sm:h-[348px]"
+      className="service-flip h-auto md:h-[348px]"
       data-hovered={hovered}
       data-flipped={flipped}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
@@ -34,7 +34,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
       <div className="service-flip__inner h-full">
         {/* Front Face */}
         <div
-          className="service-flip__face relative flex h-full flex-col overflow-hidden rounded-[22px] border border-mist bg-white p-6 shadow-sm"
+          className="service-flip__face relative flex h-full flex-col overflow-hidden rounded-[22px] border border-mist bg-white p-5 shadow-sm md:p-6"
           aria-hidden={isFlipped}
           inert={isFlipped}
         >
@@ -44,18 +44,18 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
           />
 
           <div className="relative flex items-start justify-between gap-3">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-navy text-cyan shadow-sm ring-1 ring-navy/10">
-              <ServiceIcon name={service.icon} className="size-5.5" />
+            <span className="flex size-11 items-center justify-center rounded-2xl bg-navy text-cyan shadow-sm ring-1 ring-navy/10 md:size-12">
+              <ServiceIcon name={service.icon} className="size-5 md:size-5.5" />
             </span>
           </div>
 
-          <h3 className="relative mt-4 line-clamp-2 font-display text-[1.15rem] font-semibold leading-snug tracking-tight text-navy">
+          <h3 className="relative mt-3 line-clamp-2 font-display text-[1.15rem] font-semibold leading-snug tracking-tight text-navy md:mt-4">
             {service.title}
           </h3>
-          <p className="relative mt-2 line-clamp-2 text-sm leading-relaxed text-charcoal/75">{service.short}</p>
+          <p className="relative mt-1.5 line-clamp-2 text-sm leading-relaxed text-charcoal/75 md:mt-2">{service.short}</p>
 
           {service.features.length > 0 && (
-            <ul className="relative mt-3.5 flex flex-wrap gap-1.5" aria-label={`${service.title} highlights`}>
+            <ul className="relative mt-3 flex flex-wrap gap-1.5 md:mt-3.5" aria-label={`${service.title} highlights`}>
               {service.features.slice(0, 2).map((feature) => (
                 <li
                   key={feature}
@@ -67,7 +67,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
             </ul>
           )}
 
-          <div className="relative mt-auto pt-3">
+          <div className="relative mt-auto pt-3.5 md:pt-3">
             <button
               ref={frontButton}
               type="button"
@@ -75,7 +75,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
               aria-controls={`service-details-${service.slug}`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={showDetails}
-              className="group flex w-full items-center justify-between border-t border-navy/8 pt-3.5 text-sm font-semibold text-navy transition-colors hover:text-blue"
+              className="group flex w-full items-center justify-between border-t border-navy/8 pt-3 text-sm font-semibold text-navy transition-colors hover:text-blue"
             >
               <span>Explore service</span>
               <span className="flex size-8 items-center justify-center rounded-full bg-blue/10 text-blue transition group-hover:bg-blue group-hover:text-white">
@@ -88,7 +88,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
         {/* Back Face */}
         <div
           id={`service-details-${service.slug}`}
-          className="service-flip__face service-flip__back relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-midnight p-6 text-white shadow-lg"
+          className="service-flip__face service-flip__back relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-midnight p-5 text-white shadow-lg md:p-6"
           aria-hidden={!isFlipped}
           inert={!isFlipped}
         >
@@ -118,9 +118,9 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
             </button>
           </div>
 
-          <p className="relative mt-2.5 line-clamp-3 text-[13px] leading-relaxed text-softwhite/80">{service.description}</p>
+          <p className="relative mt-2 line-clamp-3 text-[13px] leading-relaxed text-softwhite/80 md:mt-2.5">{service.description}</p>
 
-          <ul className="relative mt-3 space-y-1.5 text-[13px] text-softwhite/90">
+          <ul className="relative mt-2.5 space-y-1.5 text-[13px] text-softwhite/90 md:mt-3">
             {service.features.slice(0, 3).map((feature) => (
               <li key={feature} className="flex items-start gap-2.5">
                 <span aria-hidden className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-cyan/20 text-cyan">
