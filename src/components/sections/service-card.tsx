@@ -35,7 +35,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
       <div className="service-flip__inner h-full">
         {/* Front Face */}
         <div
-          className="service-flip__face relative flex h-full flex-col overflow-hidden rounded-[22px] border border-navy/10 bg-gradient-to-b from-white via-white to-[#f5f9ff] p-6 shadow-[0_12px_32px_-16px_rgba(11,31,74,0.16)] ring-1 ring-inset ring-white"
+          className="service-flip__face relative flex h-full flex-col overflow-hidden rounded-[22px] border border-mist bg-white p-6 shadow-sm"
           aria-hidden={isFlipped}
           inert={isFlipped}
         >
@@ -43,13 +43,9 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-navy via-blue to-cyan opacity-85"
           />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full bg-[radial-gradient(circle,rgb(0_168_240/0.14),transparent_68%)]"
-          />
 
           <div className="relative flex items-start justify-between gap-3">
-            <span className="flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-navy via-[#0d2d6b] to-blue text-cyan shadow-[0_10px_22px_-6px_rgba(11,87,201,0.45)] ring-1 ring-cyan/25">
+            <span className="flex size-13 items-center justify-center rounded-2xl bg-navy text-cyan shadow-sm ring-1 ring-navy/10">
               <ServiceIcon name={service.icon} className="size-6" />
             </span>
             <span className="inline-flex items-center rounded-full border border-blue/15 bg-blue/[0.06] px-2.5 py-1 font-display text-xs font-semibold tracking-[0.14em] text-blue">
@@ -96,17 +92,13 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
         {/* Back Face */}
         <div
           id={`service-details-${service.slug}`}
-          className="service-flip__face service-flip__back relative flex h-full flex-col overflow-hidden rounded-[22px] border border-cyan/25 bg-gradient-to-br from-[#07132b] via-[#0b1f4a] to-[#0b3375] p-6 text-white shadow-[0_24px_50px_-14px_rgba(7,19,43,0.55)]"
+          className="service-flip__face service-flip__back relative flex h-full flex-col overflow-hidden rounded-[22px] border border-white/15 bg-midnight p-6 text-white shadow-lg"
           aria-hidden={!isFlipped}
           inert={!isFlipped}
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan/70 to-transparent"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-[radial-gradient(circle,rgb(0_168_240/0.24),transparent_68%)]"
           />
 
           <div className="relative flex items-start justify-between gap-3">
@@ -147,7 +139,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             <Link
               href={`/services#${service.slug}`}
               tabIndex={isFlipped ? 0 : -1}
-              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue to-cyan px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,168,240,0.55)] transition hover:brightness-110"
+              className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue px-4 py-2 text-sm font-semibold text-white transition hover:bg-cyan hover:text-midnight"
             >
               View full service <ArrowUpRight aria-hidden="true" className="size-4" />
             </Link>
