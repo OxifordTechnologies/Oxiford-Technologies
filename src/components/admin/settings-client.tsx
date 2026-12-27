@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff, Plus, Save, ShieldCheck } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, KeyRound, Pencil, Plus, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatDateTime } from "@/lib/admin/format";
-import type { AuditLogRow, ProfileRow, ThemePreference } from "@/types/admin";
+import type { AuditLogRow, DashboardRole, ProfileRow, ThemePreference } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
 import { Modal } from "@/components/admin/ui/modal";
 import { TableSkeleton } from "@/components/admin/ui/skeletons";
@@ -71,6 +71,18 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
   const [userModal, setUserModal] = useState(false);
   const [newUser, setNewUser] = useState({ full_name: "", email: "", role: "staff" as "staff" | "admin", password: "" });
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [editingUser, setEditingUser] = useState<ProfileRow | null>(null);
+  const [editForm, setEditForm] = useState({
+    full_name: "",
+    email: "",
+    job_title: "",
+    phone: "",
+    role: "staff" as DashboardRole,
+    is_active: true,
+    password: "",
+  });
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [copiedPassword, setCopiedPassword] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -149,6 +161,79 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
     });
     if (res.ok) { toast("User updated"); void load(); }
     else toast(res.error, "error");
+  }
+
+  function openEditUser(u: ProfileRow) {
+    if (!isAdmin) return;
+    setEditingUser(u);
+    setEditForm({
+      full_name: u.full_name ?? "",
+      email: u.email ?? "",
+      job_title: u.job_title ?? "",
+      phone: u.phone ?? "",
+      role: u.role,
+      is_active: u.is_active,
+      password: "",
+    });
+    setShowEditPassword(false);
+    setCopiedPassword(false);
+  }
+
+  function closeEditUser() {
+    setEditingUser(null);
+    setShowEditPassword(false);
+    setCopiedPassword(false);
+  }
+
+  function generateStrongPassword() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+    const bytes = new Uint32Array(14);
+    crypto.getRandomValues(bytes);
+    const pwd = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+    setEditForm((prev) => ({ ...prev, password: pwd }));
+    setShowEditPassword(true);
+    setCopiedPassword(false);
+  }
+
+  async function copyGeneratedPassword() {
+    if (!editForm.password) return;
+    try {
+      await navigator.clipboard.writeText(editForm.password);
+      setCopiedPassword(true);
+      toast("New password copied to clipboard");
+      setTimeout(() => setCopiedPassword(false), 2000);
+    } catch {
+      toast("Could not copy password. Copy it manually.", "error");
+    }
+  }
+
+  async function saveEditedUser(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingUser) return;
+    setSaving(true);
+    const payload: Record<string, unknown> = {
+      full_name: editForm.full_name.trim(),
+      email: editForm.email.trim(),
+      job_title: editForm.job_title.trim(),
+      phone: editForm.phone.trim(),
+      role: editForm.role,
+      is_active: editForm.is_active,
+    };
+    if (editForm.password) payload.password = editForm.password;
+
+    const res = await apiJson(`/api/admin/users/${editingUser.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    setSaving(false);
+    if (!res.ok) {
+      toast(res.error, "error");
+      return;
+    }
+    toast(editForm.password ? "User account & password updated" : "User account updated");
+    closeEditUser();
+    void load();
   }
 
   async function createUser(e: React.FormEvent) {
@@ -287,13 +372,27 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                 {users.map((u) => (
-                  <tr key={u.id}>
-                    <td className="px-4 py-3"><p className="font-semibold">{u.full_name || "Unnamed"}</p><p className="text-xs text-slate-500">{u.email}</p></td>
+                  <tr
+                    key={u.id}
+                    onClick={isAdmin ? () => openEditUser(u) : undefined}
+                    className={isAdmin ? "cursor-pointer transition hover:bg-slate-50/90 dark:hover:bg-white/[0.04]" : undefined}
+                  >
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-slate-900 dark:text-white">{u.full_name || "Unnamed"}</p>
+                      <p className="text-xs text-slate-500 dark:text-zinc-400">{u.email}</p>
+                    </td>
                     <td className="px-4 py-3"><Badge tone={u.role === "admin" ? "cyan" : "blue"}>{u.role}</Badge></td>
                     <td className="px-4 py-3"><Badge tone={u.is_active ? "green" : "red"}>{u.is_active ? "Active" : "Disabled"}</Badge></td>
                     <td className="px-4 py-3 text-right">
                       {isAdmin ? (
-                        <div className="inline-flex items-center gap-2">
+                        <div className="inline-flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => openEditUser(u)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:border-blue hover:text-blue dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-cyan dark:hover:text-cyan"
+                          >
+                            <Pencil className="size-3" /> Edit
+                          </button>
                           <select value={u.role} onChange={(e) => void updateUserRole(u.id, { role: e.target.value })} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs dark:border-white/10 dark:bg-midnight">
                             <option value="viewer">viewer</option><option value="staff">staff</option><option value="editor">editor</option><option value="admin">admin</option>
                           </select>
@@ -359,6 +458,145 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => { setUserModal(false); setShowNewPassword(false); }} className={adminBtnSecondary}>Cancel</button>
             <button type="submit" disabled={saving} className={adminBtnPrimary}>{saving ? "Creating…" : "Create Account"}</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(editingUser)}
+        onClose={closeEditUser}
+        title="Edit Team Account"
+        subtitle={editingUser?.email ?? undefined}
+        size="lg"
+      >
+        <form onSubmit={saveEditedUser} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">Full Name</label>
+              <input
+                required
+                value={editForm.full_name}
+                onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">Email Address</label>
+              <input
+                required
+                type="email"
+                value={editForm.email}
+                onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">Job Title</label>
+              <input
+                placeholder="e.g. Developer"
+                value={editForm.job_title}
+                onChange={(e) => setEditForm({ ...editForm, job_title: e.target.value })}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">Phone</label>
+              <input
+                placeholder="Optional phone number"
+                value={editForm.phone}
+                onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                className={adminInputClass}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">Role</label>
+              <select
+                value={editForm.role}
+                onChange={(e) => setEditForm({ ...editForm, role: e.target.value as DashboardRole })}
+                className={adminInputClass}
+              >
+                <option value="viewer">viewer</option>
+                <option value="staff">staff</option>
+                <option value="editor">editor</option>
+                <option value="admin">admin</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2.5 self-end rounded-xl border border-mist bg-paper/70 px-3.5 py-2.5 text-sm font-medium text-charcoal dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-200">
+              <input
+                type="checkbox"
+                checked={editForm.is_active}
+                onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
+                className="size-4 rounded border-mist"
+              />
+              Account is active
+            </label>
+          </div>
+
+          <div className="rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
+            <div className="flex items-start gap-2.5">
+              <KeyRound className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300" />
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div>
+                  <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">Password Management</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-amber-800/90 dark:text-amber-200/80">
+                    Existing passwords are encrypted one-way by Supabase Auth and cannot be viewed or decrypted. You can set a new password below to update it immediately.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-amber-900 dark:text-amber-100">
+                    Set New Password <span className="font-normal opacity-75">(leave blank to keep current)</span>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <div className="relative min-w-52 flex-1">
+                      <input
+                        type={showEditPassword ? "text" : "password"}
+                        minLength={8}
+                        placeholder="Enter new password (min 8 chars)"
+                        value={editForm.password}
+                        onChange={(e) => {
+                          setEditForm({ ...editForm, password: e.target.value });
+                          setCopiedPassword(false);
+                        }}
+                        className={`${adminInputClass} pr-11`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowEditPassword((v) => !v)}
+                        aria-label={showEditPassword ? "Hide password" : "Show password"}
+                        aria-pressed={showEditPassword}
+                        className="absolute right-2.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white"
+                      >
+                        {showEditPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={generateStrongPassword}
+                      className={adminBtnSecondary}
+                    >
+                      <RefreshCw className="size-3.5" /> Generate
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void copyGeneratedPassword()}
+                      disabled={!editForm.password}
+                      className={adminBtnSecondary}
+                    >
+                      {copiedPassword ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
+                      {copiedPassword ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-mist pt-4 dark:border-zinc-800">
+            <button type="button" onClick={closeEditUser} className={adminBtnSecondary}>Cancel</button>
+            <button type="submit" disabled={saving} className={adminBtnPrimary}>
+              <Save className="size-4" /> {saving ? "Saving…" : "Save Changes"}
+            </button>
           </div>
         </form>
       </Modal>

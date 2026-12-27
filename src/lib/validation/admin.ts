@@ -268,7 +268,13 @@ export const profileUpdateSchema = z.object({
 export const userRoleUpdateSchema = z.object({
   role: z.enum(["viewer", "staff", "editor", "admin"]).optional(),
   is_active: z.boolean().optional(),
-  full_name: z.string().trim().max(120).optional(),
+  full_name: z.string().trim().min(1, "Full name is required.").max(120).optional(),
+  email: z.string().trim().email("Enter a valid email address.").max(254).optional(),
+  job_title: z.string().trim().max(100).optional().or(z.literal("")),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
+  password: z
+    .union([z.string().min(8, "New password must be at least 8 characters.").max(128), z.literal("")])
+    .optional(),
 });
 
 export const inviteUserSchema = z.object({

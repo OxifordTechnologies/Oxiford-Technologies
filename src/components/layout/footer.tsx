@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Instagram } from "lucide-react";
+import { Globe, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { nav, site } from "@/data/site";
 import type { SiteSettings } from "@/types/content";
 
@@ -15,6 +15,11 @@ function formatSocialLabel(name: string, url: string): string {
 export function Footer({ settings }: { settings: SiteSettings }) {
   const socials = Object.entries(settings.social).filter(([, url]) => url);
   const link = "inline-flex min-h-9 items-center text-sm text-softwhite/70 transition-colors hover:text-cyan";
+  const displayLocation =
+    !settings.address || /thodupuzha/i.test(settings.address) ? "Kerala, India" : settings.address;
+  const iconBox =
+    "flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-cyan transition group-hover:border-cyan/40 group-hover:bg-cyan/10";
+
   return (
     <footer className="border-t border-white/10 bg-midnight text-softwhite">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:px-12 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -37,29 +42,50 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </nav>
         <div>
           <h2 className="text-base font-semibold text-white">Get in touch</h2>
-          <ul className="mt-4 space-y-2 text-sm text-softwhite/75">
-            <li><a href={`mailto:${settings.email}`} className="break-all hover:text-cyan">{settings.email}</a></li>
-            {settings.phone && <li><a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="hover:text-cyan">{settings.phone}</a></li>}
-            <li>{settings.address || "Thodupuzha, Kerala, India"}</li>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <a href={`mailto:${settings.email}`} className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan">
+                <span className={iconBox} aria-hidden>
+                  <Mail className="size-4" />
+                </span>
+                <span className="break-all transition group-hover:text-cyan">{settings.email}</span>
+              </a>
+            </li>
+            {settings.phone && (
+              <li>
+                <a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan">
+                  <span className={iconBox} aria-hidden>
+                    <Phone className="size-4" />
+                  </span>
+                  <span className="transition group-hover:text-cyan">{settings.phone}</span>
+                </a>
+              </li>
+            )}
+            <li className="group flex items-center gap-3 text-sm text-softwhite/80">
+              <span className={iconBox} aria-hidden>
+                <MapPin className="size-4" />
+              </span>
+              <span>{displayLocation}</span>
+            </li>
+            {socials.map(([name, url]) => (
+              <li key={name}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name === "instagram" ? `Instagram ${formatSocialLabel(name, url)}` : name}
+                  className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan"
+                >
+                  <span className={iconBox} aria-hidden>
+                    {name === "instagram" ? <Instagram className="size-4" /> : <Globe className="size-4" />}
+                  </span>
+                  <span className={name === "instagram" ? "transition group-hover:text-cyan" : "capitalize transition group-hover:text-cyan"}>
+                    {formatSocialLabel(name, url)}
+                  </span>
+                </a>
+              </li>
+            ))}
           </ul>
-          {socials.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-              {socials.map(([name, url]) => (
-                <li key={name}>
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={name === "instagram" ? `Instagram ${formatSocialLabel(name, url)}` : name}
-                    className={`${link} gap-2 ${name === "instagram" ? "" : "capitalize"}`}
-                  >
-                    {name === "instagram" && <Instagram className="size-4 shrink-0 text-cyan" aria-hidden />}
-                    <span>{formatSocialLabel(name, url)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-5 text-center text-xs text-softwhite/55">

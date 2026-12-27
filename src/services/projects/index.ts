@@ -22,14 +22,31 @@ export const getProjects = cache(async (): Promise<Project[]> => {
     console.error("[projects] Supabase query failed, using local content:", error?.message);
     return localProjects;
   }
-  const projects = (data as Row[]).map((r) => ({
-    slug: r.slug, name: r.name, category: r.category, summary: r.summary, description: r.description,
-    features: r.key_features, status: projectStatusLabel(r.project_status), featured: r.is_featured,
-    image: r.cover_image_url ?? undefined,
-    gallery: r.gallery_urls ?? [], projectUrl: r.project_url ?? undefined,
-    repositoryUrl: r.repository_url ?? undefined, demoUrl: r.demo_url ?? undefined,
-    tech: [...(r.project_technologies ?? [])].sort((a, b) => a.display_order - b.display_order).map((t) => t.name),
-  }));
+  const localBySlug = new Map(localProjects.map((lp) => [lp.slug, lp]));
+  const projects = (data as Row[]).map((r) => {
+    const fallback = localBySlug.get(r.slug);
+    return {
+      slug: r.slug,
+      name: r.name,
+      category: r.category,
+      summary: r.summary,
+      description: r.description,
+      features: r.key_features,
+      status: projectStatusLabel(r.project_status),
+      featured: r.is_featured,
+      image: r.cover_image_url ?? undefined,
+      gallery: r.gallery_urls ?? [],
+      projectUrl: r.project_url ?? undefined,
+      repositoryUrl: r.repository_url ?? undefined,
+      demoUrl: r.demo_url ?? undefined,
+      tech: [...(r.project_technologies ?? [])].sort((a, b) => a.display_order - b.display_order).map((t) => t.name),
+      highlights: fallback?.highlights,
+      challenge: fallback?.challenge,
+      solution: fallback?.solution,
+      deliverables: fallback?.deliverables,
+      audience: fallback?.audience,
+    };
+  });
   const firstLocalProject = localProjects[0];
   if (!firstLocalProject) return projects;
   return [

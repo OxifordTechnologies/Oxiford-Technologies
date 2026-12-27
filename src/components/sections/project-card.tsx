@@ -7,7 +7,7 @@ import type { Project } from "@/data/projects";
 /** Placeholder interface preview until a real image is uploaded for the project. */
 export function ProjectVisual({
   project,
-  aspectClass = "aspect-[2.32/1]",
+  aspectClass = "aspect-[2/1]",
 }: {
   project: Project;
   aspectClass?: string;
@@ -18,9 +18,9 @@ export function ProjectVisual({
         src={project.image}
         alt={`${project.name} project screenshot`}
         width={1920}
-        height={828}
+        height={960}
         sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-        className={`${aspectClass} w-full object-cover object-top`}
+        className={`${aspectClass} w-full bg-midnight object-contain object-center`}
       />
     );
   }
@@ -42,24 +42,33 @@ export function ProjectVisual({
   );
 }
 
+function statusDotClass(status: Project["status"]): string {
+  if (status === "Live Product") return "bg-emerald-400";
+  if (status === "Client Project") return "bg-cyan";
+  return "bg-sky-300";
+}
+
 export function ProjectCard({ project }: { project: Project }) {
+  const tags = (project.highlights?.length ? project.highlights : project.tech).slice(0, 3);
+
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-navy/75 shadow-xl shadow-black/25 transition duration-300 hover:-translate-y-1 hover:border-cyan/45 hover:shadow-2xl focus-within:-translate-y-1 motion-reduce:transform-none">
+    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-navy/90 via-navy/85 to-midnight/95 shadow-xl shadow-black/25 ring-1 ring-inset ring-white/5 transition duration-300 hover:-translate-y-1.5 hover:border-cyan/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.45)] focus-within:-translate-y-1.5 motion-reduce:transform-none">
       <div className="relative overflow-hidden border-b border-white/10 bg-midnight">
-        <div className="transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transform-none">
-          <ProjectVisual project={project} aspectClass="aspect-[2.32/1]" />
+        <div className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none">
+          <ProjectVisual project={project} aspectClass="aspect-[2/1]" />
         </div>
-        <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-midnight/75 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+        <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-midnight/75 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
+          <span aria-hidden="true" className={`size-1.5 rounded-full ${statusDotClass(project.status)}`} />
           {project.status}
         </span>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4">
+      <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="min-w-0">
-          <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">
             {project.category}
           </span>
-          <h3 className="truncate text-[15px] font-semibold leading-snug text-white sm:text-base">
+          <h3 className="mt-1 truncate font-display text-lg font-semibold leading-snug tracking-tight text-white">
             <Link
               href={`/projects/${project.slug}`}
               className="rounded-sm transition-colors after:absolute after:inset-0 after:z-10 hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan"
@@ -69,33 +78,54 @@ export function ProjectCard({ project }: { project: Project }) {
           </h3>
         </div>
 
-        <div className="relative z-20 flex shrink-0 items-center gap-2.5">
-          {project.demoUrl && (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
-            >
-              Live <ArrowUpRight aria-hidden="true" className="size-3" />
-            </a>
-          )}
-          {project.projectUrl && (
-            <a
-              href={project.projectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
-            >
-              Site <ArrowUpRight aria-hidden="true" className="size-3" />
-            </a>
-          )}
+        <p className="line-clamp-2 text-[13.5px] leading-relaxed text-softwhite/75">
+          {project.summary}
+        </p>
+
+        {tags.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5" aria-label="Project highlights">
+            {tags.map((tag) => (
+              <li
+                key={tag}
+                className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-softwhite/80"
+              >
+                {tag}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-3.5">
           <span
             aria-hidden="true"
             className="inline-flex items-center gap-1 text-xs font-semibold text-cyan transition group-hover:text-white"
           >
-            View <ArrowUpRight className="size-3.5" />
+            View project
+            <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
+
+          <div className="relative z-20 flex shrink-0 items-center gap-2">
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
+              >
+                Live demo <ArrowUpRight aria-hidden="true" className="size-3" />
+              </a>
+            )}
+            {project.projectUrl && (
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
+              >
+                Visit site <ArrowUpRight aria-hidden="true" className="size-3" />
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </article>
