@@ -11,7 +11,7 @@ export default async function AdminSrsPage() {
     getSiteSettings(),
   ]);
 
-  const [docsRes, customersRes, projectsRes] = await Promise.all([
+  const [docsRes, customersRes, projectsRes, profileRes] = await Promise.all([
     supabase
       .from("srs_documents")
       .select(
@@ -29,6 +29,11 @@ export default async function AdminSrsPage() {
       .select("id,title,customer_id,description,requirements")
       .order("updated_at", { ascending: false })
       .limit(200),
+    supabase
+      .from("profiles")
+      .select("job_title")
+      .eq("id", user.userId)
+      .maybeSingle(),
   ]);
 
   const migrationMissing = Boolean(
@@ -37,6 +42,8 @@ export default async function AdminSrsPage() {
         docsRes.error.code === "PGRST205" ||
         /does not exist|schema cache/i.test(docsRes.error.message ?? "")),
   );
+
+  const jobTitle = (profileRes.data as { job_title?: string | null } | null)?.job_title?.trim() || "";
 
   return (
     <SrsClient
@@ -47,6 +54,10 @@ export default async function AdminSrsPage() {
       clientProjects={projectsRes.data ?? []}
       logoUrl={siteSettings.logoUrl || "/logo/oxiford-full.jpg"}
       companyName={siteSettings.companyName || "Oxiford Technologies"}
+      signerDefaults={{
+        name: user.fullName || "",
+        designation: jobTitle || "Authorized Signatory",
+      }}
     />
   );
 }

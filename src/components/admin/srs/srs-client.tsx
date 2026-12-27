@@ -68,6 +68,7 @@ export function SrsClient({
   clientProjects,
   logoUrl,
   companyName,
+  signerDefaults,
 }: {
   isAdmin: boolean;
   migrationMissing: boolean;
@@ -76,6 +77,7 @@ export function SrsClient({
   clientProjects: ProjectOpt[];
   logoUrl: string;
   companyName: string;
+  signerDefaults?: { name: string; designation: string };
 }) {
   const { toast } = useToast();
   const [docs, setDocs] = useState<SrsDocumentRow[]>(initialDocs);
@@ -326,6 +328,7 @@ export function SrsClient({
       <SrsAgreementView
         doc={activeDoc}
         logoUrl={logoUrl}
+        signerDefaults={signerDefaults}
         onDocUpdated={upsertDoc}
         onBack={() => setMode({ kind: "document", id: activeDoc.id })}
       />

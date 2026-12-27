@@ -318,7 +318,16 @@ export type SrsDocumentRow = {
   dirty: boolean;
   data: Record<string, unknown>;
   srs: Record<string, unknown> | null;
-  agreement_signatures: { customer: string; provider: string };
+  agreement_signatures: {
+    customer: string;
+    provider: string;
+    customerName?: string;
+    customerDesignation?: string;
+    customerDate?: string;
+    providerName?: string;
+    providerDesignation?: string;
+    providerDate?: string;
+  };
   created_by: string | null;
   updated_by: string | null;
   created_at: string;

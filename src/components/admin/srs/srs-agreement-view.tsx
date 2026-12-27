@@ -5,9 +5,11 @@ import {
   adminBtnPrimary,
   adminBtnSecondary,
   adminCardClass,
+  adminInputClass,
   apiJson,
 } from "@/lib/admin/format";
 import {
+  getSrsStr,
   normalizeSrsSignatures,
   type SrsSignatures,
   type SrsSnapshot,
@@ -15,6 +17,7 @@ import {
 import {
   agreementFilename,
   buildAgreementModel,
+  formatSrsDate,
   loadImageAsDataUrl,
   renderAgreementPdf,
 } from "@/lib/srs/pdf-generator";
@@ -98,9 +101,9 @@ function SignaturePad({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-navy dark:text-white">{label}</h3>
+        <span className="text-xs font-medium text-charcoal/70 dark:text-zinc-300">{label}</span>
         <button
           type="button"
           onClick={() => {
@@ -123,7 +126,7 @@ function SignaturePad({
         onPointerMove={handleMove}
         onPointerUp={handleUp}
         onPointerCancel={handleUp}
-        className="h-32 w-full touch-none rounded-xl border border-dashed border-navy/25 bg-white shadow-inner"
+        className="h-28 w-full touch-none rounded-xl border border-dashed border-navy/25 bg-white shadow-inner"
       />
     </div>
   );
@@ -132,22 +135,45 @@ function SignaturePad({
 export function SrsAgreementView({
   doc,
   logoUrl,
+  signerDefaults,
   onDocUpdated,
   onBack,
 }: {
   doc: SrsDocumentRow;
   logoUrl: string;
+  signerDefaults?: { name: string; designation: string };
   onDocUpdated: (updated: SrsDocumentRow) => void;
   onBack: () => void;
 }) {
   const { toast } = useToast();
   const srs = doc.srs as SrsSnapshot | null;
-  const [signatures, setSignatures] = useState<SrsSignatures>(() =>
-    normalizeSrsSignatures(doc.agreement_signatures),
-  );
+
+  const [signatures, setSignatures] = useState<SrsSignatures>(() => {
+    const raw = normalizeSrsSignatures(doc.agreement_signatures);
+    const today = formatSrsDate(new Date().toISOString());
+    const contactPerson = srs ? getSrsStr(srs.snapshot, "contactPerson") : "";
+    const customerOrg = srs ? getSrsStr(srs.snapshot, "customerName") : "";
+    return {
+      ...raw,
+      customerName: raw.customerName ?? (contactPerson || customerOrg),
+      customerDesignation: raw.customerDesignation ?? "Authorized Representative",
+      customerDate: raw.customerDate ?? today,
+      providerName: raw.providerName ?? (signerDefaults?.name || srs?.settings.preparedBy || srs?.settings.companyName || ""),
+      providerDesignation: raw.providerDesignation ?? (signerDefaults?.designation || "Authorized Signatory"),
+      providerDate: raw.providerDate ?? today,
+    };
+  });
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [logoDataUrl, setLogoDataUrl] = useState<string>("");
   const [saving, setSaving] = useState(false);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!srs) return;
@@ -185,8 +211,7 @@ export function SrsAgreementView({
     );
   }
 
-  async function persistSignatures(next: SrsSignatures) {
-    setSignatures(next);
+  async function saveToServer(next: SrsSignatures) {
     setSaving(true);
     const res = await apiJson<SrsDocumentRow>(`/api/admin/srs/${doc.id}`, {
       method: "PATCH",
@@ -198,6 +223,19 @@ export function SrsAgreementView({
     else toast(res.error, "error");
   }
 
+  function updateImmediate(next: SrsSignatures) {
+    setSignatures(next);
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    void saveToServer(next);
+  }
+
+  function updateFieldDebounced(key: keyof SrsSignatures, value: string) {
+    const next = { ...signatures, [key]: value };
+    setSignatures(next);
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => void saveToServer(next), 500);
+  }
+
   async function handleDownload() {
     const logo = logoDataUrl || (await loadImageAsDataUrl(logoUrl));
     const model = buildAgreementModel(srs!, srs!.settings);
@@ -207,6 +245,7 @@ export function SrsAgreementView({
   }
 
   const signedCount = [signatures.customer, signatures.provider].filter(Boolean).length;
+  const compactInput = `${adminInputClass} py-1.5 text-xs`;
 
   return (
     <div className="space-y-5">
@@ -214,7 +253,7 @@ export function SrsAgreementView({
         <div>
           <h1 className="font-display text-2xl font-bold text-navy dark:text-white">Agreement certificate</h1>
           <p className="text-sm text-charcoal/65 dark:text-zinc-400">
-            Preview the summary certificate, draw signatures, and download the signed PDF.
+            Preview the summary certificate, confirm signer details, draw signatures, and download the signed PDF.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -232,7 +271,7 @@ export function SrsAgreementView({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <div className={`${adminCardClass} overflow-hidden`}>
           <div className="flex items-center justify-between gap-3 border-b border-mist px-4 py-3 dark:border-zinc-800">
             <h2 className="text-sm font-semibold text-navy dark:text-white">
@@ -250,7 +289,7 @@ export function SrsAgreementView({
             )}
           </div>
           {previewUrl ? (
-            <iframe title="Agreement certificate preview" src={previewUrl} className="h-[680px] w-full border-0" />
+            <iframe title="Agreement certificate preview" src={previewUrl} className="h-[740px] w-full border-0" />
           ) : (
             <div className="flex h-[520px] items-center justify-center text-sm text-charcoal/60">
               Rendering certificate preview…
@@ -258,24 +297,97 @@ export function SrsAgreementView({
           )}
         </div>
 
-        <div className={`${adminCardClass} space-y-5 p-6`}>
+        <div className={`${adminCardClass} space-y-5 p-5`}>
           <div>
-            <h2 className="font-display text-lg font-semibold text-navy dark:text-white">Electronic signatures</h2>
+            <h2 className="font-display text-lg font-semibold text-navy dark:text-white">Signer details &amp; signatures</h2>
             <p className="mt-1 text-xs text-charcoal/65 dark:text-zinc-400">
-              Draw with a mouse, touch screen, or stylus. Signatures are saved securely with this project in Supabase.
+              Name, designation, and date are auto-filled and update the PDF live. Draw with a mouse, touch screen, or stylus.
             </p>
           </div>
 
-          <SignaturePad
-            label="For the Customer"
-            value={signatures.customer}
-            onChange={(url) => void persistSignatures({ ...signatures, customer: url })}
-          />
-          <SignaturePad
-            label="For the Service Provider"
-            value={signatures.provider}
-            onChange={(url) => void persistSignatures({ ...signatures, provider: url })}
-          />
+          {/* Customer Block */}
+          <div className="space-y-3 rounded-2xl border border-mist bg-paper/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <h3 className="text-sm font-semibold text-navy dark:text-white">For the Customer</h3>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Name</label>
+                <input
+                  type="text"
+                  value={signatures.customerName ?? ""}
+                  onChange={(e) => updateFieldDebounced("customerName", e.target.value)}
+                  placeholder="Customer full name"
+                  className={compactInput}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Designation</label>
+                <input
+                  type="text"
+                  value={signatures.customerDesignation ?? ""}
+                  onChange={(e) => updateFieldDebounced("customerDesignation", e.target.value)}
+                  placeholder="e.g. Owner / Manager"
+                  className={compactInput}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Date</label>
+                <input
+                  type="text"
+                  value={signatures.customerDate ?? ""}
+                  onChange={(e) => updateFieldDebounced("customerDate", e.target.value)}
+                  placeholder="DD Month YYYY"
+                  className={compactInput}
+                />
+              </div>
+            </div>
+            <SignaturePad
+              label="Customer signature"
+              value={signatures.customer}
+              onChange={(url) => updateImmediate({ ...signatures, customer: url })}
+            />
+          </div>
+
+          {/* Provider Block */}
+          <div className="space-y-3 rounded-2xl border border-mist bg-paper/60 p-4 dark:border-zinc-800 dark:bg-zinc-950/50">
+            <h3 className="text-sm font-semibold text-navy dark:text-white">For the Service Provider</h3>
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Name</label>
+                <input
+                  type="text"
+                  value={signatures.providerName ?? ""}
+                  onChange={(e) => updateFieldDebounced("providerName", e.target.value)}
+                  placeholder="Authorized person name"
+                  className={compactInput}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Designation</label>
+                <input
+                  type="text"
+                  value={signatures.providerDesignation ?? ""}
+                  onChange={(e) => updateFieldDebounced("providerDesignation", e.target.value)}
+                  placeholder="e.g. Authorized Signatory"
+                  className={compactInput}
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-semibold text-charcoal/70 dark:text-zinc-400">Date</label>
+                <input
+                  type="text"
+                  value={signatures.providerDate ?? ""}
+                  onChange={(e) => updateFieldDebounced("providerDate", e.target.value)}
+                  placeholder="DD Month YYYY"
+                  className={compactInput}
+                />
+              </div>
+            </div>
+            <SignaturePad
+              label="Service provider signature"
+              value={signatures.provider}
+              onChange={(url) => updateImmediate({ ...signatures, provider: url })}
+            />
+          </div>
 
           <p className="rounded-xl border border-amber-300/60 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200">
             A drawn signature image is a visual mark only and not an identity-verified electronic signature. This certificate is a draft summary and does not replace a legally reviewed contract.
@@ -283,7 +395,7 @@ export function SrsAgreementView({
 
           <p className="text-xs font-medium text-charcoal/70 dark:text-zinc-300">
             {saving
-              ? "Saving signatures…"
+              ? "Saving details & signatures…"
               : signedCount === 2
                 ? "Both parties have signed. Review the preview before downloading."
                 : signedCount === 1

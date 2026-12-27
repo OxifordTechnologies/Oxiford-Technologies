@@ -430,6 +430,12 @@ export type SrsSnapshot = {
 export type SrsSignatures = {
   customer: string;
   provider: string;
+  customerName?: string;
+  customerDesignation?: string;
+  customerDate?: string;
+  providerName?: string;
+  providerDesignation?: string;
+  providerDate?: string;
 };
 
 export const DEFAULT_SRS_SETTINGS: SrsSettings = {
@@ -601,8 +607,15 @@ export function normalizeSrsData(raw: unknown): SrsData {
 
 export function normalizeSrsSignatures(raw: unknown): SrsSignatures {
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const cleanText = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 120) : undefined);
   return {
     customer: safeSignatureImage(obj.customer),
     provider: safeSignatureImage(obj.provider),
+    customerName: cleanText(obj.customerName),
+    customerDesignation: cleanText(obj.customerDesignation),
+    customerDate: cleanText(obj.customerDate),
+    providerName: cleanText(obj.providerName),
+    providerDesignation: cleanText(obj.providerDesignation),
+    providerDate: cleanText(obj.providerDate),
   };
 }

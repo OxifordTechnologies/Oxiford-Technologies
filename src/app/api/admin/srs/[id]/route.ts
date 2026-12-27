@@ -27,6 +27,12 @@ const patchSchema = z.object({
     .object({
       customer: z.string().max(400_000).optional(),
       provider: z.string().max(400_000).optional(),
+      customerName: z.string().max(120).optional(),
+      customerDesignation: z.string().max(120).optional(),
+      customerDate: z.string().max(120).optional(),
+      providerName: z.string().max(120).optional(),
+      providerDesignation: z.string().max(120).optional(),
+      providerDate: z.string().max(120).optional(),
     })
     .optional(),
 });

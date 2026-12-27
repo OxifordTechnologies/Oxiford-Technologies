@@ -458,6 +458,8 @@ export type AgreementModel = {
   company: string;
   customerContact: string;
   companyContact: string;
+  customerContactPerson: string;
+  providerRepName: string;
   date: string;
   srsId: string;
   srsVersion: string;
@@ -488,6 +490,8 @@ export function buildAgreementModel(srs: SrsSnapshot, settings: SrsSettings): Ag
     company,
     customerContact: [g("contactPerson"), g("email"), g("phone"), g("address")].filter(Boolean).join("\n") || TBC,
     companyContact: [settings.preparedBy || company, settings.email, settings.phone, settings.address].filter(Boolean).join("\n") || TBC,
+    customerContactPerson: g("contactPerson") || customer,
+    providerRepName: settings.preparedBy || company,
     date: formatSrsDate(srs.generatedAt),
     srsId: srs.docId,
     srsVersion: srs.version,
@@ -1028,11 +1032,35 @@ export async function renderAgreementPdf(model: AgreementModel, logoDataUrl = ""
   paragraph("By signing, each representative confirms that they are authorised to sign and that the parties have reviewed and agreed the terms above.", { gap: 5 });
   const boxW = (CW - 8) / 2;
   const boxH = 70;
-  const parties: Array<[number, string, string, string | undefined]> = [
-    [M, "For the Customer", model.customer, signatures?.customer],
-    [M + boxW + 8, "For the Service Provider", model.company, signatures?.provider],
+  const parties: Array<{
+    x: number;
+    label: string;
+    party: string;
+    signature?: string;
+    repName: string;
+    designation: string;
+    dateText: string;
+  }> = [
+    {
+      x: M,
+      label: "For the Customer",
+      party: model.customer,
+      signature: signatures?.customer,
+      repName: signatures?.customerName ?? model.customerContactPerson,
+      designation: signatures?.customerDesignation ?? "",
+      dateText: signatures?.customerDate ?? "",
+    },
+    {
+      x: M + boxW + 8,
+      label: "For the Service Provider",
+      party: model.company,
+      signature: signatures?.provider,
+      repName: signatures?.providerName ?? model.providerRepName,
+      designation: signatures?.providerDesignation ?? "",
+      dateText: signatures?.providerDate ?? "",
+    },
   ];
-  for (const [x, label, party, signature] of parties) {
+  for (const { x, label, party, signature, repName, designation, dateText } of parties) {
     doc.setDrawColor(...line);
     doc.roundedRect(x, y, boxW, boxH, 2, 2);
     font(9, "bold", primary);
@@ -1042,6 +1070,11 @@ export async function renderAgreementPdf(model: AgreementModel, logoDataUrl = ""
     if (typeof signature === "string" && signature.startsWith("data:image/png;base64,")) {
       doc.addImage(signature, "PNG", x + 32, y + 41, boxW - 36, 8, undefined, "FAST");
     }
+    const lineValues: Record<string, string> = {
+      Name: repName,
+      Designation: designation,
+      Date: dateText,
+    };
     for (const [labelText, offset] of [
       ["Name", 25],
       ["Designation", 37],
@@ -1050,6 +1083,11 @@ export async function renderAgreementPdf(model: AgreementModel, logoDataUrl = ""
     ] as const) {
       font(7.5, "normal", grey);
       doc.text(labelText, x + 4, y + offset);
+      const valText = lineValues[labelText];
+      if (valText) {
+        font(8.5, "normal", ink);
+        doc.text(wrap(valText, boxW - 37).slice(0, 1), x + 33, y + offset - 0.5);
+      }
       doc.setDrawColor(...line);
       doc.line(x + 32, y + offset + 1, x + boxW - 4, y + offset + 1);
     }
