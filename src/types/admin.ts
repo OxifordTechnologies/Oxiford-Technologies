@@ -297,6 +297,36 @@ export type ChatbotUnansweredRow = {
   updated_at: string;
 };
 
+export type SrsStatus =
+  | "Draft"
+  | "Requirements Collection"
+  | "Under Review"
+  | "Approved"
+  | "In Development"
+  | "Completed";
+
+export type SrsDocumentRow = {
+  id: string;
+  doc_id: string | null;
+  customer_id: string | null;
+  client_project_id: string | null;
+  title: string;
+  customer_name: string;
+  status: SrsStatus;
+  current_step: number;
+  completion: number;
+  dirty: boolean;
+  data: Record<string, unknown>;
+  srs: Record<string, unknown> | null;
+  agreement_signatures: { customer: string; provider: string };
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+  customer?: { id: string; full_name: string; company_name: string | null } | null;
+  client_project?: { id: string; title: string } | null;
+};
+
 export type MonthlyPoint = { label: string; value: number };
 
 export type OverviewStats = {
