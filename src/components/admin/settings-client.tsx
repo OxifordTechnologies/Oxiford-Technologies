@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Eye, EyeOff, KeyRound, Pencil, Plus, RefreshCw, Save, ShieldCheck } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, KeyRound, Mail, Pencil, Plus, RefreshCw, Save, ShieldCheck } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminBtnSecondary, adminCardClass, adminInputClass, formatDateTime } from "@/lib/admin/format";
 import type { AuditLogRow, DashboardRole, ProfileRow, ThemePreference } from "@/types/admin";
 import { Badge } from "@/components/admin/ui/badge";
@@ -66,6 +66,7 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
   const [emailStatus, setEmailStatus] = useState(
     initialData?.emailStatus ?? { provider: "none", configured: false, notifyEmail: "" },
   );
+  const [testingEmail, setTestingEmail] = useState(false);
   const [users, setUsers] = useState<ProfileRow[]>(initialData?.users ?? []);
   const [auditLogs, setAuditLogs] = useState<AuditLogRow[]>(initialData?.auditLogs ?? []);
   const [userModal, setUserModal] = useState(false);
@@ -253,6 +254,14 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
     void load();
   }
 
+  async function sendTestEmail() {
+    setTestingEmail(true);
+    const res = await apiJson<{ to: string; provider: string }>("/api/admin/settings/test-email", { method: "POST" });
+    setTestingEmail(false);
+    if (res.ok) toast(`Test email sent to ${res.data.to}`);
+    else toast(res.error, "error");
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -353,9 +362,34 @@ export function SettingsClient({ isAdmin, initialData }: { isAdmin: boolean; ini
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-300">Provider: <strong className="uppercase">{emailStatus.provider}</strong></p>
             <p className="text-sm text-slate-600 dark:text-slate-300">Notify address: <strong>{emailStatus.notifyEmail}</strong></p>
-            <p className="text-xs leading-relaxed text-slate-500">
-              Enquiries are always stored safely in Supabase first. To enable optional email alerts, configure <code className="rounded bg-slate-100 px-1 dark:bg-white/10">EMAIL_PROVIDER=resend</code>, <code className="rounded bg-slate-100 px-1 dark:bg-white/10">RESEND_API_KEY</code>, and <code className="rounded bg-slate-100 px-1 dark:bg-white/10">RESEND_FROM</code> in Vercel.
-            </p>
+            <div className="space-y-2 text-xs leading-relaxed text-slate-500">
+              <p>Enquiries are always stored safely in Supabase first. Choose one option to receive them in your inbox:</p>
+              <p>
+                <strong className="text-slate-700 dark:text-slate-300">Gmail SMTP (free, no domain needed):</strong> set{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">EMAIL_PROVIDER=smtp</code>,{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">SMTP_HOST=smtp.gmail.com</code>,{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">SMTP_PORT=465</code>,{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">SMTP_USER</code>, and{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">SMTP_PASS</code> (16-char Gmail App Password).
+              </p>
+              <p>
+                <strong className="text-slate-700 dark:text-slate-300">Resend (verified domain):</strong> set{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">EMAIL_PROVIDER=resend</code>,{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">RESEND_API_KEY</code>, and{" "}
+                <code className="rounded bg-slate-100 px-1 dark:bg-white/10">RESEND_FROM</code>.
+              </p>
+            </div>
+            {isAdmin && (
+              <button
+                type="button"
+                disabled={testingEmail || !emailStatus.configured}
+                onClick={() => void sendTestEmail()}
+                className={adminBtnSecondary}
+              >
+                <Mail className="size-4" />
+                {testingEmail ? "Sending…" : "Send Test Email"}
+              </button>
+            )}
           </div>
         </div>
       ) : tab === "users" ? (

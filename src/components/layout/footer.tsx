@@ -7,7 +7,7 @@ import type { SiteSettings } from "@/types/content";
 function formatSocialLabel(name: string, url: string): string {
   if (name === "instagram") {
     const match = url.match(/instagram\.com\/([^/?#]+)/i);
-    return match?.[1] ? `@${match[1]}` : "Instagram";
+    return match?.[1] ? match[1] : "Instagram";
   }
   return name;
 }

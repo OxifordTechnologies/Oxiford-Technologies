@@ -54,7 +54,7 @@ export default async function ContactPage() {
                 <ul className="mt-3 space-y-2">
                   {socials.map(([n, u]) => {
                     const igMatch = n === "instagram" ? u.match(/instagram\.com\/([^/?#]+)/i) : null;
-                    const label = n === "instagram" ? (igMatch?.[1] ? `@${igMatch[1]}` : "Instagram") : n;
+                    const label = n === "instagram" ? (igMatch?.[1] ? igMatch[1] : "Instagram") : n;
                     return (
                       <li key={n}>
                         <a
