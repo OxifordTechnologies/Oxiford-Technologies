@@ -27,7 +27,7 @@ export default function SolutionsPage() {
         backHref="/#solutions"
         backLabel="Back to Solutions"
       />
-      <Section tone="dark"><IndustrySelector /></Section>
+      <Section tone="white"><IndustrySelector /></Section>
       <Section tone="light">
         <SectionHeading
           title="All industry solutions at a glance"

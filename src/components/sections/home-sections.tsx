@@ -31,8 +31,8 @@ export function Intro() {
 
 export function Industries() {
   return (
-    <Section id="solutions" tone="dark">
-      <SectionHeading dark title="Solutions for the businesses we serve" text="Choose an industry to see the problems we address and the features we would build." />
+    <Section id="solutions" tone="light">
+      <SectionHeading title="Solutions for the businesses we serve" text="Choose an industry to see the problems we address and the features we would build." />
       <IndustrySelector />
     </Section>
   );

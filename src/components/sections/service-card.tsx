@@ -5,13 +5,12 @@ import { ArrowDownRight, ArrowUpRight, Check, RotateCcw } from "lucide-react";
 import type { Service } from "@/data/services";
 import { ServiceIcon } from "@/components/ui/service-icon";
 
-export function ServiceCard({ service, index }: { service: Service; index: number }) {
+export function ServiceCard({ service }: { service: Service; index?: number }) {
   const [hovered, setHovered] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const backButton = useRef<HTMLButtonElement>(null);
   const frontButton = useRef<HTMLButtonElement>(null);
   const isFlipped = hovered || flipped;
-  const num = String(index + 1).padStart(2, "0");
 
   function showDetails(event: React.MouseEvent<HTMLButtonElement>) {
     setFlipped(true);
@@ -26,7 +25,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
 
   return (
     <article
-      className="service-flip h-full min-h-[330px] sm:min-h-[345px]"
+      className="service-flip h-[340px] sm:h-[348px]"
       data-hovered={hovered}
       data-flipped={flipped}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
@@ -45,25 +44,22 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
           />
 
           <div className="relative flex items-start justify-between gap-3">
-            <span className="flex size-13 items-center justify-center rounded-2xl bg-navy text-cyan shadow-sm ring-1 ring-navy/10">
-              <ServiceIcon name={service.icon} className="size-6" />
-            </span>
-            <span className="inline-flex items-center rounded-full border border-blue/15 bg-blue/[0.06] px-2.5 py-1 font-display text-xs font-semibold tracking-[0.14em] text-blue">
-              {num}
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-navy text-cyan shadow-sm ring-1 ring-navy/10">
+              <ServiceIcon name={service.icon} className="size-5.5" />
             </span>
           </div>
 
-          <h3 className="relative mt-5 font-display text-[1.22rem] font-semibold leading-snug tracking-tight text-navy">
+          <h3 className="relative mt-4 line-clamp-2 font-display text-[1.15rem] font-semibold leading-snug tracking-tight text-navy">
             {service.title}
           </h3>
-          <p className="relative mt-2 text-sm leading-relaxed text-charcoal/75">{service.short}</p>
+          <p className="relative mt-2 line-clamp-2 text-sm leading-relaxed text-charcoal/75">{service.short}</p>
 
           {service.features.length > 0 && (
-            <ul className="relative mt-4 flex flex-wrap gap-1.5" aria-label={`${service.title} highlights`}>
+            <ul className="relative mt-3.5 flex flex-wrap gap-1.5" aria-label={`${service.title} highlights`}>
               {service.features.slice(0, 2).map((feature) => (
                 <li
                   key={feature}
-                  className="rounded-lg border border-navy/10 bg-white px-2.5 py-1 text-[11px] font-medium text-navy/80 shadow-2xs"
+                  className="max-w-full truncate rounded-lg border border-navy/10 bg-white px-2.5 py-1 text-[11px] font-medium text-navy/80 shadow-2xs"
                 >
                   {feature}
                 </li>
@@ -71,7 +67,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             </ul>
           )}
 
-          <div className="relative mt-auto pt-4">
+          <div className="relative mt-auto pt-3">
             <button
               ref={frontButton}
               type="button"
@@ -104,9 +100,9 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
           <div className="relative flex items-start justify-between gap-3">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">
-                {num} · Overview
+                Overview
               </p>
-              <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-white">
+              <h3 className="mt-1 line-clamp-2 font-display text-[1.05rem] font-semibold leading-snug text-white">
                 {service.title}
               </h3>
             </div>
@@ -122,20 +118,20 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             </button>
           </div>
 
-          <p className="relative mt-3 text-[13.5px] leading-relaxed text-softwhite/80">{service.description}</p>
+          <p className="relative mt-2.5 line-clamp-3 text-[13px] leading-relaxed text-softwhite/80">{service.description}</p>
 
-          <ul className="relative mt-4 space-y-2 text-[13px] text-softwhite/90">
+          <ul className="relative mt-3 space-y-1.5 text-[13px] text-softwhite/90">
             {service.features.slice(0, 3).map((feature) => (
               <li key={feature} className="flex items-start gap-2.5">
                 <span aria-hidden className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-cyan/20 text-cyan">
                   <Check className="size-2.5 stroke-[3]" />
                 </span>
-                <span>{feature}</span>
+                <span className="line-clamp-1">{feature}</span>
               </li>
             ))}
           </ul>
 
-          <div className="relative mt-auto pt-4">
+          <div className="relative mt-auto pt-3">
             <Link
               href={`/services#${service.slug}`}
               tabIndex={isFlipped ? 0 : -1}
