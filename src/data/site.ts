@@ -11,6 +11,7 @@ export const site = {
   phone: "+91 9188228991",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oxifordtechnologies.in").replace(/\/+$/, ""),
   location: { city: "Thodupuzha", district: "Idukki", region: "Kerala", country: "India", countryCode: "IN" },
+  googleMapsUrl: "",
   // Add real profile URLs here; empty entries are not displayed.
   social: {
     linkedin: "",

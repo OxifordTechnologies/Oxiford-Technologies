@@ -4,7 +4,7 @@ import { isAllowedImage } from "@/lib/utils/content";
 import { getProjects } from "@/services/projects";
 import { getPosts } from "@/services/blog";
 
-const SITE_LAST_MODIFIED = "2026-12-24";
+const SITE_LAST_MODIFIED = "2026-12-28";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [projects, posts] = await Promise.all([getProjects(), getPosts()]);

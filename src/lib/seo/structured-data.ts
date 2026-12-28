@@ -28,6 +28,14 @@ const AREA_SERVED = [
 
 export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> {
   const socialLinks = Object.values(settings.social).filter((url) => url.startsWith("https://"));
+  const mapsUrl = site.googleMapsUrl.startsWith("https://") ? site.googleMapsUrl : "";
+  const localSameAs = mapsUrl && !socialLinks.includes(mapsUrl) ? [...socialLinks, mapsUrl] : socialLinks;
+  const logoImage = {
+    "@type": "ImageObject",
+    url: toAbsoluteUrl("/logo/oxiford-mark.png"),
+    width: 657,
+    height: 574,
+  };
   const address = {
     "@type": "PostalAddress",
     ...(settings.address ? { streetAddress: settings.address } : {}),
@@ -53,12 +61,7 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
         alternateName: ALTERNATE_NAMES,
         url: site.url,
         description: site.description,
-        logo: {
-          "@type": "ImageObject",
-          url: toAbsoluteUrl("/logo/oxiford-mark.png"),
-          width: 657,
-          height: 574,
-        },
+        logo: logoImage,
         image: primaryImage,
         email: settings.email,
         ...(settings.phone ? { telephone: settings.phone } : {}),
@@ -96,12 +99,19 @@ export function buildSiteGraph(settings: SiteSettings): Record<string, unknown> 
         url: site.url,
         description: site.description,
         image: primaryImage,
+        logo: logoImage,
         email: settings.email,
         ...(settings.phone ? { telephone: settings.phone } : {}),
         address,
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 9.8959,
+          longitude: 76.7184,
+        },
+        ...(mapsUrl ? { hasMap: mapsUrl } : {}),
         areaServed: AREA_SERVED,
         parentOrganization: { "@id": ORGANIZATION_ID() },
-        ...(socialLinks.length ? { sameAs: socialLinks } : {}),
+        ...(localSameAs.length ? { sameAs: localSameAs } : {}),
       },
       {
         "@type": "WebSite",

@@ -133,6 +133,7 @@ export function Hero() {
             Oxiford Technologies · Innovate. Develop. Deliver.
           </p>
           <h1 className="max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-tight text-navy sm:text-6xl lg:text-[clamp(3.25rem,4.1vw,4.8rem)]">
+            <span className="sr-only">Oxiford Technologies — </span>
             {lines.map((l, i) => (
               <motion.span key={l} className={`block ${i === 2 ? "text-blue" : ""}`} {...fade(i)}>{l}</motion.span>
             ))}

@@ -118,6 +118,12 @@ describe("structured-data helpers", () => {
     const service = entities.find((e) => e["@type"] === "ProfessionalService")!;
     expect(org.telephone).toBe("+91 9188228991");
     expect(service.telephone).toBe("+91 9188228991");
+    expect(service.geo).toEqual({
+      "@type": "GeoCoordinates",
+      latitude: 9.8959,
+      longitude: 76.7184,
+    });
+    expect(service.logo).toMatchObject({ "@type": "ImageObject", url: `${BASE}/logo/oxiford-mark.png` });
   });
 
   it("builds valid BreadcrumbList and FAQPage schemas", () => {
