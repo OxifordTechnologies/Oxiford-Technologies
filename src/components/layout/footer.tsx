@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Globe, Instagram, Mail, MapPin, Phone } from "lucide-react";
-import { nav, site } from "@/data/site";
+import { Globe, Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { nav, site, toTelHref, toWhatsAppHref } from "@/data/site";
 import type { SiteSettings } from "@/types/content";
 
 function formatSocialLabel(name: string, url: string): string {
@@ -17,6 +17,8 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   const link = "inline-flex min-h-9 items-center text-sm text-softwhite/70 transition-colors hover:text-cyan";
   const displayLocation =
     !settings.address || /thodupuzha/i.test(settings.address) ? "Kerala, India" : settings.address;
+  const telHref = toTelHref(settings.phone);
+  const whatsappHref = toWhatsAppHref(settings.phone);
   const iconBox =
     "flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-cyan transition group-hover:border-cyan/40 group-hover:bg-cyan/10";
 
@@ -51,13 +53,29 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <span className="break-all transition group-hover:text-cyan">{settings.email}</span>
               </a>
             </li>
-            {settings.phone && (
+            {settings.phone && telHref && (
               <li>
-                <a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan">
+                <a href={telHref} className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan">
                   <span className={iconBox} aria-hidden>
                     <Phone className="size-4" />
                   </span>
                   <span className="transition group-hover:text-cyan">{settings.phone}</span>
+                </a>
+              </li>
+            )}
+            {whatsappHref && (
+              <li>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Chat with Oxiford Technologies on WhatsApp"
+                  className="group flex items-center gap-3 text-sm text-softwhite/80 transition hover:text-cyan"
+                >
+                  <span className={iconBox} aria-hidden>
+                    <MessageCircle className="size-4" />
+                  </span>
+                  <span className="transition group-hover:text-cyan">WhatsApp</span>
                 </a>
               </li>
             )}

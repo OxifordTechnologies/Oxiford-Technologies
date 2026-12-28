@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { ButtonLink } from "@/components/ui/button";
-import { faqs as localFaqs, technologies } from "@/data/site";
+import { faqs as localFaqs, technologies, toWhatsAppHref } from "@/data/site";
 import type { FaqItem } from "@/types/content";
 import type { Project } from "@/data/projects";
 import type { Testimonial } from "@/types/content";
@@ -128,6 +129,7 @@ export function FaqSection({ items }: { items?: FaqItem[] }) {
 
 export async function CtaBand({ heading, id }: { heading?: string; id?: string }) {
   const settings = await getSiteSettings();
+  const whatsappHref = toWhatsAppHref(settings.phone);
   return (
     <Section id={id} tone="dark" className="py-12 sm:py-16">
       <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-7 shadow-2xl sm:p-10 lg:p-14">
@@ -136,9 +138,25 @@ export async function CtaBand({ heading, id }: { heading?: string; id?: string }
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan">Have an idea?</p>
           <h2 className="max-w-2xl text-3xl font-semibold text-white sm:text-4xl">{heading ?? settings.ctaHeading}</h2>
-          <p className="mt-3 text-lg text-softwhite/75">Tell us about your project at {settings.email} or use the enquiry form.</p>
+          <p className="mt-3 text-lg text-softwhite/75">
+            Tell us about your project via the enquiry form, email {settings.email}
+            {settings.phone ? `, or call ${settings.phone}` : ""}.
+          </p>
         </div>
-        <ButtonLink href="/contact" variant="primary" className="shrink-0">Start a project</ButtonLink>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <ButtonLink href="/contact" variant="primary">Start a project</ButtonLink>
+          {whatsappHref && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-cyan/50 hover:bg-white/15"
+            >
+              <MessageCircle className="size-4 text-cyan" aria-hidden />
+              <span>WhatsApp us</span>
+            </a>
+          )}
+        </div>
         </div>
       </div>
     </Section>

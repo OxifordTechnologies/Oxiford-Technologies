@@ -140,7 +140,7 @@ insert into public.site_settings (key, value, is_public) values
    'name','Oxiford Technologies','tagline','Innovate. Develop. Deliver.',
    'message','Turn your ideas into digital solutions.',
    'description','Oxiford Technologies is a software development company building modern web applications, custom software, business platforms and digital solutions.'), true),
-('contact', jsonb_build_object('email','oxifordtechnologies@gmail.com','phone','','address',''), true),
+('contact', jsonb_build_object('email','oxifordtechnologies@gmail.com','phone','+91 9188228991','address',''), true),
 ('social', jsonb_build_object('linkedin','','instagram','https://www.instagram.com/oxifordtechnologies','github','','x','','facebook',''), true),
 ('seo', jsonb_build_object('default_title','Oxiford Technologies — Innovate. Develop. Deliver.',
    'default_description','Modern websites, web applications and custom software that turn business ideas into practical digital solutions.'), true),
@@ -163,6 +163,6 @@ from (values
   ('How does Oxiford Technologies run a project?',
    'Every project follows six clear steps: Discover, Plan, Design, Build, Test, and Launch and support. You speak directly with the people building your product and see working progress early.', 3),
   ('How can I start a project with Oxiford Technologies?',
-   'Use the enquiry form on our Contact page or email oxifordtechnologies@gmail.com with a short summary of what you want to build, who will use it, and any target timeline.', 4)
+   'Use the enquiry form on our Contact page, email oxifordtechnologies@gmail.com, or call or WhatsApp +91 9188228991 with a short summary of what you want to build, who will use it, and any target timeline.', 4)
 ) as v(q, a, ord)
 where not exists (select 1 from public.faqs f where f.question = v.q);

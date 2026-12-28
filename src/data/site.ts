@@ -8,6 +8,7 @@ export const site = {
   description:
     "Oxiford Technologies (Oxiford Technologies Private Limited) is a web development and custom software company in Thodupuzha, Kerala, building websites, web applications, mobile apps and business automation across India.",
   email: "oxifordtechnologies@gmail.com",
+  phone: "+91 9188228991",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.oxifordtechnologies.in").replace(/\/+$/, ""),
   location: { city: "Thodupuzha", district: "Idukki", region: "Kerala", country: "India", countryCode: "IN" },
   // Add real profile URLs here; empty entries are not displayed.
@@ -19,6 +20,19 @@ export const site = {
     facebook: "",
   } as Record<string, string>,
 };
+
+export function toTelHref(phone: string): string {
+  const cleaned = phone.trim().replace(/(?!^\+)[^\d]/g, "");
+  return /\d/.test(cleaned) ? `tel:${cleaned}` : "";
+}
+
+export function toWhatsAppHref(
+  phone: string,
+  message = "Hello Oxiford Technologies, I would like to discuss a project.",
+): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : "";
+}
 
 export const faqs = [
   {
@@ -39,7 +53,7 @@ export const faqs = [
   {
     question: "How can I start a project with Oxiford Technologies?",
     answer:
-      "Use the enquiry form on our Contact page or email oxifordtechnologies@gmail.com with a short summary of what you want to build, who will use it, and any target timeline.",
+      "Use the enquiry form on our Contact page, email oxifordtechnologies@gmail.com, or call or WhatsApp +91 9188228991 with a short summary of what you want to build, who will use it, and any target timeline.",
   },
 ] as const;
 

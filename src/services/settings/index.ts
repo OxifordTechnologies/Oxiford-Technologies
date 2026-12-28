@@ -6,7 +6,7 @@ import type { SiteSettings } from "@/types/content";
 
 const defaults: SiteSettings = {
   email: site.email,
-  phone: "",
+  phone: site.phone,
   address: "",
   social: site.social,
   footerText: null,
@@ -45,7 +45,7 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const seo = get("seo");
   return {
     email: str(contact.email) || defaults.email,
-    phone: str(contact.phone),
+    phone: str(contact.phone) || defaults.phone,
     address: str(contact.address),
     social: {
       ...defaults.social,

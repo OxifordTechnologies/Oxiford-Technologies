@@ -443,7 +443,7 @@ export const DEFAULT_SRS_SETTINGS: SrsSettings = {
   logo: "",
   address: "",
   email: "oxifordtechnologies@gmail.com",
-  phone: "",
+  phone: "+91 9188228991",
   website: "https://oxifordtechnologies.in",
   tagline: "Innovate. Develop. Deliver.",
   footer: "Confidential. Prepared by Oxiford Technologies for the named customer only.",

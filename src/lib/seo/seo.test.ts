@@ -103,6 +103,23 @@ describe("structured-data helpers", () => {
     expect(org.logo).toMatchObject({ "@type": "ImageObject", url: `${BASE}/logo/oxiford-mark.png` });
   });
 
+  it("includes telephone on Organization and ProfessionalService when phone is configured", () => {
+    const graph = buildSiteGraph({
+      email: "oxifordtechnologies@gmail.com",
+      phone: "+91 9188228991",
+      address: "",
+      social: {},
+      footerText: null,
+      ctaHeading: "Start",
+    });
+
+    const entities = graph["@graph"] as Array<Record<string, unknown>>;
+    const org = entities.find((e) => e["@type"] === "Organization")!;
+    const service = entities.find((e) => e["@type"] === "ProfessionalService")!;
+    expect(org.telephone).toBe("+91 9188228991");
+    expect(service.telephone).toBe("+91 9188228991");
+  });
+
   it("builds valid BreadcrumbList and FAQPage schemas", () => {
     const breadcrumbs = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
