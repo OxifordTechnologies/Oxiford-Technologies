@@ -216,125 +216,135 @@ const CUSTOMER_STATUS_COPY: Record<CustomerStatus, StatusCopy> = {
   "New Enquiry": {
     subject: "Thank you for contacting Oxiford Technologies",
     opening:
-      "Thank you for choosing Oxiford Technologies and reaching out to us regarding your upcoming project. We truly appreciate the opportunity to learn about your goals and explore how we can support your business.",
+      "Thank you for choosing Oxiford Technologies and reaching out to us regarding your upcoming project. We truly appreciate the opportunity to learn about your business goals and explore how our engineering team can build a dependable solution tailored to your needs.",
     body:
-      "Your enquiry has been logged with our team and is currently under initial review. We take time to understand each client's workflow, target audience, and business objectives before proposing any technical direction, so that what we build is practical, reliable, and tailored to your needs.",
+      "Your enquiry has been received and logged with our project coordination team. Before recommending any technical architecture or timeline, we take the time to understand your operational workflow, target users, and long-term objectives so that our proposal is practical, scalable, and aligned with your business priorities.",
     nextStep:
-      "One of our team members will review your details and contact you shortly to arrange a brief discovery conversation at your convenience.",
+      "A member of our team is reviewing your submission and will contact you shortly to arrange a brief discovery call at a time convenient for you. During that conversation, we will discuss your core requirements, expected timeline, and the best approach to move forward.",
     closingNote:
-      "We look forward to speaking with you and learning more about your vision.",
+      "Thank you once again for considering Oxiford Technologies. We look forward to speaking with you and learning more about your vision.",
   },
   "Requirements & Discussion": {
-    subject: "Project Update: Requirements & Discussion",
+    subject: "Project Status: Requirements & Discussion",
     opening:
-      "Thank you for choosing Oxiford Technologies and taking the time to discuss your project with us. We value the trust you have placed in our team.",
+      "Thank you for choosing Oxiford Technologies and for the time you have spent discussing your project with us. We value the trust you have placed in our team and are pleased to share a brief update on where things currently stand.",
     body:
-      "We are currently in the Requirements & Discussion stage. During this phase, we carefully map out your business processes, user roles, core features, and technical priorities so that every aspect of the solution is clearly understood before design and engineering begin.",
+      "Your project is currently in the Requirements & Discussion phase. At this stage, we are carefully documenting your business processes, user roles, functional scope, and technical priorities. Taking a structured approach here ensures that every feature, integration, and security requirement is clearly defined before design and development begin.",
     nextStep:
-      "If any additional clarifications are needed, we will reach out with specific questions. Once all requirements are aligned, we will prepare a structured outline and move into the Model / Prototype stage.",
+      "Should any additional clarifications or reference details be needed, we will reach out with specific questions. Once all requirements are confirmed and aligned, we will prepare a structured outline and transition smoothly into the Model / Prototype phase.",
     closingNote:
-      "Please feel free to reply to this email if you have any extra references, documents, or ideas you would like us to include.",
+      "Please feel free to reply directly to this email if you have any additional documents, examples, or priorities you would like our team to factor in.",
   },
   "Model / Prototype": {
-    subject: "Project Update: Model & Prototype in Progress",
+    subject: "Project Status: Model & Prototype",
     opening:
-      "Thank you for partnering with Oxiford Technologies. We appreciate your continued collaboration as your project moves forward.",
+      "Thank you for partnering with Oxiford Technologies. We appreciate your continued collaboration and wanted to keep you informed on the progress of your project.",
     body:
-      "Your project is now in the Model / Prototype stage. Our team is translating your requirements into an initial visual layout and interactive flow so you can clearly see how the product will look, feel, and function before full-scale development begins.",
+      "Your project has moved into the Model / Prototype stage. Our design and engineering team is currently translating your requirements into an initial visual structure and interactive user flow. This allows you to review the layout, navigation, and overall experience early on—ensuring the direction feels intuitive and aligned with your brand before full-scale engineering begins.",
     nextStep:
-      "As soon as the prototype is ready, we will share it with you for your review and feedback so we can refine any details together.",
+      "As soon as the sample model or prototype is ready for review, we will share it with you along with a walkthrough so you can test the flow and share your feedback. Any refinements you suggest will be incorporated before we finalize the scope.",
     closingNote:
-      "Your feedback during this stage helps ensure the final product matches your expectations.",
+      "Your input at this stage is central to delivering a product that works effortlessly for both your team and your customers.",
   },
   "Quotation & Approval": {
-    subject: "Project Update: Quotation & Scope Approval",
+    subject: "Project Status: Quotation & Scope Approval",
     opening:
-      "Thank you for choosing Oxiford Technologies. We appreciate your interest in working with us and your patience while we finalize the project plan.",
+      "Thank you for choosing Oxiford Technologies. We appreciate your continued interest and the productive discussions we have had regarding your project.",
     body:
-      "Your project is currently in the Quotation & Approval stage. We are finalizing the exact scope of work, deliverables, timeline, and transparent pricing breakdown so everything is clear and documented before development begins.",
+      "Your project is currently in the Quotation & Approval stage. We are finalizing the detailed scope of work, technical deliverables, milestone schedule, and transparent cost breakdown. Our goal is to ensure complete clarity on timelines, responsibilities, and deliverables before active development begins.",
     nextStep:
-      "Once you have reviewed and approved the quotation, we will confirm the project schedule and transition straight into active Development.",
+      "Once you have had a chance to review and approve the quotation, we will lock in the project schedule, assign the build milestones, and begin active Development right away.",
     closingNote:
-      "If you would like any adjustments to the scope or timeline, please reply directly to this email and we will be glad to discuss them.",
+      "If you have any questions about the proposed scope, timeline, or commercial terms—or would like to adjust any items—simply reply to this email and we will be glad to walk through them with you.",
   },
   Development: {
-    subject: "Project Update: Active Development",
+    subject: "Project Status: Active Development",
     opening:
-      "Thank you for trusting Oxiford Technologies with your project. We are glad to have you with us as we bring your solution to life.",
+      "Thank you for trusting Oxiford Technologies with your project. We are grateful for your partnership and pleased to share an update as your product takes shape.",
     body:
-      "Your project is currently in active Development. Our engineering team is building the application architecture, user interface, backend logic, and security controls, while testing each module carefully to ensure clean performance and reliability.",
+      "Your project is currently in active Development. Our engineers are building the application architecture, user interface, backend services, data models, and security controls. Each module is developed and tested in structured iterations to ensure clean code quality, responsive performance across devices, and long-term maintainability.",
     nextStep:
-      "We will continue sharing progress updates at key milestones and provide preview access for your review as features are completed.",
+      "We will continue to keep you updated at key engineering milestones and share staging previews as core features are completed, so you can track progress firsthand and share feedback along the way.",
     closingNote:
-      "Thank you for your continued support and partnership throughout the build.",
+      "Thank you for your continued support and collaboration while our team brings your product to life.",
   },
   "Deployment & Delivery": {
-    subject: "Project Update: Deployment & Final Delivery",
+    subject: "Project Status: Deployment & Final Delivery",
     opening:
-      "Thank you for choosing Oxiford Technologies. It has been a pleasure working with you to reach this important milestone.",
+      "Thank you for choosing Oxiford Technologies. It has been a pleasure working alongside you to bring this project to completion.",
     body:
-      "Your project has entered the Deployment & Delivery stage. We are conducting final quality checks, performance optimization, and production environment setup to ensure a smooth and secure launch.",
+      "Your project has reached the Deployment & Delivery stage. We are currently completing final quality assurance checks, cross-device verification, performance optimization, and production environment configuration to ensure a smooth, secure, and reliable launch.",
     nextStep:
-      "Upon final verification and handover, your product will be live and ready for use, followed by our ongoing Maintenance & Support phase.",
+      "Following final confirmation and handover, your product will be live in production along with the necessary access and documentation. From there, your account will transition into our ongoing Maintenance & Support phase.",
     closingNote:
-      "We truly appreciate the opportunity to build this solution for you and look forward to a successful launch.",
+      "We truly appreciate the opportunity to build this solution for you and look forward to supporting a successful launch.",
   },
   "Maintenance & Support": {
-    subject: "Project Update: Ongoing Maintenance & Support",
+    subject: "Project Status: Ongoing Maintenance & Support",
     opening:
-      "Thank you for choosing Oxiford Technologies as your long-term technology partner. We are grateful for your continued trust in our work.",
+      "Thank you for choosing Oxiford Technologies as your technology partner. We sincerely appreciate your continued trust in our team and our work.",
     body:
-      "Your project is now in the Maintenance & Support stage. Our team remains available to monitor stability, apply updates, handle enhancements, and assist you as your business grows.",
+      "Your project is currently in the Maintenance & Support phase. During this stage, our team remains on hand to monitor system stability, apply updates and security patches, assist with operational questions, and support future enhancements as your business evolves.",
     nextStep:
-      "Whenever you need technical support, content updates, or new features, simply reply to this email or contact our team directly.",
+      "Whenever you need technical assistance, content or feature updates, or guidance on scaling your platform, please reply directly to this email or reach out to our support team.",
     closingNote:
-      "We are committed to keeping your software dependable, secure, and ready for what comes next.",
+      "We remain committed to keeping your software secure, reliable, and ready to grow with your business.",
   },
   "On Hold": {
-    subject: "Project Update: Currently On Hold",
+    subject: "Project Status: Currently On Hold",
     opening:
-      "Thank you for staying in touch with Oxiford Technologies. We appreciate the time and thought you have shared with our team so far.",
+      "Thank you for staying in touch with Oxiford Technologies. We appreciate the time and thought you have invested in your project with our team.",
     body:
-      "As discussed, your project is currently marked as On Hold. All existing notes, requirements, and progress remain safely recorded with us so nothing is lost while things are paused.",
+      "As noted, your project is currently marked as On Hold. Please rest assured that all requirements, discussions, and progress recorded so far remain safely preserved in our system so that nothing is lost during this pause.",
     nextStep:
-      "Whenever you are ready to resume, simply reply to this email and we will pick up right where we left off.",
+      "Whenever you are ready to resume work or revisit the timeline, simply reply to this email and our team will be glad to pick up right where we left off.",
     closingNote:
-      "Thank you for your understanding, and please reach out whenever the timing is right for you.",
+      "Thank you for your understanding, and please feel free to reach out whenever the timing is right for you.",
   },
   Rejected: {
-    subject: "Update regarding your enquiry — Oxiford Technologies",
+    subject: "Update Regarding Your Enquiry — Oxiford Technologies",
     opening:
-      "Thank you for considering Oxiford Technologies and taking the time to share your requirements with us.",
+      "Thank you for considering Oxiford Technologies and for taking the time to share your project requirements with our team.",
     body:
-      "After careful review, we are unable to proceed with this particular request at the moment. We genuinely appreciate your interest in our services and the opportunity to review your project.",
+      "After careful evaluation of the current requirements and capacity, we are unable to proceed with this request at the present time. We genuinely appreciate your interest in working with us and the opportunity to review your proposal.",
     nextStep:
-      "Should your requirements, scope, or timeline change in the future, please feel welcome to reach out to us again.",
+      "Should your project scope, requirements, or timeline evolve in the future, please feel welcome to reconnect with us at any time.",
     closingNote:
-      "We wish you and your team every success moving forward.",
+      "We wish you and your organization every success moving forward.",
   },
   Cancelled: {
-    subject: "Project Update: Request Cancelled",
+    subject: "Project Status: Request Cancelled",
     opening:
       "Thank you for your time and communication with Oxiford Technologies.",
     body:
-      "This message is to confirm that your project/enquiry has been marked as Cancelled in our records. We appreciate the opportunity to have discussed your ideas with you.",
+      "This message is to confirm that your project or enquiry has been marked as Cancelled in our records. We appreciate the opportunity to have discussed your goals and requirements with you.",
     nextStep:
-      "If this was closed in error or you would like to revisit the project at a later date, please reply to this email and we will be happy to assist.",
+      "If this update was made in error, or if you decide to revisit the project at a future date, please reply to this email and we will be happy to assist.",
     closingNote:
-      "Thank you again for considering us, and we wish you all the best.",
+      "Thank you again for considering Oxiford Technologies, and we wish you all the very best.",
   },
   Archived: {
-    subject: "Project Update: Record Archived",
+    subject: "Project Status: Record Archived",
     opening:
-      "Thank you for choosing Oxiford Technologies and working with our team.",
+      "Thank you for choosing Oxiford Technologies and for the opportunity to work with you.",
     body:
-      "Your project record has now been moved to our archive for organized safekeeping. All completed work and reference details remain securely documented.",
+      "Your project record has now been moved to our archive for organized long-term safekeeping. All completed deliverables, notes, and reference history remain securely documented on file.",
     nextStep:
-      "If you ever need to revisit this project or start a new initiative with us, please feel free to reply to this email anytime.",
+      "If you ever need to revisit past work, request enhancements, or start a new initiative with our team, simply reply to this email anytime.",
     closingNote:
-      "We appreciate your trust in Oxiford Technologies and look forward to working with you again in the future.",
+      "We value your trust in Oxiford Technologies and look forward to collaborating with you again in the future.",
   },
 };
+
+const PRODUCTION_SITE_URL = "https://www.oxifordtechnologies.in";
+
+function getPublicSiteUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
+  if (!raw || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw)) {
+    return PRODUCTION_SITE_URL;
+  }
+  return raw;
+}
 
 export async function sendCustomerStatusEmail(input: {
   to: string;
@@ -354,43 +364,49 @@ export async function sendCustomerStatusEmail(input: {
   const copy = CUSTOMER_STATUS_COPY[input.status];
   const stageMeta = mainPipelineStages.find((s) => s.value === input.status);
   const firstName = input.customerName.trim().split(/\s+/)[0] || input.customerName.trim();
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.oxifordtechnologies.in").replace(/\/+$/, "");
   const trimmedNote = input.customNote?.trim() ?? "";
 
   const stageLabel = stageMeta ? `Stage ${stageMeta.step} of ${mainPipelineStages.length}` : "Status Update";
+  const publicSiteUrl = getPublicSiteUrl();
   const projectLabel = input.companyName?.trim() || input.customerName.trim();
   const subject = stageMeta
     ? `Project Status Update: ${input.status} (${stageLabel}) — ${projectLabel}`
     : `Project Status Update: ${input.status} — ${projectLabel}`;
-  const cleanDomain = siteUrl.replace(/^https?:\/\//, "");
+  const cleanDomain = publicSiteUrl.replace(/^https?:\/\//, "");
+  const logoUrl = `${PRODUCTION_SITE_URL}/logo/oxiford-mark.png`;
 
   const textLines = [
     `Dear ${firstName},`,
     "",
     copy.opening,
     "",
-    `Project / Client: ${input.customerName}${input.companyName ? ` (${input.companyName})` : ""}`,
-    `Current Product Status: ${input.status}${stageMeta ? ` (${stageLabel})` : ""}`,
+    "PROJECT DETAILS",
+    `• Client: ${input.customerName}`,
+    ...(input.companyName ? [`• Company / Project: ${input.companyName}`] : []),
+    `• Current Status: ${input.status}${stageMeta ? ` (${stageLabel})` : ""}`,
     "",
-    "What This Stage Means:",
+    "WHAT THIS STAGE MEANS",
     copy.body,
     "",
-    "What Happens Next:",
+    "WHAT HAPPENS NEXT",
     copy.nextStep,
-    ...(trimmedNote ? ["", "Specific Note for Your Project:", trimmedNote] : []),
+    ...(trimmedNote ? ["", "NOTE FROM OUR TEAM", trimmedNote] : []),
     "",
     copy.closingNote,
     "",
     "Warm regards,",
     "Team Oxiford Technologies",
     "Oxiford Technologies Private Limited",
-    "Thodupuzha, Kerala, India",
-    `Website: ${siteUrl}`,
+    "Kerala, India",
+    `Web: ${publicSiteUrl}`,
     `Email: ${emailStatus.notifyEmail}`,
   ];
 
   const noteHtml = trimmedNote
-    ? `<p style="margin:0 0 16px;"><strong>Specific Note for Your Project:</strong><br /><span style="white-space:pre-wrap;">${escapeHtml(trimmedNote)}</span></p>`
+    ? `<p style="margin:0 0 18px;">
+        <strong style="color:#0f172a;">Note from Our Team:</strong><br />
+        <span style="white-space:pre-wrap;color:#334155;">${escapeHtml(trimmedNote)}</span>
+      </p>`
     : "";
 
   const html = `<!doctype html>
@@ -401,34 +417,36 @@ export async function sendCustomerStatusEmail(input: {
   </head>
   <body style="margin:0;padding:16px 20px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.7;color:#1f2937;">
     <div style="max-width:640px;">
-      <p style="margin:0 0 16px;color:#111827;">Dear ${escapeHtml(firstName)},</p>
+      <p style="margin:0 0 18px;color:#111827;">Dear ${escapeHtml(firstName)},</p>
 
-      <p style="margin:0 0 16px;">${escapeHtml(copy.opening)}</p>
+      <p style="margin:0 0 18px;color:#334155;">${escapeHtml(copy.opening)}</p>
 
-      <p style="margin:0 0 16px;">
-        <strong>Current Product Status:</strong> ${escapeHtml(input.status)}${stageMeta ? ` (${escapeHtml(stageLabel)})` : ""}<br />
-        <strong>Client:</strong> ${escapeHtml(input.customerName)}${input.companyName ? `<br /><strong>Company / Project:</strong> ${escapeHtml(input.companyName)}` : ""}
+      <p style="margin:0 0 18px;padding-left:14px;border-left:2px solid #cbd5e1;color:#334155;">
+        <strong style="color:#0f172a;">Current Product Status:</strong> ${escapeHtml(input.status)}${stageMeta ? ` (${escapeHtml(stageLabel)})` : ""}<br />
+        <strong style="color:#0f172a;">Client:</strong> ${escapeHtml(input.customerName)}${input.companyName ? `<br /><strong style="color:#0f172a;">Company / Project:</strong> ${escapeHtml(input.companyName)}` : ""}
       </p>
 
-      <p style="margin:0 0 16px;">
-        <strong>What This Stage Means:</strong><br />
+      <p style="margin:0 0 18px;color:#334155;">
+        <strong style="color:#0f172a;">What This Stage Means</strong><br />
         ${escapeHtml(copy.body)}
       </p>
 
-      <p style="margin:0 0 16px;">
-        <strong>What Happens Next:</strong><br />
+      <p style="margin:0 0 18px;color:#334155;">
+        <strong style="color:#0f172a;">What Happens Next</strong><br />
         ${escapeHtml(copy.nextStep)}
       </p>
 
       ${noteHtml}
 
-      <p style="margin:0 0 22px;">${escapeHtml(copy.closingNote)}</p>
+      <p style="margin:0 0 24px;color:#334155;">${escapeHtml(copy.closingNote)}</p>
 
       <p style="margin:0;color:#111827;line-height:1.65;">
         Warm regards,<br />
         <strong>Team Oxiford Technologies</strong><br />
-        <span style="font-size:13px;color:#4b5563;">Oxiford Technologies Private Limited · Thodupuzha, Kerala, India</span><br />
-        <a href="${escapeHtml(siteUrl)}" style="font-size:13px;color:#1d4ed8;text-decoration:none;">${escapeHtml(cleanDomain)}</a>
+        <span style="font-size:13px;color:#475569;">Oxiford Technologies Private Limited · Kerala, India</span><br />
+        <a href="${escapeHtml(publicSiteUrl)}" style="font-size:13px;color:#0b57c9;text-decoration:none;">${escapeHtml(cleanDomain)}</a>
+        <span style="font-size:13px;color:#94a3b8;"> · </span>
+        <a href="mailto:${escapeHtml(emailStatus.notifyEmail)}" style="font-size:13px;color:#0b57c9;text-decoration:none;">${escapeHtml(emailStatus.notifyEmail)}</a>
       </p>
     </div>
   </body>
