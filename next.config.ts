@@ -11,6 +11,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
+const adminSecurityHeaders = [
+  { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet, noimageindex" },
+  { key: "Cache-Control", value: "no-store, no-cache, must-revalidate, private" },
+  { key: "Referrer-Policy", value: "no-referrer" },
+];
+
 const staticCacheHeaders = [
   { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
 ];
@@ -33,6 +39,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/admin/:path*", headers: adminSecurityHeaders },
+      { source: "/api/:path*", headers: adminSecurityHeaders },
       { source: "/images/:path*", headers: staticCacheHeaders },
       { source: "/logo/:path*", headers: staticCacheHeaders },
       { source: "/icons/:path*", headers: staticCacheHeaders },

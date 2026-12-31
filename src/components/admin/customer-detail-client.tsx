@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Mail, Save, Send, Trash2, X } from "lucide-react";
 import { apiJson, adminBtnPrimary, adminCardClass, adminInputClass, formatCurrency, formatShortDate } from "@/lib/admin/format";
 import { inactivePipelineStatuses, mainPipelineStages } from "@/lib/validation/admin";
 import type { ClientProjectRow, CustomerRow, CustomerStatus, EnquiryRow, InvoiceRow, MediaAssetRow, QuotationRow } from "@/types/admin";
@@ -40,6 +40,11 @@ export function CustomerDetailClient({
     notes: initialCustomer.notes ?? "",
   });
   const [saving, setSaving] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [customNote, setCustomNote] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+
+  const recipientEmail = form.email.trim();
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -77,6 +82,31 @@ export function CustomerDetailClient({
     else toast(res.error, "error");
   }
 
+  async function handleSendStatusEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (!recipientEmail) {
+      toast("Add and save the customer's email address first.", "error");
+      return;
+    }
+    setSendingEmail(true);
+    const res = await apiJson<{ to: string; status: string }>(
+      `/api/admin/customers/${initialCustomer.id}/send-status-email`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: form.status, customNote }),
+      },
+    );
+    setSendingEmail(false);
+    if (!res.ok) {
+      toast(res.error, "error");
+      return;
+    }
+    toast(`Status email sent to ${res.data.to}`);
+    setCustomNote("");
+    setEmailModalOpen(false);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -90,15 +120,24 @@ export function CustomerDetailClient({
           </div>
           {form.company_name && <p className="text-sm text-slate-500 dark:text-slate-400">{form.company_name}</p>}
         </div>
-        {isAdmin && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={handleDelete}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-red-200 px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400"
+            onClick={() => setEmailModalOpen(true)}
+            className={adminBtnPrimary}
           >
-            <Trash2 className="size-4" /> Delete
+            <Mail className="size-4" /> Send Status Email
           </button>
-        )}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-red-200 px-3.5 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-500/30 dark:text-red-400"
+            >
+              <Trash2 className="size-4" /> Delete
+            </button>
+          )}
+        </div>
       </div>
 
       <StageTracker status={form.status} onSelect={(next) => setForm((f) => ({ ...f, status: next }))} />
@@ -199,6 +238,92 @@ export function CustomerDetailClient({
           </div>
         </div>
       </div>
+
+      {emailModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="send-status-email-title"
+          onClick={() => !sendingEmail && setEmailModalOpen(false)}
+        >
+          <form
+            onSubmit={handleSendStatusEmail}
+            onClick={(e) => e.stopPropagation()}
+            className={`${adminCardClass} w-full max-w-lg space-y-4 p-6 shadow-2xl`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="send-status-email-title" className="text-lg font-semibold">Send Status Update Email</h2>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  Sends a branded progress email with a friendly note from Oxiford Technologies.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={sendingEmail}
+                onClick={() => setEmailModalOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/10 dark:hover:text-slate-200"
+                aria-label="Close modal"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-white/10 dark:bg-white/5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-slate-500 dark:text-slate-400">Recipient</span>
+                <span className="font-medium text-slate-800 dark:text-slate-100">
+                  {recipientEmail || "No email saved"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-slate-500 dark:text-slate-400">Current Status</span>
+                <Badge tone={statusTone(form.status)}>{form.status}</Badge>
+              </div>
+            </div>
+
+            {!recipientEmail && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                Please enter and save the customer&apos;s email address in Customer Details before sending a status update.
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="customer-status-custom-note" className="mb-1 block text-xs font-medium text-slate-500">
+                Personal note (optional)
+              </label>
+              <textarea
+                id="customer-status-custom-note"
+                rows={4}
+                maxLength={2000}
+                value={customNote}
+                onChange={(e) => setCustomNote(e.target.value)}
+                placeholder="Add a quick personal message, preview link, or next-step update for the customer…"
+                className={adminInputClass}
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={sendingEmail}
+                onClick={() => setEmailModalOpen(false)}
+                className="inline-flex min-h-10 items-center rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/5"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={sendingEmail || !recipientEmail}
+                className={adminBtnPrimary}
+              >
+                <Send className="size-4" /> {sendingEmail ? "Sending…" : "Send Email"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
