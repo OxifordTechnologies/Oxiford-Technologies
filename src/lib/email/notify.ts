@@ -61,7 +61,7 @@ async function sendEmailPayload(payload: EmailPayload): Promise<{ ok: true } | {
       await transporter.sendMail({
         from: `"Oxiford Technologies" <${user}>`,
         to: recipient,
-        replyTo: payload.replyTo,
+        ...(payload.replyTo && payload.replyTo.toLowerCase() !== user.toLowerCase() ? { replyTo: payload.replyTo } : {}),
         subject: payload.subject,
         text: payload.text,
         html: payload.html,
@@ -206,100 +206,133 @@ export async function sendTestNotificationEmail(): Promise<{ ok: true } | { ok: 
 
 type StatusCopy = {
   subject: string;
-  headline: string;
-  summary: string;
+  opening: string;
+  body: string;
   nextStep: string;
-  funNote: string;
+  closingNote: string;
 };
 
 const CUSTOMER_STATUS_COPY: Record<CustomerStatus, StatusCopy> = {
   "New Enquiry": {
-    subject: "Welcome! We've received your enquiry",
-    headline: "Great things start with a hello!",
-    summary:
-      "Thank you for reaching out to Oxiford Technologies. Your enquiry is officially in our queue and our team is excited to learn more about your vision.",
-    nextStep: "We'll review your details and reach out shortly to schedule a quick discovery chat.",
-    funNote: "Fun fact: The first computer bug was an actual moth found in 1947. Don't worry — we only keep clean ideas in our queue!",
+    subject: "Thank you for contacting Oxiford Technologies",
+    opening:
+      "Thank you for choosing Oxiford Technologies and reaching out to us regarding your upcoming project. We truly appreciate the opportunity to learn about your goals and explore how we can support your business.",
+    body:
+      "Your enquiry has been logged with our team and is currently under initial review. We take time to understand each client's workflow, target audience, and business objectives before proposing any technical direction, so that what we build is practical, reliable, and tailored to your needs.",
+    nextStep:
+      "One of our team members will review your details and contact you shortly to arrange a brief discovery conversation at your convenience.",
+    closingNote:
+      "We look forward to speaking with you and learning more about your vision.",
   },
   "Requirements & Discussion": {
-    subject: "Update: Requirements & Discussion",
-    headline: "Shaping your ideas into a clear blueprint",
-    summary:
-      "We're currently diving deep into your goals, workflows, and priorities so every feature we plan actually works hard for your business.",
-    nextStep: "Expect a follow-up with any clarifying questions or a proposed outline before we sketch the first model.",
-    funNote: "Coffee status: Brewing. Whiteboards: Full of arrows. Clarity level: Rising fast!",
+    subject: "Project Update: Requirements & Discussion",
+    opening:
+      "Thank you for choosing Oxiford Technologies and taking the time to discuss your project with us. We value the trust you have placed in our team.",
+    body:
+      "We are currently in the Requirements & Discussion stage. During this phase, we carefully map out your business processes, user roles, core features, and technical priorities so that every aspect of the solution is clearly understood before design and engineering begin.",
+    nextStep:
+      "If any additional clarifications are needed, we will reach out with specific questions. Once all requirements are aligned, we will prepare a structured outline and move into the Model / Prototype stage.",
+    closingNote:
+      "Please feel free to reply to this email if you have any extra references, documents, or ideas you would like us to include.",
   },
   "Model / Prototype": {
-    subject: "Update: Your Model / Prototype is taking shape",
-    headline: "From ideas to something you can see & click",
-    summary:
-      "Our team is building a sample design or interactive prototype so you can experience the look, flow, and structure before full development begins.",
-    nextStep: "We'll share the prototype link with you for feedback and fine-tuning.",
-    funNote: "Good design is like a great joke — if you have to explain it, it needs another tweak. We're making yours effortless!",
+    subject: "Project Update: Model & Prototype in Progress",
+    opening:
+      "Thank you for partnering with Oxiford Technologies. We appreciate your continued collaboration as your project moves forward.",
+    body:
+      "Your project is now in the Model / Prototype stage. Our team is translating your requirements into an initial visual layout and interactive flow so you can clearly see how the product will look, feel, and function before full-scale development begins.",
+    nextStep:
+      "As soon as the prototype is ready, we will share it with you for your review and feedback so we can refine any details together.",
+    closingNote:
+      "Your feedback during this stage helps ensure the final product matches your expectations.",
   },
   "Quotation & Approval": {
-    subject: "Update: Quotation & Approval stage",
-    headline: "Clear scope, transparent pricing, no surprises",
-    summary:
-      "We're finalizing the project scope, timeline, and quotation so everything is crystal clear before we kick off full-scale engineering.",
-    nextStep: "Once you review and approve the quotation, we'll lock in the schedule and jump straight into Development.",
-    funNote: "Zero hidden fees, zero surprise pop-ups — just honest planning and solid engineering.",
+    subject: "Project Update: Quotation & Scope Approval",
+    opening:
+      "Thank you for choosing Oxiford Technologies. We appreciate your interest in working with us and your patience while we finalize the project plan.",
+    body:
+      "Your project is currently in the Quotation & Approval stage. We are finalizing the exact scope of work, deliverables, timeline, and transparent pricing breakdown so everything is clear and documented before development begins.",
+    nextStep:
+      "Once you have reviewed and approved the quotation, we will confirm the project schedule and transition straight into active Development.",
+    closingNote:
+      "If you would like any adjustments to the scope or timeline, please reply directly to this email and we will be glad to discuss them.",
   },
   Development: {
-    subject: "Update: Your project is in Development!",
-    headline: "Heads down, crafting your product",
-    summary:
-      "Exciting milestone — your project is actively being engineered, styled, wired up, and tested behind the scenes by our build team.",
-    nextStep: "We'll keep you posted on key progress checkpoints and share preview builds as modules come together.",
-    funNote: "Our keyboards are currently humming at peak productivity. Turning caffeine and clean TypeScript into your next big launch!",
+    subject: "Project Update: Active Development",
+    opening:
+      "Thank you for trusting Oxiford Technologies with your project. We are glad to have you with us as we bring your solution to life.",
+    body:
+      "Your project is currently in active Development. Our engineering team is building the application architecture, user interface, backend logic, and security controls, while testing each module carefully to ensure clean performance and reliability.",
+    nextStep:
+      "We will continue sharing progress updates at key milestones and provide preview access for your review as features are completed.",
+    closingNote:
+      "Thank you for your continued support and partnership throughout the build.",
   },
   "Deployment & Delivery": {
-    subject: "Update: Almost live — Deployment & Delivery",
-    headline: "Preparing for takeoff!",
-    summary:
-      "Your project has reached the final stretch. We're running final checks, polishing performance, and getting everything ready for launch and handover.",
-    nextStep: "After final confirmation and handover, your product goes live and moves into ongoing care.",
-    funNote: "Countdown sequence initiated: T-minus awesome. Remember to keep the celebratory snacks ready!",
+    subject: "Project Update: Deployment & Final Delivery",
+    opening:
+      "Thank you for choosing Oxiford Technologies. It has been a pleasure working with you to reach this important milestone.",
+    body:
+      "Your project has entered the Deployment & Delivery stage. We are conducting final quality checks, performance optimization, and production environment setup to ensure a smooth and secure launch.",
+    nextStep:
+      "Upon final verification and handover, your product will be live and ready for use, followed by our ongoing Maintenance & Support phase.",
+    closingNote:
+      "We truly appreciate the opportunity to build this solution for you and look forward to a successful launch.",
   },
   "Maintenance & Support": {
-    subject: "Update: Active Maintenance & Support",
-    headline: "Live, running smoothly & supported by our team",
-    summary:
-      "Your project is in the Maintenance & Support phase. We're here to keep things secure, updated, fast, and ready to grow with your business.",
-    nextStep: "Reach out anytime you need tweaks, new features, or technical assistance — we've got your back.",
-    funNote: "Think of us as your digital pit crew: keeping your engine tuned while you win the race!",
+    subject: "Project Update: Ongoing Maintenance & Support",
+    opening:
+      "Thank you for choosing Oxiford Technologies as your long-term technology partner. We are grateful for your continued trust in our work.",
+    body:
+      "Your project is now in the Maintenance & Support stage. Our team remains available to monitor stability, apply updates, handle enhancements, and assist you as your business grows.",
+    nextStep:
+      "Whenever you need technical support, content updates, or new features, simply reply to this email or contact our team directly.",
+    closingNote:
+      "We are committed to keeping your software dependable, secure, and ready for what comes next.",
   },
   "On Hold": {
-    subject: "Update: Your project is currently On Hold",
-    headline: "Paused for now — ready when you are",
-    summary:
-      "We've safely parked your project in our pipeline for the moment. Nothing is lost, and all your notes and progress stay right where they are.",
-    nextStep: "Whenever you're ready to pick things back up, just reply to this email and we'll resume smoothly.",
-    funNote: "Even the best orchestras have a pause before the big finale. We'll be here whenever you give the cue!",
+    subject: "Project Update: Currently On Hold",
+    opening:
+      "Thank you for staying in touch with Oxiford Technologies. We appreciate the time and thought you have shared with our team so far.",
+    body:
+      "As discussed, your project is currently marked as On Hold. All existing notes, requirements, and progress remain safely recorded with us so nothing is lost while things are paused.",
+    nextStep:
+      "Whenever you are ready to resume, simply reply to this email and we will pick up right where we left off.",
+    closingNote:
+      "Thank you for your understanding, and please reach out whenever the timing is right for you.",
   },
   Rejected: {
-    subject: "Update regarding your enquiry",
-    headline: "Thank you for considering Oxiford Technologies",
-    summary:
-      "After reviewing the enquiry, we're unable to move forward with this request at this time. We truly appreciate you reaching out to us.",
-    nextStep: "If your requirements or timeline change in the future, feel free to get in touch — we'd be happy to reconnect.",
-    funNote: "Wishing you and your team tremendous success ahead on your journey!",
+    subject: "Update regarding your enquiry — Oxiford Technologies",
+    opening:
+      "Thank you for considering Oxiford Technologies and taking the time to share your requirements with us.",
+    body:
+      "After careful review, we are unable to proceed with this particular request at the moment. We genuinely appreciate your interest in our services and the opportunity to review your project.",
+    nextStep:
+      "Should your requirements, scope, or timeline change in the future, please feel welcome to reach out to us again.",
+    closingNote:
+      "We wish you and your team every success moving forward.",
   },
   Cancelled: {
-    subject: "Update: Project status — Cancelled",
-    headline: "Your request has been marked as cancelled",
-    summary:
-      "As noted, this project/enquiry is now closed as cancelled in our system. Thank you for the time you spent discussing it with us.",
-    nextStep: "If this was unexpected or you'd like to reopen the conversation later, simply reply to this email.",
-    funNote: "Our door is always open — wishing you smooth sailing on whatever you build next!",
+    subject: "Project Update: Request Cancelled",
+    opening:
+      "Thank you for your time and communication with Oxiford Technologies.",
+    body:
+      "This message is to confirm that your project/enquiry has been marked as Cancelled in our records. We appreciate the opportunity to have discussed your ideas with you.",
+    nextStep:
+      "If this was closed in error or you would like to revisit the project at a later date, please reply to this email and we will be happy to assist.",
+    closingNote:
+      "Thank you again for considering us, and we wish you all the best.",
   },
   Archived: {
-    subject: "Update: Project record archived",
-    headline: "Wrapping up this chapter neatly",
-    summary:
-      "Your project record has been archived in our system for safekeeping. Thank you for being a valued part of Oxiford Technologies.",
-    nextStep: "Need to revisit past work or start something brand new? Just reply to this email anytime.",
-    funNote: "Clean archives make happy servers. Here's to future collaborations!",
+    subject: "Project Update: Record Archived",
+    opening:
+      "Thank you for choosing Oxiford Technologies and working with our team.",
+    body:
+      "Your project record has now been moved to our archive for organized safekeeping. All completed work and reference details remain securely documented.",
+    nextStep:
+      "If you ever need to revisit this project or start a new initiative with us, please feel free to reply to this email anytime.",
+    closingNote:
+      "We appreciate your trust in Oxiford Technologies and look forward to working with you again in the future.",
   },
 };
 
@@ -325,93 +358,78 @@ export async function sendCustomerStatusEmail(input: {
   const trimmedNote = input.customNote?.trim() ?? "";
 
   const stageLabel = stageMeta ? `Stage ${stageMeta.step} of ${mainPipelineStages.length}` : "Status Update";
-  const subject = `${copy.subject} — Oxiford Technologies`;
+  const projectLabel = input.companyName?.trim() || input.customerName.trim();
+  const subject = stageMeta
+    ? `Project Status Update: ${input.status} (${stageLabel}) — ${projectLabel}`
+    : `Project Status Update: ${input.status} — ${projectLabel}`;
+  const cleanDomain = siteUrl.replace(/^https?:\/\//, "");
 
   const textLines = [
-    `Hi ${firstName},`,
+    `Dear ${firstName},`,
     "",
-    `${copy.headline}`,
-    `Current Status: ${input.status} (${stageLabel})`,
-    ...(input.companyName ? [`Company: ${input.companyName}`] : []),
+    copy.opening,
     "",
-    copy.summary,
+    `Project / Client: ${input.customerName}${input.companyName ? ` (${input.companyName})` : ""}`,
+    `Current Product Status: ${input.status}${stageMeta ? ` (${stageLabel})` : ""}`,
     "",
-    `What's next: ${copy.nextStep}`,
-    ...(trimmedNote ? ["", "A note from our team:", trimmedNote] : []),
+    "What This Stage Means:",
+    copy.body,
     "",
-    copy.funNote,
+    "What Happens Next:",
+    copy.nextStep,
+    ...(trimmedNote ? ["", "Specific Note for Your Project:", trimmedNote] : []),
+    "",
+    copy.closingNote,
     "",
     "Warm regards,",
     "Team Oxiford Technologies",
-    siteUrl,
+    "Oxiford Technologies Private Limited",
+    "Thodupuzha, Kerala, India",
+    `Website: ${siteUrl}`,
+    `Email: ${emailStatus.notifyEmail}`,
   ];
 
-  const progressHtml = stageMeta
-    ? `<div style="margin:20px 0 22px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0b57c9;">Project Progress</span>
-          <span style="font-size:12px;font-weight:600;color:#0b1f4a;">Stage ${stageMeta.step} of ${mainPipelineStages.length}</span>
-        </div>
-        <table role="presentation" style="width:100%;border-collapse:collapse;table-layout:fixed;">
-          <tr>
-            ${mainPipelineStages
-              .map((stage) => {
-                const isDone = stage.step < stageMeta.step;
-                const isCurrent = stage.step === stageMeta.step;
-                const bg = isCurrent ? "#00a8f0" : isDone ? "#0b57c9" : "#e4e9f2";
-                return `<td style="padding:0 2px;">
-                  <div style="height:6px;border-radius:999px;background:${bg};"></div>
-                </td>`;
-              })
-              .join("")}
-          </tr>
-        </table>
-        <p style="margin:8px 0 0;font-size:12px;color:#475569;">Current stage: <strong style="color:#0b1f4a;">${escapeHtml(input.status)}</strong></p>
-      </div>`
-    : `<div style="margin:18px 0 20px;">
-        <span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#eef2ff;color:#0b1f4a;font-size:12px;font-weight:700;border:1px solid #cbd5e1;">
-          Status: ${escapeHtml(input.status)}
-        </span>
-      </div>`;
-
   const noteHtml = trimmedNote
-    ? `<div style="margin:20px 0;padding:14px 16px;background:#f0f7ff;border-left:4px solid #0b57c9;border-radius:8px;">
-        <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0b57c9;">A note from our team</p>
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#1c2433;white-space:pre-wrap;">${escapeHtml(trimmedNote)}</p>
-      </div>`
+    ? `<p style="margin:0 0 16px;"><strong>Specific Note for Your Project:</strong><br /><span style="white-space:pre-wrap;">${escapeHtml(trimmedNote)}</span></p>`
     : "";
 
   const html = `<!doctype html>
 <html>
-  <body style="margin:0;padding:24px;background:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1c2433;">
-    <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e9f2;border-radius:16px;overflow:hidden;">
-      <div style="background:#07132b;padding:24px 28px;border-bottom:3px solid #00a8f0;">
-        <p style="margin:0;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#00a8f0;font-weight:700;">Oxiford Technologies</p>
-        <h1 style="margin:8px 0 0;font-size:22px;line-height:1.3;color:#ffffff;">${escapeHtml(copy.headline)}</h1>
-        ${input.companyName ? `<p style="margin:6px 0 0;font-size:13px;color:#94a3b8;">Project update for ${escapeHtml(input.companyName)}</p>` : ""}
-      </div>
-      <div style="padding:24px 28px;">
-        <p style="margin:0 0 12px;font-size:15px;color:#0b1f4a;">Hi <strong>${escapeHtml(firstName)}</strong>,</p>
-        <p style="margin:0 0 14px;font-size:14px;line-height:1.65;color:#334155;">${escapeHtml(copy.summary)}</p>
-        ${progressHtml}
-        <div style="padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
-          <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0b1f4a;">What happens next</p>
-          <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">${escapeHtml(copy.nextStep)}</p>
-        </div>
-        ${noteHtml}
-        <div style="margin:20px 0 0;padding:14px 16px;background:#ecfeff;border:1px solid #bae6fd;border-radius:12px;">
-          <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#0369a1;">Studio Byte · A Light Note</p>
-          <p style="margin:0;font-size:13px;line-height:1.55;color:#0c4a6e;">${escapeHtml(copy.funNote)}</p>
-        </div>
-        <div style="margin-top:24px;">
-          <a href="${escapeHtml(siteUrl)}" style="display:inline-block;padding:11px 20px;background:#0b57c9;color:#ffffff;text-decoration:none;border-radius:999px;font-size:13px;font-weight:600;">Visit Oxiford Technologies</a>
-        </div>
-        <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#64748b;">
-          Have a question or idea to add? Simply hit <strong>Reply</strong> to this email — it goes straight to our team.<br />
-          Warm regards,<br />
-          <strong style="color:#0b1f4a;">Team Oxiford Technologies</strong>
-        </p>
-      </div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+  </head>
+  <body style="margin:0;padding:16px 20px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.7;color:#1f2937;">
+    <div style="max-width:640px;">
+      <p style="margin:0 0 16px;color:#111827;">Dear ${escapeHtml(firstName)},</p>
+
+      <p style="margin:0 0 16px;">${escapeHtml(copy.opening)}</p>
+
+      <p style="margin:0 0 16px;">
+        <strong>Current Product Status:</strong> ${escapeHtml(input.status)}${stageMeta ? ` (${escapeHtml(stageLabel)})` : ""}<br />
+        <strong>Client:</strong> ${escapeHtml(input.customerName)}${input.companyName ? `<br /><strong>Company / Project:</strong> ${escapeHtml(input.companyName)}` : ""}
+      </p>
+
+      <p style="margin:0 0 16px;">
+        <strong>What This Stage Means:</strong><br />
+        ${escapeHtml(copy.body)}
+      </p>
+
+      <p style="margin:0 0 16px;">
+        <strong>What Happens Next:</strong><br />
+        ${escapeHtml(copy.nextStep)}
+      </p>
+
+      ${noteHtml}
+
+      <p style="margin:0 0 22px;">${escapeHtml(copy.closingNote)}</p>
+
+      <p style="margin:0;color:#111827;line-height:1.65;">
+        Warm regards,<br />
+        <strong>Team Oxiford Technologies</strong><br />
+        <span style="font-size:13px;color:#4b5563;">Oxiford Technologies Private Limited · Thodupuzha, Kerala, India</span><br />
+        <a href="${escapeHtml(siteUrl)}" style="font-size:13px;color:#1d4ed8;text-decoration:none;">${escapeHtml(cleanDomain)}</a>
+      </p>
     </div>
   </body>
 </html>`;

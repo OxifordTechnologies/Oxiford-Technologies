@@ -29,7 +29,7 @@ export function CustomerDetailClient({
 }) {
   const router = useRouter();
   const { toast, confirm } = useToast();
-  const [form, setForm] = useState({
+  const initialForm = {
     full_name: initialCustomer.full_name,
     company_name: initialCustomer.company_name ?? "",
     email: initialCustomer.email ?? "",
@@ -38,16 +38,20 @@ export function CustomerDetailClient({
     address: initialCustomer.address ?? "",
     status: initialCustomer.status as CustomerStatus,
     notes: initialCustomer.notes ?? "",
-  });
+  };
+  const [savedForm, setSavedForm] = useState(initialForm);
+  const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [customNote, setCustomNote] = useState("");
   const [sendingEmail, setSendingEmail] = useState(false);
 
   const recipientEmail = form.email.trim();
+  const hasChanges = (Object.keys(form) as Array<keyof typeof form>).some((key) => form[key] !== savedForm[key]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (!hasChanges) return;
     setSaving(true);
     const res = await apiJson(`/api/admin/customers/${initialCustomer.id}`, {
       method: "PATCH",
@@ -56,7 +60,10 @@ export function CustomerDetailClient({
     });
     setSaving(false);
     if (!res.ok) toast(res.error, "error");
-    else toast("Customer profile saved");
+    else {
+      setSavedForm(form);
+      toast("Customer profile saved");
+    }
   }
 
   async function handleDelete() {
@@ -166,7 +173,15 @@ export function CustomerDetailClient({
           <div><label className="mb-1 block text-xs font-medium text-slate-500">Address</label><input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className={adminInputClass} /></div>
           <div><label className="mb-1 block text-xs font-medium text-slate-500">Customer Notes</label><textarea rows={4} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className={adminInputClass} /></div>
           <div className="flex justify-end">
-            <button type="submit" disabled={saving} className={adminBtnPrimary}>
+            <button
+              type="submit"
+              disabled={saving || !hasChanges}
+              className={
+                hasChanges
+                  ? adminBtnPrimary
+                  : "inline-flex min-h-10 cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-5 py-2.5 text-sm font-medium text-slate-400 dark:border-white/10 dark:bg-white/5 dark:text-slate-500"
+              }
+            >
               <Save className="size-4" /> {saving ? "Saving…" : "Save Changes"}
             </button>
           </div>
