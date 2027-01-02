@@ -10,6 +10,14 @@ import {
   type ChatContext,
   type ChatKnowledge,
 } from "@/lib/chat/engine";
+import {
+  detectReplyLanguage,
+  doesReplyMatchLanguage,
+  getLocalizedLeadMessage,
+  getOfflineLocalizedNote,
+  type ReplyLanguage,
+} from "@/lib/chat/multilingual";
+import { getManglishReplyForTurn } from "@/lib/chat/manglish-replies";
 import { getPosts } from "@/services/blog";
 import { createChatLead, getChatbotKnowledgeEntries, logUnansweredQuestion } from "@/services/chatbot";
 import { getFaqs } from "@/services/faqs";
@@ -98,9 +106,11 @@ async function tryGeminiReply(
   message: string,
   history: Array<{ role: "user" | "assistant"; text: string }>,
   context: ChatContext,
+  detectedLanguage: ReplyLanguage,
+  verifiedDraftAnswer?: string,
 ): Promise<string | null> {
   const merged = mergeKnowledgeEntries(kb.chatbotEntries);
-  const relevant = retrieveRelevantEntries(message, merged, 6, context.preferredLanguage);
+  const relevant = retrieveRelevantEntries(message, merged, 6, detectedLanguage.baseLang);
   const contents = [
     ...history.slice(-10).map((h) => ({
       role: h.role === "assistant" ? "model" : "user",
@@ -114,13 +124,17 @@ async function tryGeminiReply(
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(8500),
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: buildSystemPrompt(kb, relevant, context) }] },
+        system_instruction: {
+          parts: [
+            { text: buildSystemPrompt(kb, relevant, context, detectedLanguage, verifiedDraftAnswer) },
+          ],
+        },
         contents,
         generationConfig: {
-          temperature: 0.45,
-          maxOutputTokens: 380,
+          temperature: verifiedDraftAnswer ? 0.25 : 0.45,
+          maxOutputTokens: detectedLanguage.isNonLatin ? 560 : 420,
         },
       }),
     },
@@ -162,6 +176,9 @@ export async function POST(request: Request) {
     );
   }
 
+  const detectedLang = detectReplyLanguage(parsed.data.message);
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+
   const [services, projects, faqs, settings, posts, chatbotEntries] = await Promise.all([
     getServices(),
     getProjects(),
@@ -198,23 +215,37 @@ export async function POST(request: Request) {
     parsed.data.history ?? [],
   );
 
+  // Keep preferredLanguage aligned with DB CHECK constraint ('en' | 'ml' | 'manglish').
+  const nextContext: ChatContext = {
+    ...turn.context,
+    preferredLanguage: detectedLang.baseLang,
+  };
+
   // ── Handle consented lead submission truthfully against the real database ──
   if (turn.pendingLeadSubmission) {
     const leadResult = await createChatLead(turn.pendingLeadSubmission, { ip, userAgent });
-    let reply = "";
+    let reply = getLocalizedLeadMessage(leadResult, detectedLang);
     const links = [{ label: "Contact page", href: "/contact" }];
-    let nextLeadState = turn.context.lead;
+    const nextLeadState =
+      leadResult === "ok" || leadResult === "duplicate"
+        ? { stage: "submitted" as const }
+        : nextContext.lead;
 
-    if (leadResult === "ok") {
-      reply = "Thank you! Your enquiry has been saved for our team. We've recorded your project details and you can also reach us anytime through the Contact page.";
-      nextLeadState = { stage: "submitted" };
-    } else if (leadResult === "duplicate") {
-      reply = "It looks like we already received a similar enquiry from your email address in the last 24 hours. No duplicate was created — our team has your details.";
-      nextLeadState = { stage: "submitted" };
-    } else if (leadResult === "rate_limited") {
-      reply = "You've reached the hourly enquiry limit right now. Please try again later or reach us directly via the Contact page.";
-    } else {
-      reply = "I couldn't save your enquiry automatically right now, so it has NOT been submitted yet. Please send your details directly through our Contact page so nothing is missed.";
+    if (apiKey && !["en", "ml", "manglish"].includes(detectedLang.code)) {
+      try {
+        const translated = await tryGeminiReply(
+          apiKey,
+          kb,
+          parsed.data.message,
+          parsed.data.history ?? [],
+          nextContext,
+          detectedLang,
+          reply,
+        );
+        if (translated) reply = translated;
+      } catch {
+        // Keep clear English status message if translation fails.
+      }
     }
 
     return NextResponse.json({
@@ -224,7 +255,7 @@ export async function POST(request: Request) {
         links,
         suggestions: ["Our Services", "Featured projects"],
         source: "knowledge" as const,
-        context: { ...turn.context, lead: nextLeadState },
+        context: { ...nextContext, lead: nextLeadState },
       },
     });
   }
@@ -232,22 +263,29 @@ export async function POST(request: Request) {
   // ── Non-blocking logging of genuinely unanswered business questions ──
   if (turn.shouldLogUnanswered && !turn.containsSensitiveData) {
     const questionText = parsed.data.message;
-    const preferredLang = turn.context.preferredLanguage ?? "en";
+    const baseLang = detectedLang.baseLang;
     after(async () => {
-      await logUnansweredQuestion(questionText, preferredLang);
+      await logUnansweredQuestion(questionText, baseLang);
     });
   }
 
-  // ── Optional Gemini reply ONLY when not blocked by guardrails or high-confidence KB match ──
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (apiKey && !turn.skipAi) {
+  const isSecurityBlocked =
+    turn.matchedIntent === "security_prompt_injection" || turn.containsSensitiveData;
+  const replyMatchesLang = doesReplyMatchLanguage(turn.response.reply, detectedLang);
+
+  // ── Universal Multilingual AI Reply (runs when unmatched OR when local KB language/script differs!) ──
+  if (apiKey && !isSecurityBlocked && (!turn.skipAi || !replyMatchesLang)) {
+    const shouldAnchorToDraft =
+      turn.matchedIntent !== "fallback_unanswered" && turn.matchedConfidence >= 52;
     try {
       const aiText = await tryGeminiReply(
         apiKey,
         kb,
         parsed.data.message,
         parsed.data.history ?? [],
-        turn.context,
+        nextContext,
+        detectedLang,
+        shouldAnchorToDraft ? turn.response.reply : undefined,
       );
       if (aiText) {
         return NextResponse.json({
@@ -257,7 +295,7 @@ export async function POST(request: Request) {
             links: turn.response.links,
             suggestions: turn.response.suggestions,
             source: "ai" as const,
-            context: turn.context,
+            context: nextContext,
           },
         });
       }
@@ -266,11 +304,20 @@ export async function POST(request: Request) {
     }
   }
 
+  // ── Offline / no-API-key fallback: ensure Manglish gets accurate Latin-script answers across ALL 220+ intents & live site data ──
+  let finalReply = turn.response.reply;
+  if (detectedLang.code === "manglish") {
+    finalReply = getManglishReplyForTurn(turn, kb, parsed.data.message);
+  } else if (!replyMatchesLang && !isSecurityBlocked && turn.matchedIntent === "fallback_unanswered") {
+    finalReply = getOfflineLocalizedNote(detectedLang) ?? finalReply;
+  }
+
   return NextResponse.json({
     ok: true,
     data: {
       ...turn.response,
-      context: turn.context,
+      reply: finalReply,
+      context: nextContext,
     },
   });
 }

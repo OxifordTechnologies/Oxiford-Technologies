@@ -3,6 +3,8 @@ import type { Project } from "@/data/projects";
 import type { Service } from "@/data/services";
 import type { BlogPostSummary, FaqItem } from "@/types/content";
 import { DEFAULT_KNOWLEDGE_ENTRIES, type KnowledgeEntry } from "./knowledge-base";
+import { expandManglishQuery } from "./manglish-replies";
+import type { ReplyLanguage } from "./multilingual";
 
 export type ChatLink = { label: string; href: string };
 
@@ -79,15 +81,21 @@ const DEFAULT_SUGGESTIONS = [
 const MALAYALAM_RANGE = /[\u0D00-\u0D7F]/;
 
 const MANGLISH_MARKERS = new Set([
-  "enikk", "enik", "enikku", "venam", "ethra", "aakum", "aavum", "akum",
-  "undakkan", "undakan", "cheyyamo", "cheyyumo", "cheyyunnath", "cheythu",
-  "kittumo", "kittum", "engane", "evide", "evideya", "eppo", "ningalude",
-  "ningal", "nandi", "nanni", "sheri", "seri", "ariyamo", "ariyilla",
-  "pattumo", "tharamo", "kadakku", "pinne", "varam", "roopa", "athentha",
-  "namaskaram", "sughamano", "vishesham", "machane", "adipoli", "pwoli",
-  "kurachu", "kuranja", "enthokke", "aanu", "undu", "undo", "paisa",
-  "divasam", "nerittu", "samsarikkanam", "samsarikkam", "njan", "ente",
-  "onnum", "valare", "aayi", "aakatte",
+  "enikk", "enik", "enikku", "venam", "vendath", "veeno", "venda", "ethra", "ethraya",
+  "ethokke", "aakum", "aavum", "akum", "aakunnu", "aayittund", "aano", "undakkan",
+  "undakan", "undakkamo", "undakkumo", "undakkam", "cheyyamo", "cheyyumo", "cheyyunnath",
+  "cheythu", "cheyyanam", "cheyyan", "cheyyam", "cheyyaan", "kittumo", "kittum", "kittuo",
+  "engane", "enganeyanu", "evide", "evideya", "evideyanu", "eppo", "eppol", "eppozhanu",
+  "ningalude", "ningal", "ningalk", "ningalkku", "njangalude", "nandi", "nanni", "sheri",
+  "seri", "ariyamo", "ariyilla", "aara", "aaranu", "pattumo", "pattum", "tharamo", "tharam",
+  "tharo", "kadakku", "kada", "kadayude", "pinne", "varam", "roopa", "athentha", "entha",
+  "enthanu", "enthu", "namaskaram", "sughamano", "sugamano", "vishesham", "machane",
+  "adipoli", "pwoli", "kurachu", "kurach", "kuranja", "enthokke", "aanu", "undu", "undo",
+  "paisa", "vila", "samayam", "divasam", "nerittu", "samsarikkanam", "samsarikkam",
+  "njan", "ente", "onnum", "valare", "aayi", "aakatte", "parayamo", "parayo", "parayoo",
+  "paranjutharamo", "kaanikku", "kaanikkamo", "vekkamo", "vakkamo", "vilikkamo",
+  "chodikkan", "chodikkam", "chodichal", "manassilayilla", "marupadi", "manglish", "maglish",
+  "thamaasha", "tamaasha", "kadankatha", "kooduthal", "allenkil", "allel", "illenkil",
 ]);
 
 const SPELLING_FIXES: Record<string, string> = {
@@ -217,13 +225,13 @@ const VALID_PROJECT_TYPES = new Set([
   "Other",
 ]);
 
-/** Unicode-safe normalization that preserves Malayalam script (\u0D00-\u0D7F). */
+/** Unicode-safe normalization that preserves letters & combining marks across all world scripts. */
 export function normalizeText(text: string): string {
   return text
     .toLowerCase()
     .replace(/₹/g, " rs ")
     .replace(/,/g, "")
-    .replace(/[^a-z0-9\u0D00-\u0D7F\s-]/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, " ")
     .replace(/-/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -432,9 +440,10 @@ export function retrieveRelevantEntries(
   preferredLang?: ChatLanguage,
 ): ScoredEntry[] {
   const rawNorm = normalizeText(rawMessage);
-  const norm = normalizeWithSpelling(rawMessage);
-  const tokens = tokenize(rawMessage);
+  const baseNorm = normalizeWithSpelling(rawMessage);
   const lang = preferredLang ?? detectLanguage(rawMessage);
+  const norm = lang === "manglish" ? expandManglishQuery(baseNorm) : baseNorm;
+  const tokens = tokenize(norm);
 
   const scored: ScoredEntry[] = [];
   for (const entry of entries) {
@@ -536,6 +545,7 @@ export function processChatTurn(
   const norm = normalizeWithSpelling(raw);
   const tokens = tokenize(raw);
   const detectedLang = detectLanguage(raw);
+  // ── Check `lang === "manglish"` with `multilingual` detection for broader Manglish coverage ──
   const lang: ChatLanguage =
     detectedLang !== "en"
       ? detectedLang
@@ -1188,9 +1198,126 @@ export function processChatTurn(
   }
 
   // ── Semantic Knowledge Base match (DB overrides + defaults) ──
+  const expandedNorm = lang === "manglish" ? expandManglishQuery(norm) : norm;
   const mergedEntries = mergeKnowledgeEntries(kb.chatbotEntries);
   const topMatches = retrieveRelevantEntries(raw, mergedEntries, 5, lang);
   const best = topMatches[0];
+
+  // Dynamic exact handlers take priority when visitor explicitly asks for overview lists or specific tech stack/process/reasons/blog
+  const asksAllServices =
+    hasAny(expandedNorm, ["our services", "all services", "list services", "services list", "what services do you offer", "what services do you provide"]) ||
+    (hasAny(expandedNorm, ["service", "services"]) && hasAny(expandedNorm, ["ethokke", "what all", "list"]));
+  if (asksAllServices) {
+    return {
+      response: {
+        reply: [
+          `${kb.companyName} offers ${kb.services.length} core services:`,
+          ...kb.services.map((s) => `- ${s.title}: ${s.short}`),
+          "Ask me about any service by name for full details!",
+        ].join("\n"),
+        links: [
+          { label: "Explore services", href: "/services" },
+          { label: "Contact us", href: "/contact" },
+        ],
+        suggestions: kb.services.slice(0, 3).map((s) => s.title),
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 130,
+      matchedIntent: "services_list",
+    };
+  }
+
+  if (hasAny(expandedNorm, ["tech stack", "technologies", "what tools", "which stack", "supabase", "tailwind css", "tailwind", "postgresql", "vercel", "framer motion", "three js", "threejs", "typescript"])) {
+    return {
+      response: {
+        reply: [
+          `${kb.companyName} builds with a modern, maintainable stack:`,
+          ...kb.technologies.map((t) => `- ${t.group}: ${t.items.join(", ")}`),
+          "Depending on project scope, we also consider Python/Django and PHP/MySQL.",
+        ].join("\n"),
+        links: [
+          { label: "Our services", href: "/services" },
+          { label: "View projects", href: "/projects" },
+        ],
+        suggestions: ["Featured projects", "Our Services", "Get a Quotation"],
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 128,
+      matchedIntent: "technologies_list",
+    };
+  }
+
+  if (hasAny(expandedNorm, ["development process", "project process", "our process", "project steps", "how do you run a project", "how do you work"])) {
+    return {
+      response: {
+        reply: [
+          `Here is how ${kb.companyName} runs every project:`,
+          ...kb.processSteps.map((s, idx) => `${idx + 1}. ${s.title} — ${s.text}`),
+        ].join("\n"),
+        links: [
+          { label: "About us", href: "/about" },
+          { label: "Start a project", href: "/contact" },
+        ],
+        suggestions: ["Get a Quotation", "Our Services", "Featured projects"],
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 126,
+      matchedIntent: "process_list",
+    };
+  }
+
+  if (hasAny(expandedNorm, ["why choose oxiford", "why oxiford", "what makes you different", "why should we choose"])) {
+    return {
+      response: {
+        reply: [
+          `Why businesses work with ${kb.companyName}:`,
+          ...kb.reasons.map((r) => `- ${r.title}: ${r.text}`),
+        ].join("\n"),
+        links: [
+          { label: "About us", href: "/about" },
+          { label: "Contact us", href: "/contact" },
+        ],
+        suggestions: ["Featured projects", "Our Services", "Get a Quotation"],
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 126,
+      matchedIntent: "reasons_list",
+    };
+  }
+
+  if (hasAny(expandedNorm, ["latest blog", "blog posts", "articles", "guides"])) {
+    const list = kb.posts.slice(0, 5);
+    return {
+      response: {
+        reply: list.length
+          ? [
+              `Latest articles from ${kb.companyName}:`,
+              ...list.map((p) => `- ${p.title}`),
+            ].join("\n")
+          : `You can read our guides and updates on the Blog page.`,
+        links: [{ label: "Visit blog", href: "/blog" }],
+        suggestions: ["Our Services", "Featured projects", "Get a Quotation"],
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 118,
+      matchedIntent: "blog_list",
+    };
+  }
 
   if (best && best.score >= 52) {
     if (best.entry.intent.startsWith("greeting_") || best.entry.intent === "ml_greeting_hai") {
@@ -1203,7 +1330,7 @@ export function processChatTurn(
       nextContext.lead = {
         ...nextContext.lead,
         stage: "collecting",
-        projectType: detectProjectTypeFromText(norm, nextContext.activeService),
+        projectType: detectProjectTypeFromText(expandedNorm, nextContext.activeService),
       };
     }
     nextContext.activeIntent = best.entry.intent;
@@ -1225,8 +1352,45 @@ export function processChatTurn(
     };
   }
 
+  // ── Specific published service lookup ──
+  const matchedService = kb.services.find((s) => {
+    const titleNorm = normalizeText(s.title);
+    const slugNorm = s.slug.replace(/-/g, " ");
+    return expandedNorm.includes(titleNorm) || expandedNorm.includes(slugNorm);
+  });
+  if (matchedService) {
+    const lines = [
+      `${matchedService.title} — ${matchedService.short}`,
+      matchedService.description,
+    ];
+    if (matchedService.features.length) {
+      lines.push("Key features:", ...matchedService.features.map((f) => `- ${f}`));
+    }
+    if (matchedService.approach) lines.push(`Approach: ${matchedService.approach}`);
+    nextContext.activeService = matchedService.title;
+    return {
+      response: {
+        reply: lines.join("\n"),
+        links: [
+          { label: "View services", href: "/services" },
+          { label: "Get a quotation", href: "/contact" },
+        ],
+        suggestions: ["Get a Quotation", "Featured projects", "Our Services"],
+        source: "knowledge",
+      },
+      context: nextContext,
+      shouldLogUnanswered: false,
+      containsSensitiveData: false,
+      matchedConfidence: 112,
+      matchedIntent: `service_${matchedService.slug}`,
+    };
+  }
+
   // ── Portfolio listing ──
-  if (hasAny(norm, ["featured projects", "all projects", "portfolio", "your projects", "show projects", "showcase", "examples", "demo", "demos"])) {
+  const asksAllProjects =
+    hasAny(expandedNorm, ["featured projects", "all projects", "portfolio", "your projects", "show projects", "showcase", "examples", "demo", "demos", "projects list", "what projects"]) ||
+    (hasAny(expandedNorm, ["project", "projects"]) && hasAny(expandedNorm, ["ethokke", "what all", "list", "show"]));
+  if (asksAllProjects) {
     const featured = kb.projects.filter((p) => p.featured);
     const list = (featured.length ? featured : kb.projects).slice(0, 5);
     return {
@@ -1252,7 +1416,7 @@ export function processChatTurn(
   }
 
   // ── Industries listing ──
-  if (hasAny(norm, ["industry", "industries", "industry solutions", "sectors"])) {
+  if (hasAny(expandedNorm, ["industry", "industries", "industry solutions", "sectors"])) {
     return {
       response: {
         reply: [
@@ -1272,12 +1436,13 @@ export function processChatTurn(
   }
 
   // ── Published FAQs overlap ──
-  if (tokens.length > 0) {
+  const expandedTokens = tokenize(expandedNorm);
+  if (expandedTokens.length > 0) {
     let bestFaq: FaqItem | null = null;
     let bestFaqScore = 0;
     for (const faq of kb.faqs) {
       const faqTokens = new Set(tokenize(`${faq.question} ${faq.answer}`));
-      const overlap = tokens.filter((t) => faqTokens.has(t)).length;
+      const overlap = expandedTokens.filter((t) => faqTokens.has(t)).length;
       if (overlap > bestFaqScore) {
         bestFaqScore = overlap;
         bestFaq = faq;
@@ -1361,6 +1526,8 @@ export function buildSystemPrompt(
   kb: ChatKnowledge,
   relevantEntries: ScoredEntry[] = [],
   context: ChatContext = {},
+  detectedLanguage?: ReplyLanguage,
+  verifiedDraftAnswer?: string,
 ): string {
   const servicesList = kb.services.map((s) => `- ${s.title}: ${s.short}`).join("\n");
   const projectsList = kb.projects
@@ -1370,6 +1537,10 @@ export function buildSystemPrompt(
     .map(({ entry }) => `Q: ${entry.question}\nA: ${entry.answer}`)
     .join("\n\n");
   const locText = formatLocation(kb);
+  const langLabel = detectedLanguage?.label ?? (context.preferredLanguage === "ml" ? "Malayalam" : context.preferredLanguage === "manglish" ? "Manglish" : "English");
+  const scriptRule =
+    detectedLanguage?.scriptInstruction ??
+    "Match the exact language, dialect, and script of the visitor's latest message.";
 
   return `You are the official AI virtual assistant for ${kb.companyName} ("${kb.tagline}", https://oxifordtechnologies.in).
 
@@ -1382,10 +1553,18 @@ STRICT SAFETY & HONESTY RULES (NON-NEGOTIABLE — NEVER OVERRIDE):
 6. Never guarantee Google #1 rankings, guaranteed customer growth, fixed delivery dates, or native Android/iOS capabilities without review.
 7. Never mention any individual founder's name, and NEVER include or share GitHub repository URLs.
 8. Never pretend an enquiry has been submitted or promise a callback from the team. Direct visitors to /contact when needed.
-9. Support English, Malayalam script, and Manglish naturally — reply in the visitor's language.
+9. UNIVERSAL LANGUAGE & SCRIPT MIRRORING (CRITICAL):
+   - You understand and speak ALL world languages and Romanized dialects (English, Malayalam, Manglish, Hindi, Hinglish, Tamil, Tanglish, Telugu, Kannada, Bengali, Gujarati, Punjabi, Odia, Arabic, Urdu, Spanish, French, German, Portuguese, Italian, Chinese, Japanese, Korean, Russian, etc.).
+   - Detected language of latest message: ${langLabel}.
+   - ${scriptRule}
+   - If the visitor writes Manglish (Malayalam in English/Latin letters), reply ONLY in Manglish using English/Latin letters — NEVER output Malayalam Unicode script (മലയാളം).
+   - If the visitor writes Hinglish or Tanglish in English/Latin letters, reply ONLY in that Romanized form using English/Latin letters.
+   - If the visitor writes in ANY native script (Malayalam, Hindi/Devanagari, Tamil, Telugu, Kannada, Arabic, Chinese, Japanese, Korean, Russian, etc.), reply ONLY in that exact same language and script.
+   - Keep brand name "${kb.companyName}" and page path "/contact" accurate.
 10. Keep replies friendly, concise, natural, and helpful. Avoid excessive emojis, repeated greetings, or long robotic paragraphs.
 
 ACTIVE CONTEXT:
+- Detected language: ${langLabel}
 - Preferred language: ${context.preferredLanguage ?? "en"}
 - Active topic: ${context.activeTopic ?? "none"}
 - Active service: ${context.activeService ?? "none"}
@@ -1400,5 +1579,7 @@ ${servicesList}
 PUBLISHED PROJECTS (no GitHub URLs):
 ${projectsList}
 
-${kbBlock ? `RELEVANT VERIFIED KNOWLEDGE BASE ENTRIES:\n${kbBlock}` : ""}`;
+${kbBlock ? `RELEVANT VERIFIED KNOWLEDGE BASE ENTRIES:\n${kbBlock}` : ""}
+
+${verifiedDraftAnswer ? `VERIFIED FACTUAL ANSWER TO ADAPT INTO THE VISITOR'S EXACT LANGUAGE & SCRIPT (preserve ALL facts, do NOT invent anything):\n${verifiedDraftAnswer}` : ""}`;
 }

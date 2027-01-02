@@ -25,7 +25,7 @@ export function Hero() {
     target: section,
     offset: ["start start", "end end"],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 70, damping: 24, mass: 0.55 });
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
   const animationProgressValue = smoothProgress;
   const cinematic = !reduce;
   const animationProgress = (value: number) => Math.min(1, value / (wideScreen ? 0.75 : 0.78));
@@ -51,8 +51,6 @@ export function Hero() {
     const scaleDelta = scaleValue - 1;
     return `${(wideScreen ? 0 : zoomMetrics.mobileTopOffset * scaleDelta) + zoomMetrics.screenOffset * scaleValue + zoomMetrics.mobileCenterYOffset * mobileCenterProgress(value)}px`;
   });
-  const rotateY = useTransform(animationProgressValue, (value) => cinematic ? -6 + centerProgress(value) * 6 : 0);
-  const rotateX = useTransform(animationProgressValue, (value) => cinematic ? 2 * (1 - centerProgress(value)) : 0);
   const textProgress = (value: number) => ease((animationProgress(value) - 0.02) / 0.24);
   const textOpacity = useTransform(animationProgressValue, (value) => cinematic
     ? wideScreen
@@ -159,10 +157,13 @@ export function Hero() {
 
     const SCROLL_KEYS = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
     let lastScrollY = window.scrollY;
+    let lastScrollTime = performance.now();
+    let scrollVelocity = 0; // px per ms (signed: +down, -up)
     let lastDirection: ScrollDirection = "none";
     let isAutoScrolling = false;
     let manualTakeover = false;
     let isPointerDown = false;
+    let pointerStartY = window.scrollY;
     let isTouching = false;
     let lastProgrammaticY: number | null = null;
     let settleTimer: number | null = null;
@@ -189,14 +190,14 @@ export function Hero() {
       lastProgrammaticY = null;
     };
 
-    const smoothScrollTo = (targetY: number, totalSpan: number) => {
+    const smoothScrollTo = (targetY: number, totalSpan: number, initialVelocityPxPerMs = 0) => {
       cancelAutoScroll();
       const startY = window.scrollY;
       const delta = targetY - startY;
       if (Math.abs(delta) < 6) return;
 
       isAutoScrolling = true;
-      // Viewport-normalized duration so the glide feels identically slow & controlled on 720p, 1080p, 4K, and mobile.
+      // Viewport-normalized duration so the glide feels identically smooth & controlled on 720p, 1080p, 4K, and mobile.
       const frac = Math.min(1, Math.abs(delta) / Math.max(1, totalSpan));
       const fullDownMs = wideScreen ? 3900 : 2900;
       const fullUpMs = wideScreen ? 2200 : 1700;
@@ -204,6 +205,12 @@ export function Hero() {
         delta > 0
           ? Math.max(wideScreen ? 750 : 900, frac * fullDownMs)
           : Math.max(wideScreen ? 550 : 650, frac * fullUpMs);
+
+      // Match starting slope to the user's current scroll velocity in the same direction (seamless handoff, zero pause).
+      const alignedVelocity = Math.sign(delta) * initialVelocityPxPerMs > 0 ? Math.abs(initialVelocityPxPerMs) : 0;
+      const avgSpeed = Math.abs(delta) / duration;
+      const m0 = avgSpeed > 0 ? Math.min(1.6, alignedVelocity / avgSpeed) : 0;
+      const useVelocityHandoff = m0 > 0.08;
 
       let elapsed = 0;
       let lastFrameTime = performance.now();
@@ -221,17 +228,24 @@ export function Hero() {
         elapsed = Math.min(duration, elapsed + dt);
 
         const t = elapsed / duration;
-        // C1 soft ramp (0..0.14), steady controlled cruise (0.14..0.86, peak 1.16x), soft stop (0.86..1.0).
-        const ramp = 0.14;
-        const cruise = 1 / (1 - ramp);
         let eased: number;
-        if (t < ramp) {
-          eased = ((t * t) / (2 * ramp)) * cruise;
-        } else if (t > 1 - ramp) {
-          const u = 1 - t;
-          eased = 1 - ((u * u) / (2 * ramp)) * cruise;
+        if (useVelocityHandoff) {
+          // Strictly monotonic cubic Hermite: starts at exact scroll speed m0, softly lands at speed 0.
+          const t2 = t * t;
+          const t3 = t2 * t;
+          eased = (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2);
         } else {
-          eased = (t - ramp / 2) * cruise;
+          // C1 soft ramp (0..0.14), steady controlled cruise (0.14..0.86), soft stop (0.86..1.0).
+          const ramp = 0.14;
+          const cruise = 1 / (1 - ramp);
+          if (t < ramp) {
+            eased = ((t * t) / (2 * ramp)) * cruise;
+          } else if (t > 1 - ramp) {
+            const u = 1 - t;
+            eased = 1 - ((u * u) / (2 * ramp)) * cruise;
+          } else {
+            eased = (t - ramp / 2) * cruise;
+          }
         }
         const nextY = t >= 1 ? targetY : startY + delta * eased;
 
@@ -246,6 +260,7 @@ export function Hero() {
 
         rafId = null;
         lastProgrammaticY = null;
+        scrollVelocity = 0;
         releaseGuardTimer = window.setTimeout(() => {
           releaseGuardTimer = null;
           isAutoScrolling = false;
@@ -288,7 +303,9 @@ export function Hero() {
 
       if (targetY !== null) {
         const totalSpan = contentTop ?? Math.max(1, heroTop + heroHeight - headerHeight);
-        smoothScrollTo(targetY, totalSpan);
+        // Only carry momentum if the scroll sample is still fresh (< 120ms old).
+        const freshVelocity = performance.now() - lastScrollTime < 120 ? scrollVelocity : 0;
+        smoothScrollTo(targetY, totalSpan, freshVelocity);
       } else {
         manualTakeover = false;
       }
@@ -303,26 +320,31 @@ export function Hero() {
     };
 
     const supportsScrollEnd = "onscrollend" in window;
-    const getIdleDelay = () => (manualTakeover ? 480 : supportsScrollEnd ? 260 : 320);
 
     const onScroll = () => {
       if (isAutoScrolling) return;
+      const now = performance.now();
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY;
+      const dt = now - lastScrollTime;
       if (Math.abs(delta) > 0.5) {
         lastDirection = delta > 0 ? "down" : "up";
+        if (dt > 0 && dt < 200) {
+          const instantVelocity = delta / dt;
+          scrollVelocity = scrollVelocity * 0.35 + instantVelocity * 0.65;
+        } else {
+          scrollVelocity = 0;
+        }
         lastScrollY = currentY;
-      }
-      if (supportsScrollEnd) {
-        clearSettleTimer();
-      } else {
-        scheduleSettle(getIdleDelay());
+        lastScrollTime = now;
       }
     };
 
     const onScrollEnd = () => {
       if (isAutoScrolling) return;
-      scheduleSettle(getIdleDelay());
+      clearSettleTimer();
+      scrollVelocity = 0;
+      settleIfInTransition();
     };
 
     const onUserIntent = () => {
@@ -333,24 +355,36 @@ export function Hero() {
       cancelAutoScroll();
     };
 
+    const onWheel = () => {
+      onUserIntent();
+      // Hand off mid-motion right after the user stops rolling the wheel (no dead pause before auto-scroll).
+      scheduleSettle(manualTakeover ? 260 : 180);
+    };
+
     const onTouchStart = () => {
       isTouching = true;
+      scrollVelocity = 0;
+      lastScrollTime = performance.now();
       onUserIntent();
     };
 
     const onTouchEnd = () => {
       isTouching = false;
-      scheduleSettle(manualTakeover ? 480 : 320);
+      // Catch swipe momentum immediately on finger lift for a single continuous glide.
+      scheduleSettle(16);
     };
 
     const onPointerDown = () => {
       isPointerDown = true;
+      pointerStartY = window.scrollY;
       onUserIntent();
     };
 
     const onPointerUp = () => {
       isPointerDown = false;
-      scheduleSettle(manualTakeover ? 480 : 280);
+      if (Math.abs(window.scrollY - pointerStartY) > 2 || manualTakeover) {
+        scheduleSettle(16);
+      }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -363,7 +397,7 @@ export function Hero() {
     if (supportsScrollEnd) {
       window.addEventListener("scrollend", onScrollEnd, { passive: true });
     }
-    window.addEventListener("wheel", onUserIntent, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onUserIntent, { passive: true });
     window.addEventListener("touchend", onTouchEnd, { passive: true });
@@ -382,7 +416,7 @@ export function Hero() {
       if (supportsScrollEnd) {
         window.removeEventListener("scrollend", onScrollEnd);
       }
-      window.removeEventListener("wheel", onUserIntent);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onUserIntent);
       window.removeEventListener("touchend", onTouchEnd);
@@ -463,11 +497,11 @@ export function Hero() {
           </motion.ul>
         </motion.div>
         <motion.div
-          className="cinematic-hero__visual pointer-events-none will-change-transform"
-          style={{ scale: zoom, x: travel, y: screenY, rotateX, rotateY, opacity: visualOpacity, transformPerspective: 1400 }}
+          className="cinematic-hero__visual pointer-events-none will-change-transform [backface-visibility:hidden]"
+          style={{ scale: zoom, x: travel, y: screenY, opacity: visualOpacity }}
         >
           <motion.div
-            className="cinematic-hero__visual-inner relative"
+            className="cinematic-hero__visual-inner relative will-change-transform [backface-visibility:hidden]"
             initial={reduce ? false : { opacity: 0, x: 72, y: 20, scale: 0.92 }}
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}

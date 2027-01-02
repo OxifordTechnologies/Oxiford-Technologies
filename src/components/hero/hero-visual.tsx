@@ -28,20 +28,32 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, markCeiling, 
   );
 
   return (
-    <div className="relative aspect-[1495/1052] w-full max-w-[880px]">
-      <motion.div className="absolute inset-0" style={{ opacity: laptopOpacity }}>
-        {/* Grounded 3-layer studio floor shadows visibly below the laptop base (bottom ~84.4%) */}
+    <div className="relative aspect-[1495/1052] w-full max-w-[880px] [backface-visibility:hidden]">
+      <motion.div className="absolute inset-0 will-change-transform [backface-visibility:hidden]" style={{ opacity: laptopOpacity }}>
+        {/* Zero-filter radial studio floor shadows (eliminates per-frame GPU blur re-rasterization jitter) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-[6%] top-[84.5%] h-[11%] w-[88%] rounded-[50%] bg-[#07132B]/28 blur-[28px]"
+          className="pointer-events-none absolute left-[2%] top-[81.5%] h-[18%] w-[96%]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 42%, rgb(7 19 43 / 0.22) 0%, rgb(7 19 43 / 0.08) 46%, transparent 74%)",
+          }}
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute left-[9.5%] top-[84%] h-[5.5%] w-[81%] rounded-[50%] bg-[#050E24]/38 blur-[12px]"
+          className="pointer-events-none absolute left-[7%] top-[82.5%] h-[10%] w-[86%]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 48%, rgb(5 14 36 / 0.32) 0%, rgb(5 14 36 / 0.1) 54%, transparent 78%)",
+          }}
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute left-[12%] top-[83.9%] h-[2.4%] w-[76%] rounded-[50%] bg-[#020817]/55 blur-[4px]"
+          className="pointer-events-none absolute left-[11%] top-[83.2%] h-[4.5%] w-[78%]"
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 50%, rgb(2 8 23 / 0.46) 0%, rgb(2 8 23 / 0.14) 55%, transparent 80%)",
+          }}
         />
         <Image
           src="/images/oxiford-laptop-hq.png"
@@ -50,7 +62,7 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, markCeiling, 
           height={1052}
           sizes="(min-width: 1640px) 880px, (min-width: 1024px) 53vw, (min-width: 640px) 82vw, 100vw"
           preload
-          className="relative h-auto w-full object-contain"
+          className="relative h-auto w-full object-contain [backface-visibility:hidden] [transform:translateZ(0)]"
         />
         {/* Soft screen-matched patch for the atomic OX swap so no rectangular edge shows */}
         <motion.div
@@ -67,10 +79,17 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, markCeiling, 
       </motion.div>
       <motion.div
         aria-hidden
-        className="pointer-events-none absolute left-[21.47%] top-[33.84%] z-10 h-[21.96%] w-[16.92%] will-change-transform"
+        className="pointer-events-none absolute left-[21.47%] top-[33.84%] z-10 h-[21.96%] w-[16.92%] will-change-transform [backface-visibility:hidden]"
         style={{ opacity: markOpacity, x: markX, y: markY, rotate: markRotate }}
       >
-        <Image src="/logo/oxiford-mark.png" alt="" width={657} height={574} sizes="(min-width: 1024px) 150px, 120px" className="h-full w-full" />
+        <Image
+          src="/logo/oxiford-mark.png"
+          alt=""
+          width={657}
+          height={574}
+          sizes="(min-width: 1024px) 520px, 360px"
+          className="h-full w-full [backface-visibility:hidden] [transform:translateZ(0)]"
+        />
       </motion.div>
     </div>
   );
