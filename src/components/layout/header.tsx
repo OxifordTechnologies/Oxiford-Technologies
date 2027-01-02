@@ -33,7 +33,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-mist/80 bg-white/85 shadow-[0_8px_28px_rgba(11,31,74,0.06)] backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-mist/80 bg-white/92 shadow-[0_8px_28px_rgba(11,31,74,0.06)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1840px] items-center justify-between gap-2 px-4 sm:h-20 sm:px-8 lg:px-10">
         <Logo onClick={handleHomeClick} />
         <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex xl:gap-1">

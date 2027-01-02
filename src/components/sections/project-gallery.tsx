@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import type { Project } from "@/data/projects";
 import { cn } from "@/lib/utils/cn";
 
@@ -84,38 +84,7 @@ export function ProjectGallery({
   return (
     <div className="space-y-4">
       {/* Main Interactive Showcase Frame */}
-      <div className="overflow-hidden rounded-3xl border border-mist bg-white shadow-[0_20px_50px_rgba(11,31,74,0.12)]">
-        {/* Browser Chrome Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-mist bg-paper/90 px-4 py-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
-              <span className="size-2.5 rounded-full bg-rose-400/80" />
-              <span className="size-2.5 rounded-full bg-amber-400/80" />
-              <span className="size-2.5 rounded-full bg-emerald-400/80" />
-            </div>
-            <div className="truncate rounded-full border border-mist bg-white px-3 py-0.5 text-xs font-medium text-charcoal/70">
-              {project.name} · {project.category}
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {hasMultiple && (
-              <span className="rounded-full bg-navy/5 px-2.5 py-0.5 text-[11px] font-semibold text-navy/80">
-                {safeIndex + 1} / {images.length}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setLightboxOpen(true)}
-              aria-label="Open full-screen image preview"
-              className="inline-flex items-center gap-1.5 rounded-full border border-navy/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-navy transition hover:border-blue hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
-            >
-              <Maximize2 className="size-3" aria-hidden="true" />
-              <span className="hidden sm:inline">Expand</span>
-            </button>
-          </div>
-        </div>
-
+      <div className="overflow-hidden rounded-2xl border border-white/15 bg-white shadow-[0_24px_60px_-20px_rgba(7,19,43,0.32)] ring-1 ring-navy/10">
         {/* Active Image Stage */}
         <div className="group relative overflow-hidden bg-midnight">
           <button
@@ -143,14 +112,6 @@ export function ProjectGallery({
                 />
               </motion.div>
             </AnimatePresence>
-
-            {/* Hover Zoom Hint */}
-            <div className="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-midnight/30 via-transparent to-transparent p-3.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-midnight/75 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
-                <ZoomIn className="size-3.5 text-cyan" aria-hidden="true" />
-                Click to bring forward
-              </span>
-            </div>
           </button>
 
           {/* On-stage Prev / Next Arrows */}
@@ -175,14 +136,30 @@ export function ProjectGallery({
             </>
           )}
         </div>
+
+        {/* Slim Editorial Info Strip */}
+        <div className="flex items-center justify-between gap-3 border-t border-mist/80 bg-white px-4 py-2.5 text-xs">
+          <span className="truncate font-semibold text-navy">
+            {project.name} <span className="font-normal text-charcoal/55">· {project.category}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label="Open full-screen image preview"
+            title="Expand"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-mist text-navy/70 transition hover:border-blue/35 hover:bg-paper hover:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            <Maximize2 className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {/* Bottom Thumbnail Strip */}
       {hasMultiple && (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-charcoal/60">
-            <span>Project gallery — click any screenshot to view it up front</span>
-            <span className="font-medium text-navy/75">{images.length} views</span>
+            <span>Select a view to inspect up front</span>
+            <span className="font-semibold text-navy/75">{images.length} views</span>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((src, idx) => {
@@ -191,9 +168,9 @@ export function ProjectGallery({
                 <div
                   key={`${src}-${idx}`}
                   className={cn(
-                    "group/thumb relative overflow-hidden rounded-2xl border-2 bg-midnight transition duration-200",
+                    "group/thumb relative overflow-hidden rounded-xl border-2 bg-midnight transition-all duration-200 hover:-translate-y-0.5",
                     isActive
-                      ? "border-cyan shadow-[0_10px_28px_rgba(0,168,240,0.25)]"
+                      ? "border-blue shadow-[0_12px_24px_-12px_rgba(11,87,201,0.4)]"
                       : "border-mist opacity-80 hover:border-blue/40 hover:opacity-100",
                   )}
                 >
@@ -213,14 +190,6 @@ export function ProjectGallery({
                       className="aspect-[2/1] w-full bg-midnight object-contain object-center transition-transform duration-300 group-hover/thumb:scale-[1.03]"
                     />
                   </button>
-                  <span
-                    className={cn(
-                      "pointer-events-none absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur-md",
-                      isActive ? "bg-cyan text-midnight" : "bg-midnight/70 text-white/90",
-                    )}
-                  >
-                    {idx + 1}
-                  </span>
                   <button
                     type="button"
                     onClick={() => {

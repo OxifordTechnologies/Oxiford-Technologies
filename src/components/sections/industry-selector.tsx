@@ -220,7 +220,7 @@ export function IndustrySelector({ dark = false }: { dark?: boolean }) {
                         : "border-blue/15 bg-blue/[0.06] text-blue",
                     )}
                   >
-                    {String(currentIndex + 1).padStart(2, "0")} / {String(industries.length).padStart(2, "0")} · Industry Solution
+                    Industry Solution
                   </span>
                   <h3 className={cn("mt-2 font-display text-2xl font-semibold tracking-tight sm:text-3xl", dark ? "text-white" : "text-navy")}>
                     {current.name}

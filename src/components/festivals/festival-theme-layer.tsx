@@ -374,6 +374,17 @@ export function FestivalThemeLayer({
 }) {
   const theme = getFestivalTheme(config.activeTheme);
   const [dismissed, setDismissed] = useState(false);
+  const [perfProfile, setPerfProfile] = useState<"standard" | "low" | "save-data">("standard");
+
+  useEffect(() => {
+    if (preview) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) {
+      setPerfProfile("save-data");
+    } else if (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 4) {
+      setPerfProfile("low");
+    }
+  }, [preview]);
 
   useEffect(() => {
     if (preview || !theme) {
@@ -390,7 +401,14 @@ export function FestivalThemeLayer({
   if (!theme) return null;
 
   const greeting = config.customGreeting.trim() || theme.defaultGreeting;
-  const particleCount = config.intensity === "festive" ? (preview ? 12 : 16) : preview ? 7 : 10;
+  const baseParticleCount = config.intensity === "festive" ? (preview ? 12 : 16) : preview ? 7 : 10;
+  const particleCount = preview
+    ? baseParticleCount
+    : perfProfile === "save-data"
+      ? 0
+      : perfProfile === "low"
+        ? Math.min(5, baseParticleCount)
+        : baseParticleCount;
   const slots = (theme.direction === "twinkle" ? PREVIEW_TWINKLE_SLOTS : PARTICLE_SLOTS).slice(0, particleCount);
   const animClass =
     theme.direction === "rise"

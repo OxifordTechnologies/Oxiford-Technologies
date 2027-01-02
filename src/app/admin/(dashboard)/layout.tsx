@@ -1,5 +1,6 @@
 import { AdminShell } from "@/components/admin/ui/admin-shell";
 import { requireDashboardSession } from "@/lib/auth/require-admin";
+import { getSiteSettings } from "@/services/settings";
 import type { NotificationRow } from "@/types/admin";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, supabase } = await requireDashboardSession();
 
-  const [{ count }, { data: recent }, { data: companyRow }] = await Promise.all([
+  const [{ count }, { data: recent }, settings] = await Promise.all([
     supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -19,13 +20,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
       .or(`recipient_id.is.null,recipient_id.eq.${user.userId}`)
       .order("created_at", { ascending: false })
       .limit(8),
-    supabase.from("site_settings").select("value").eq("key", "company").maybeSingle(),
+    getSiteSettings(),
   ]);
 
-  const companyName =
-    companyRow && typeof companyRow.value === "object" && companyRow.value && "name" in companyRow.value
-      ? String((companyRow.value as { name?: unknown }).name || "Oxiford Technologies")
-      : "Oxiford Technologies";
+  const companyName = settings.companyName || "Oxiford Technologies";
 
   return (
     <AdminShell

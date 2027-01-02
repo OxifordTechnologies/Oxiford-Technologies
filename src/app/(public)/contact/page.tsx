@@ -38,10 +38,11 @@ export default async function ContactPage() {
       <PageHero
         title="Start a project"
         text="Tell us what you want to build. The more detail you share, the more useful our first reply will be."
+        eyebrow="Direct Engineering Team"
         backHref="/#contact"
         backLabel="Back to Home"
       />
-      <Section tone="light">
+      <Section tone="light" className="py-8 sm:py-10 lg:py-12">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.5fr] lg:gap-10">
           <aside className="space-y-5">
             <div className="rounded-3xl border border-mist bg-white p-6 shadow-sm">

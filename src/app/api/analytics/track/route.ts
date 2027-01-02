@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient, isServiceConfigured } from "@/lib/supabase/admin";
 
@@ -54,16 +54,18 @@ export async function POST(request: Request) {
     .digest("hex")
     .slice(0, 32);
 
-  try {
-    const supabase = createServiceClient();
-    await supabase.from("page_views").insert({
-      path,
-      referrer_host: referrerHost,
-      visitor_hash: visitorHash,
-    });
-  } catch (err) {
-    console.error("[analytics] insert failed:", err);
-  }
+  after(async () => {
+    try {
+      const supabase = createServiceClient();
+      await supabase.from("page_views").insert({
+        path,
+        referrer_host: referrerHost,
+        visitor_hash: visitorHash,
+      });
+    } catch (err) {
+      console.error("[analytics] insert failed:", err);
+    }
+  });
 
   return new NextResponse(null, { status: 204 });
 }

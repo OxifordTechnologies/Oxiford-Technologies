@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Section, SectionHeading } from "@/components/ui/section";
@@ -7,14 +8,21 @@ import type { FaqItem } from "@/types/content";
 import type { Project } from "@/data/projects";
 import type { Testimonial } from "@/types/content";
 import { getSiteSettings } from "@/services/settings";
-import { IndustrySelector } from "./industry-selector";
 import { ProjectCard } from "./project-card";
-import { ProcessTimeline } from "./process-timeline";
-import { WhyOxifordShowcase } from "./why-oxiford-showcase";
+
+const IndustrySelector = dynamic(() =>
+  import("./industry-selector").then((m) => m.IndustrySelector),
+);
+const ProcessTimeline = dynamic(() =>
+  import("./process-timeline").then((m) => m.ProcessTimeline),
+);
+const WhyOxifordShowcase = dynamic(() =>
+  import("./why-oxiford-showcase").then((m) => m.WhyOxifordShowcase),
+);
 
 export function Intro() {
   return (
-    <Section id="about" tone="light">
+    <Section id="about" tone="light" className="relative z-10">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
@@ -42,7 +50,7 @@ export function Industries() {
 export function FeaturedProjects({ projects }: { projects: Project[] }) {
   const featured = (projects.some((p) => p.featured) ? projects.filter((p) => p.featured) : projects).slice(0, 3);
   return (
-    <Section id="projects" tone="dark">
+    <Section id="projects" tone="dark" className="cv-auto">
       <SectionHeading dark title="Featured projects" text="Selected work by Oxiford Technologies across full-stack applications, web experiences and games." />
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
         {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
@@ -71,7 +79,7 @@ export function WhyOxiford() {
 
 export function Technologies() {
   return (
-    <Section tone="navy">
+    <Section tone="navy" className="cv-auto">
       <SectionHeading dark title="Technologies we use" text="A modern, well-supported stack that keeps your software fast, secure and easy to extend." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {technologies.map((g) => (
@@ -110,7 +118,7 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
 export function FaqSection({ items }: { items?: FaqItem[] }) {
   const list = items && items.length > 0 ? items : localFaqs;
   return (
-    <Section tone="light">
+    <Section tone="light" className="cv-auto">
       <SectionHeading title="Frequently asked questions" text="Common questions about working with Oxiford Technologies." />
       <div className="mx-auto max-w-3xl space-y-4">
         {list.map((faq) => (
@@ -131,7 +139,7 @@ export async function CtaBand({ heading, id }: { heading?: string; id?: string }
   const settings = await getSiteSettings();
   const whatsappHref = toWhatsAppHref(settings.phone);
   return (
-    <Section id={id} tone="dark" className="py-12 sm:py-16">
+    <Section id={id} tone="dark" className="cv-auto py-12 sm:py-16">
       <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-6 shadow-2xl sm:p-10 lg:p-14">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cyan/15 blur-3xl" />
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">

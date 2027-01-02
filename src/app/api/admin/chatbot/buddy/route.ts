@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeApi } from "@/lib/auth/require-admin";
 import { logAuditEvent } from "@/lib/audit";
+import { PUBLIC_CACHE_TAGS, revalidatePublicTags } from "@/lib/cache/public-cache";
 import { normalizeBuddyConfig } from "@/lib/chat/buddy-config";
 import { buddyConfigSchema } from "@/lib/validation/admin";
 
@@ -74,6 +75,7 @@ export async function PATCH(request: NextRequest) {
     },
   );
 
+  revalidatePublicTags(PUBLIC_CACHE_TAGS.settings);
   revalidatePath("/", "layout");
 
   return NextResponse.json({

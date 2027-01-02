@@ -10,7 +10,11 @@ export type CreateEnquiryResult = "ok" | "rate_limited" | "error";
 const MAX_PER_HOUR = 5;
 
 /** Inserts a validated enquiry using the service role (there is deliberately no public insert policy). */
-export async function createEnquiry(input: ContactInput, ctx: { ip: string; userAgent: string }): Promise<CreateEnquiryResult> {
+export async function createEnquiry(
+  input: ContactInput,
+  ctx: { ip: string; userAgent: string },
+  options?: { scheduleBackground?: (task: () => Promise<void>) => void },
+): Promise<CreateEnquiryResult> {
   const supabase = createServiceClient();
   const ipHash = createHash("sha256").update(`${process.env.IP_HASH_SALT}:${ctx.ip}`).digest("hex");
 
@@ -50,18 +54,26 @@ export async function createEnquiry(input: ContactInput, ctx: { ip: string; user
   }
 
   // Best-effort in-app notification & optional email — never fail the enquiry save if either errors.
-  try {
-    await createNotification(supabase, {
-      type: "enquiry",
-      title: `New enquiry from ${input.fullName}`,
-      message: `${subject} (${input.email})`,
-      link: inserted?.id ? `/admin/enquiries?id=${inserted.id}` : "/admin/enquiries",
-      metadata: { enquiry_id: inserted?.id ?? null, project_type: input.projectType },
-    });
-  } catch (err) {
-    console.error("[enquiries] notification error:", err);
-  }
+  const runSideEffects = async () => {
+    try {
+      await createNotification(supabase, {
+        type: "enquiry",
+        title: `New enquiry from ${input.fullName}`,
+        message: `${subject} (${input.email})`,
+        link: inserted?.id ? `/admin/enquiries?id=${inserted.id}` : "/admin/enquiries",
+        metadata: { enquiry_id: inserted?.id ?? null, project_type: input.projectType },
+      });
+    } catch (err) {
+      console.error("[enquiries] notification error:", err);
+    }
 
-  await sendEnquiryNotificationEmail(input).catch(() => {});
+    await sendEnquiryNotificationEmail(input).catch(() => {});
+  };
+
+  if (options?.scheduleBackground) {
+    options.scheduleBackground(runSideEffects);
+  } else {
+    await runSideEffects();
+  }
   return "ok";
 }

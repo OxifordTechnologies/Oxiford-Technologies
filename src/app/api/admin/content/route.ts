@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { authorizeApi } from "@/lib/auth/require-admin";
 import { logAuditEvent } from "@/lib/audit";
+import { PUBLIC_CACHE_TAGS, revalidatePublicTags } from "@/lib/cache/public-cache";
 import {
   blogPostContentSchema,
   faqContentSchema,
@@ -22,16 +23,28 @@ const categorySchema = z.object({
 
 function revalidatePublic(section: string) {
   revalidatePath("/", "layout");
-  if (section === "services") revalidatePath("/services");
+  if (section === "services") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.services);
+    revalidatePath("/services");
+  }
   if (section === "portfolio") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.projects);
     revalidatePath("/projects");
     revalidatePath("/sitemap.xml");
   }
-  if (section === "blog_posts") {
+  if (section === "testimonials") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.testimonials);
+  }
+  if (section === "faqs") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.faqs);
+  }
+  if (section === "blog_posts" || section === "blog_categories") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.blog);
     revalidatePath("/blog");
     revalidatePath("/sitemap.xml");
   }
   if (section === "settings") {
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.settings);
     revalidatePath("/contact");
     revalidatePath("/about");
   }

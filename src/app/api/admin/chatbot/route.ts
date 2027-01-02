@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeApi } from "@/lib/auth/require-admin";
 import { logAuditEvent } from "@/lib/audit";
+import { PUBLIC_CACHE_TAGS, revalidatePublicTags } from "@/lib/cache/public-cache";
 import {
   chatbotKnowledgeSchema,
   chatbotUnansweredUpdateSchema,
@@ -130,6 +131,8 @@ export async function POST(request: Request) {
     category: data.category,
   });
 
+  revalidatePublicTags(PUBLIC_CACHE_TAGS.chatbot);
+
   return NextResponse.json({ ok: true, data }, { status: 201 });
 }
 
@@ -182,6 +185,7 @@ export async function PATCH(request: Request) {
     await logAuditEvent(auth.supabase, auth.user.userId, "chatbot.toggle", "chatbot_knowledge", data.id, {
       is_active: data.is_active,
     });
+    revalidatePublicTags(PUBLIC_CACHE_TAGS.chatbot);
     return NextResponse.json({ ok: true, data });
   }
 
@@ -216,6 +220,7 @@ export async function PATCH(request: Request) {
     intent: data.intent,
     category: data.category,
   });
+  revalidatePublicTags(PUBLIC_CACHE_TAGS.chatbot);
   return NextResponse.json({ ok: true, data });
 }
 
@@ -235,5 +240,6 @@ export async function DELETE(request: NextRequest) {
   if (error) return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
 
   await logAuditEvent(auth.supabase, auth.user.userId, `chatbot.delete_${target}`, table, idParsed.data);
+  if (target === "knowledge") revalidatePublicTags(PUBLIC_CACHE_TAGS.chatbot);
   return NextResponse.json({ ok: true });
 }

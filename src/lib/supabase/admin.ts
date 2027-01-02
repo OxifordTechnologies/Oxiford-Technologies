@@ -1,6 +1,9 @@
 import "server-only";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getServerEnv } from "@/lib/env";
+
+let cachedClient: SupabaseClient | null = null;
+let cachedKey = "";
 
 /**
  * Service-role client. BYPASSES RLS. Server-only (enforced by the "server-only" import).
@@ -9,9 +12,13 @@ import { getServerEnv } from "@/lib/env";
  */
 export function createServiceClient() {
   const env = getServerEnv();
-  return createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+  const key = `${env.NEXT_PUBLIC_SUPABASE_URL}:${env.SUPABASE_SERVICE_ROLE_KEY}`;
+  if (cachedClient && cachedKey === key) return cachedClient;
+  cachedClient = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  cachedKey = key;
+  return cachedClient;
 }
 
 /** True when the server-only keys needed for writing enquiries are present. */

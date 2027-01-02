@@ -45,12 +45,12 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
   const tags = project.highlights?.length ? project.highlights : project.tech;
 
   return (
-    <div className="rounded-3xl border border-mist bg-paper/60 p-5 shadow-xs sm:p-7">
+    <div className="rounded-2xl border border-mist/90 bg-white p-5 shadow-[0_14px_40px_-24px_rgba(11,31,74,0.12)] sm:p-6">
       {/* Pill Tabs */}
       <div
         role="tablist"
         aria-label="Project details sections"
-        className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-mist bg-white p-1.5"
+        className="mb-6 flex flex-wrap gap-1.5 rounded-xl border border-mist/90 bg-paper p-1"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -63,15 +63,15 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "relative inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue",
-                active ? "text-white" : "text-navy/75 hover:bg-paper hover:text-navy",
+                "relative inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue",
+                active ? "text-white" : "text-navy/75 hover:bg-white hover:text-navy",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="project-detail-tab-pill"
                   transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-navy shadow-sm"
+                  className="absolute inset-0 rounded-lg bg-navy shadow-sm"
                 />
               )}
               <Icon className="relative z-10 size-4" aria-hidden="true" />
@@ -94,7 +94,7 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
           {activeTab === "overview" && (
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-mist bg-white p-5 shadow-2xs">
+                <div className="rounded-xl border border-mist/90 bg-paper/55 p-5 transition-colors hover:border-blue/25 hover:bg-white">
                   <div className="mb-3 inline-flex size-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/70">
                     <Target className="size-4.5" aria-hidden="true" />
                   </div>
@@ -102,8 +102,8 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
                   <p className="mt-2 text-sm leading-relaxed text-charcoal/80">{challenge}</p>
                 </div>
 
-                <div className="rounded-2xl border border-mist bg-white p-5 shadow-2xs">
-                  <div className="mb-3 inline-flex size-9 items-center justify-center rounded-xl bg-cyan/10 text-blue ring-1 ring-cyan/25">
+                <div className="rounded-xl border border-mist/90 bg-paper/55 p-5 transition-colors hover:border-blue/25 hover:bg-white">
+                  <div className="mb-3 inline-flex size-9 items-center justify-center rounded-xl bg-blue/10 text-blue ring-1 ring-blue/15">
                     <Rocket className="size-4.5" aria-hidden="true" />
                   </div>
                   <h2 className="font-display text-base font-semibold text-navy">Our Solution</h2>
@@ -112,12 +112,12 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
               </div>
 
               {project.audience && (
-                <div className="flex items-start gap-3 rounded-2xl border border-blue/15 bg-gradient-to-r from-white to-cyan/[0.06] p-4">
+                <div className="flex items-start gap-3 rounded-xl border border-blue/15 bg-gradient-to-r from-paper to-cyan/[0.06] p-4">
                   <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-navy text-cyan">
                     <Users className="size-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue">Ideal For / Audience</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue">Ideal For / Audience</p>
                     <p className="mt-0.5 text-sm font-medium text-navy">{project.audience}</p>
                   </div>
                 </div>
@@ -130,14 +130,14 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
               {project.features.map((feature, idx) => (
                 <div
                   key={feature}
-                  className="group rounded-2xl border border-mist bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-cyan/45 hover:shadow-md"
+                  className="group rounded-xl border border-mist/90 bg-paper/55 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue/35 hover:bg-white hover:shadow-[0_12px_24px_-14px_rgba(11,87,201,0.22)]"
                 >
                   <div className="flex items-start gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-navy/5 text-xs font-bold text-navy transition group-hover:bg-navy group-hover:text-cyan">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue/10 text-xs font-bold text-blue transition-all duration-200 group-hover:bg-navy group-hover:text-white">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold leading-snug text-navy">{feature}</p>
+                      <p className="text-sm font-semibold leading-snug text-navy transition-colors group-hover:text-blue">{feature}</p>
                       <p className="mt-1 text-xs leading-relaxed text-charcoal/65">
                         Designed for smooth usability across phones, tablets, and desktops.
                       </p>
@@ -149,8 +149,8 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
           )}
 
           {activeTab === "deliverables" && (
-            <div className="space-y-5">
-              <div className="rounded-2xl border border-mist bg-white p-5">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-mist/90 bg-paper/55 p-5">
                 <div className="mb-3 flex items-center gap-2">
                   <ShieldCheck className="size-4.5 text-emerald-600" aria-hidden="true" />
                   <h2 className="font-display text-base font-semibold text-navy">Included Deliverables</h2>
@@ -166,15 +166,15 @@ export function ProjectDetailsTabs({ project }: { project: Project }) {
               </div>
 
               {tags.length > 0 && (
-                <div className="rounded-2xl border border-mist bg-white p-5">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-blue">
+                <div className="rounded-xl border border-mist/90 bg-paper/55 p-5">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue">
                     {project.tech.length > 0 ? "Technologies & Tools" : "Key Highlights"}
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {tags.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-blue/15 bg-paper px-3 py-1 text-xs font-semibold text-navy"
+                        className="rounded-full border border-blue/15 bg-white px-3 py-1 text-xs font-semibold text-navy"
                       >
                         {item}
                       </span>

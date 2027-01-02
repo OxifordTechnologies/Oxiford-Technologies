@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeApi } from "@/lib/auth/require-admin";
 import { logAuditEvent } from "@/lib/audit";
+import { PUBLIC_CACHE_TAGS, revalidatePublicTags } from "@/lib/cache/public-cache";
 import { normalizeFestivalThemeConfig } from "@/lib/festivals/themes";
 import { festivalThemeConfigSchema } from "@/lib/validation/admin";
 
@@ -73,6 +74,7 @@ export async function PATCH(request: NextRequest) {
   );
 
   // Immediately invalidate cached public layout & pages so visitors see the theme without delay.
+  revalidatePublicTags(PUBLIC_CACHE_TAGS.settings);
   revalidatePath("/", "layout");
 
   return NextResponse.json({

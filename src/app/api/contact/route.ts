@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validation/contact";
 import { isServiceConfigured } from "@/lib/supabase/admin";
 import { createEnquiry } from "@/services/enquiries";
@@ -23,7 +23,11 @@ export async function POST(request: Request) {
   if (!parsed.success) return json({ ok: false, code: "validation", errors: parsed.error.flatten().fieldErrors }, 422);
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  const result = await createEnquiry(parsed.data, { ip, userAgent: request.headers.get("user-agent") ?? "" });
+  const result = await createEnquiry(
+    parsed.data,
+    { ip, userAgent: request.headers.get("user-agent") ?? "" },
+    { scheduleBackground: (task) => after(task) },
+  );
 
   if (result === "rate_limited") return json({ ok: false, code: "rate_limited" }, 429);
   if (result === "error") return json({ ok: false, code: "server_error" }, 500);

@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { PUBLIC_CACHE_TAGS, cachedPublicQuery } from "@/lib/cache/public-cache";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 import { createEnquiry } from "@/services/enquiries";
@@ -36,33 +37,38 @@ function rowToEntry(row: ChatbotKnowledgeRow): KnowledgeEntry {
   };
 }
 
-/**
- * Loads ALL chatbot_knowledge rows (including inactive ones so admins can suppress built-in intents).
- * Falls back gracefully to [] when Supabase isn't configured or migration 0010 hasn't been run yet.
- */
-export const getChatbotKnowledgeEntries = cache(async (): Promise<KnowledgeEntry[]> => {
-  if (!isSupabaseConfigured()) return [];
-  try {
-    // Use public client so anonymous visitors only see active rows; wait — if we want inactive DB overrides
-    // to remain silent without exposing inactive content, public anon client reading active rows is safest.
-    const { data, error } = await createPublicClient()
-      .from("chatbot_knowledge")
-      .select("id,category,intent,question,variations,answer,keywords,language,priority,links,suggestions,is_active")
-      .eq("is_active", true)
-      .order("priority", { ascending: false });
+const fetchChatbotKnowledgeEntries = cachedPublicQuery(
+  ["public:chatbot-kb"],
+  [PUBLIC_CACHE_TAGS.chatbot],
+  300,
+  async (): Promise<KnowledgeEntry[]> => {
+    if (!isSupabaseConfigured()) return [];
+    try {
+      const { data, error } = await createPublicClient()
+        .from("chatbot_knowledge")
+        .select("id,category,intent,question,variations,answer,keywords,language,priority,links,suggestions,is_active")
+        .eq("is_active", true)
+        .order("priority", { ascending: false });
 
-    if (error) {
-      if (!isMissingTableError(error)) {
-        console.error("[chatbot] failed to load knowledge base:", error.message);
+      if (error) {
+        if (!isMissingTableError(error)) {
+          console.error("[chatbot] failed to load knowledge base:", error.message);
+        }
+        return [];
       }
+      return ((data ?? []) as ChatbotKnowledgeRow[]).map(rowToEntry);
+    } catch (err) {
+      console.error("[chatbot] unexpected KB read error:", err);
       return [];
     }
-    return ((data ?? []) as ChatbotKnowledgeRow[]).map(rowToEntry);
-  } catch (err) {
-    console.error("[chatbot] unexpected KB read error:", err);
-    return [];
-  }
-});
+  },
+);
+
+/**
+ * Loads ALL active chatbot_knowledge rows.
+ * Falls back gracefully to [] when Supabase isn't configured or migration 0010 hasn't been run yet.
+ */
+export const getChatbotKnowledgeEntries = cache(fetchChatbotKnowledgeEntries);
 
 /**
  * Best-effort logging of genuinely unanswered business questions for admin review.

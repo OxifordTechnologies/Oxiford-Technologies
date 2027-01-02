@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { industries } from "@/data/industries";
 import { processSteps, reasons, site, technologies } from "@/data/site";
@@ -66,6 +66,11 @@ const MAX_PER_WINDOW = 30;
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (hits.size > 500) {
+    for (const [key, entry] of hits) {
+      if (now > entry.resetAt) hits.delete(key);
+    }
+  }
   const entry = hits.get(ip);
   if (!entry || now > entry.resetAt) {
     hits.set(ip, { count: 1, resetAt: now + WINDOW_MS });
@@ -224,12 +229,13 @@ export async function POST(request: Request) {
     });
   }
 
-  // ── Best-effort logging of genuinely unanswered business questions ──
+  // ── Non-blocking logging of genuinely unanswered business questions ──
   if (turn.shouldLogUnanswered && !turn.containsSensitiveData) {
-    await logUnansweredQuestion(
-      parsed.data.message,
-      turn.context.preferredLanguage ?? "en",
-    );
+    const questionText = parsed.data.message;
+    const preferredLang = turn.context.preferredLanguage ?? "en";
+    after(async () => {
+      await logUnansweredQuestion(questionText, preferredLang);
+    });
   }
 
   // ── Optional Gemini reply ONLY when not blocked by guardrails or high-confidence KB match ──

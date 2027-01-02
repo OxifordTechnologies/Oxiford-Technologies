@@ -19,7 +19,7 @@ export function ProjectVisual({
         alt={`${project.name} project screenshot`}
         width={1920}
         height={960}
-        sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+        sizes="(min-width: 1280px) 420px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
         className={`${aspectClass} w-full bg-midnight object-cover object-top`}
       />
     );

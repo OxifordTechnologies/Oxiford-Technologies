@@ -23,12 +23,12 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     "flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-cyan transition group-hover:border-cyan/40 group-hover:bg-cyan/10";
 
   return (
-    <footer className="border-t border-white/10 bg-midnight text-softwhite">
+    <footer className="cv-auto border-t border-white/10 bg-midnight text-softwhite">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:px-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           {/* The logo's wordmark is dark navy, so on a dark section it sits on an off-white tile. */}
           <div className="inline-block rounded-2xl bg-white p-3 shadow-lg shadow-black/10">
-            <Image src="/logo/oxiford-full.jpg" alt="Oxiford Technologies — Innovate. Develop. Deliver." width={1254} height={1254} className="h-28 w-auto" />
+            <Image src="/logo/oxiford-full.jpg" alt="Oxiford Technologies — Innovate. Develop. Deliver." width={1254} height={1254} sizes="112px" className="h-28 w-auto" />
           </div>
           <p className="mt-4 text-sm font-semibold text-white">{site.name}</p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-softwhite/70">

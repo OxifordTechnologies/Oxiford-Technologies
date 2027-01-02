@@ -48,16 +48,18 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <Intro />
-      <ServicesOverview services={services} />
-      <Industries />
-      <FeaturedProjects projects={projects} />
-      <Process />
-      <WhyOxiford />
-      <Testimonials items={testimonials} />
-      <Technologies />
-      <FaqSection items={faqItems} />
-      <CtaBand id="contact" />
+      <div className="relative z-10">
+        <Intro />
+        <ServicesOverview services={services} />
+        <Industries />
+        <FeaturedProjects projects={projects} />
+        <Process />
+        <WhyOxiford />
+        <Testimonials items={testimonials} />
+        <Technologies />
+        <FaqSection items={faqItems} />
+        <CtaBand id="contact" />
+      </div>
       <JsonLd
         data={[
           buildWebPageJsonLd({

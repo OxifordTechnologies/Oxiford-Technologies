@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { authorizeApi } from "@/lib/auth/require-admin";
 import { logAuditEvent } from "@/lib/audit";
+import { PUBLIC_CACHE_TAGS, revalidatePublicTags } from "@/lib/cache/public-cache";
 import { DEFAULT_KNOWLEDGE_ENTRIES } from "@/lib/chat/knowledge-base";
 
 /** Admin-only endpoint to import the built-in multilingual dataset, skipping intents that already exist. */
@@ -60,6 +61,8 @@ export async function POST() {
     inserted: toInsert.length,
     skipped: existingIntents.size,
   });
+
+  revalidatePublicTags(PUBLIC_CACHE_TAGS.chatbot);
 
   return NextResponse.json({
     ok: true,

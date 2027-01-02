@@ -42,14 +42,14 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <>
-      <Section tone="light" className="pb-8 sm:pb-10">
+      <Section tone="light" className="py-8 sm:py-10 lg:py-12">
         <article className="mx-auto max-w-3xl">
           <BackButton href="/blog" label="Back to Blog" />
           <p className="mt-6 text-sm text-charcoal/65">{[post.category, formatDate(post.publishedAt)].filter(Boolean).join(" · ")}</p>
           <h1 className="mt-3 text-4xl font-semibold leading-tight text-navy sm:text-5xl">{post.title}</h1>
           {post.excerpt && <p className="mt-4 text-xl text-charcoal/75">{post.excerpt}</p>}
           {isAllowedImage(post.coverImage) && (
-            <Image src={post.coverImage} alt={post.title} width={1200} height={630} preload sizes="(min-width:768px) 768px, 100vw" className="mt-8 aspect-[1200/630] w-full object-cover" />
+            <Image src={post.coverImage} alt={post.title} width={1200} height={630} preload sizes="(min-width:768px) 768px, 100vw" className="mt-8 aspect-[1200/630] w-full rounded-2xl border border-mist object-cover" />
           )}
           <div className="mt-10"><ArticleBody content={post.content} /></div>
           <p className="mt-12 border-t border-mist pt-4 text-sm text-charcoal/65">Published by {site.name}</p>
