@@ -30,7 +30,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <Header />
       <main id="main">{children}</main>
       <Footer settings={settings} />
-      <LazyChatbot />
+      {settings.buddyConfig?.enabled !== false && <LazyChatbot config={settings.buddyConfig} />}
       <PageViewTracker />
       <JsonLd data={buildSiteGraph(settings)} />
     </div>

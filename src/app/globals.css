@@ -18,12 +18,16 @@
 
 :root { color-scheme: light; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
 body {
   background: var(--color-paper);
   color: var(--color-charcoal);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
@@ -84,6 +88,13 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 .animate-loading-bar {
   animation: loading-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+.public-loading-screen {
+  background-color: #ffffff;
+}
+[data-festival] .public-loading-screen {
+  background-color: var(--color-paper, #ffffff);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-loading-bar {
     animation: none;
@@ -100,6 +111,136 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
     top: auto !important;
     height: auto !important;
     min-height: calc(100svh - 5rem) !important;
+  }
+}
+
+/* Aspect-ratio-aware Hero layout:
+   Stacked & centered on phones, foldables, and portrait tablets (e.g. iPad Pro 13 1032x1376).
+   Side-by-side cinematic split strictly on true landscape widescreens (>=1024px & aspect >= 11/10). */
+.cinematic-hero {
+  height: auto;
+}
+.cinematic-hero__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: min(195svh, 1900px);
+}
+.cinematic-hero__copy {
+  order: 2;
+  width: 100%;
+  text-align: left;
+}
+.cinematic-hero__visual {
+  order: 1;
+  position: sticky;
+  top: 5rem;
+  z-index: 20;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 440px;
+  align-self: flex-start;
+  transform-origin: center;
+}
+.cinematic-hero__visual-inner {
+  width: 100%;
+  max-width: 820px;
+}
+.cinematic-hero__title {
+  font-size: clamp(1.95rem, 7.8vw, 3.85rem);
+  line-height: 1.04;
+}
+.cinematic-hero__prompt {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .cinematic-hero__visual {
+    top: 6rem;
+    max-width: 560px;
+  }
+}
+
+@media (min-width: 768px) {
+  .cinematic-hero__visual {
+    max-width: 620px;
+  }
+  .cinematic-hero__copy {
+    max-width: 42rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .cinematic-hero__subtext {
+    margin-inline: auto;
+  }
+  .cinematic-hero__badge-row {
+    justify-content: center;
+  }
+  .cinematic-hero__actions {
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
+  .cinematic-hero {
+    height: 220svh;
+  }
+  .cinematic-hero__stage {
+    position: sticky;
+    top: 5rem;
+    height: calc(100svh - 5rem);
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+    padding: 0 2.5rem;
+  }
+  .cinematic-hero__copy {
+    order: 1;
+    max-width: none;
+    margin-inline: 0;
+    text-align: left;
+  }
+  .cinematic-hero__subtext {
+    margin-inline: 0;
+  }
+  .cinematic-hero__badge-row,
+  .cinematic-hero__actions {
+    justify-content: flex-start;
+  }
+  .cinematic-hero__visual {
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    top: 0;
+    order: 2;
+    width: 50%;
+    max-width: none;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center;
+  }
+  .cinematic-hero__title {
+    font-size: clamp(2.25rem, min(4vw, 6.2svh), 4.75rem);
+  }
+  .cinematic-hero__prompt {
+    display: flex;
+  }
+}
+
+@media (min-width: 1024px) and (min-aspect-ratio: 11/10) and (max-height: 760px) {
+  .cinematic-hero__stage {
+    padding-inline: 2rem;
+  }
+  .cinematic-hero__visual-inner {
+    max-width: min(820px, calc(64svh * 1.42));
+  }
+  .cinematic-hero__prompt {
+    bottom: 0.75rem;
   }
 }
 

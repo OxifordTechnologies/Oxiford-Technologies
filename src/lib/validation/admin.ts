@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  BUDDY_AVATAR_PRESETS,
+  BUDDY_LAUNCHER_SIZES,
+  BUDDY_POPOUT_FREQUENCIES,
+} from "@/lib/chat/buddy-config";
 import { FESTIVAL_THEME_IDS } from "@/lib/festivals/themes";
 
 export const uuidSchema = z.string().uuid("Invalid identifier.");
@@ -294,7 +299,36 @@ export const siteSettingKeySchema = z.enum([
   "home_cta",
   "footer",
   "festival_theme",
+  "chatbot_buddy",
 ]);
+
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Use a valid 6-digit hex color (e.g. #081C48).");
+
+export const buddyConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  name: z.string().trim().min(1, "Name is required.").max(40, "Name must be 40 characters or fewer."),
+  badgeLabel: z.string().trim().max(16, "Badge must be 16 characters or fewer.").default("AI"),
+  statusText: z.string().trim().max(60, "Status text must be 60 characters or fewer.").default(""),
+  pillText: z.string().trim().max(48, "Pill text must be 48 characters or fewer.").default(""),
+  welcomeMessage: z
+    .string()
+    .trim()
+    .min(4, "Welcome message must be at least 4 characters.")
+    .max(600, "Welcome message must be 600 characters or fewer."),
+  inputPlaceholder: z.string().trim().max(100, "Placeholder must be 100 characters or fewer.").default(""),
+  avatarPreset: z.enum(BUDDY_AVATAR_PRESETS).default("midnight-bot"),
+  customAvatarUrl: optionalUrl,
+  orbColor: hexColorSchema.default("#081C48"),
+  eyeColor: hexColorSchema.default("#00E5FF"),
+  enablePopOut: z.boolean().default(true),
+  enableWave: z.boolean().default(true),
+  popOutFrequency: z.enum(BUDDY_POPOUT_FREQUENCIES).default("normal"),
+  showOnlineDot: z.boolean().default(true),
+  launcherSize: z.enum(BUDDY_LAUNCHER_SIZES).default("normal"),
+});
 
 export const festivalThemeConfigSchema = z.object({
   activeTheme: z.enum(FESTIVAL_THEME_IDS),

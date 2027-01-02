@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 import { site } from "@/data/site";
+import { DEFAULT_BUDDY_CONFIG, normalizeBuddyConfig } from "@/lib/chat/buddy-config";
 import { DEFAULT_FESTIVAL_THEME_CONFIG, normalizeFestivalThemeConfig } from "@/lib/festivals/themes";
 import type { SiteSettings } from "@/types/content";
 
@@ -22,6 +23,7 @@ const defaults: SiteSettings = {
   seoTitle: "Oxiford Technologies | Web Development & Custom Software Solutions",
   seoDescription: site.description,
   festivalTheme: DEFAULT_FESTIVAL_THEME_CONFIG,
+  buddyConfig: DEFAULT_BUDDY_CONFIG,
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -68,5 +70,6 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     seoTitle: str(seo.default_title) || defaults.seoTitle,
     seoDescription: str(seo.default_description) || defaults.seoDescription,
     festivalTheme: normalizeFestivalThemeConfig(get("festival_theme")),
+    buddyConfig: normalizeBuddyConfig(get("chatbot_buddy")),
   };
 });

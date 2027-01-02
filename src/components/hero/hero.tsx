@@ -65,23 +65,24 @@ export function Hero() {
   const fade = (i: number) => reduce ? {} : { initial: { opacity: 0, y: 24 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay: 0.1 + i * 0.12, ease: "easeOut" as const } };
 
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1024px)");
+    const query = window.matchMedia("(min-width: 1024px) and (min-aspect-ratio: 11/10)");
     const update = () => {
-      setWideScreen(query.matches);
+      const isWide = query.matches;
+      setWideScreen(isWide);
       const stageWidth = Math.min(window.innerWidth, 1840);
-      const imageWidth = Math.min(
-        query.matches ? stageWidth / 2 : stageWidth - (window.innerWidth < 640 ? 40 : 64),
-        820,
-      );
+      const stackedCap = window.innerWidth >= 768 ? 620 : window.innerWidth >= 640 ? 560 : 440;
+      const imageWidth = isWide
+        ? Math.min(stageWidth / 2, 820, window.innerHeight <= 760 ? window.innerHeight * 0.64 * 1.42 : 820)
+        : Math.min(stageWidth - (window.innerWidth < 640 ? 32 : 64), stackedCap);
       const imageHeight = imageWidth * 1052 / 1495;
       const screenWidth = imageWidth * 0.68;
       const screenHeight = imageHeight * 0.55;
       const widthScale = window.innerWidth / screenWidth;
       const heightScale = (window.innerHeight - 80) / screenHeight;
-      const scale = query.matches
+      const scale = isWide
         ? Math.max(widthScale, heightScale) * 1.4
         : Math.min(heightScale, window.innerWidth / imageWidth);
-      const stageHeight = section.current?.offsetHeight ?? window.innerHeight * 2.2;
+      const stageHeight = section.current?.offsetHeight ?? window.innerHeight * 1.95;
       const copyOffsetTop = heroCopy.current?.offsetTop ?? 0;
       const copyHeight = heroCopy.current?.offsetHeight ?? 0;
       const headerHeight = window.innerWidth < 640 ? 64 : 80;
@@ -124,34 +125,36 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={section} className="cinematic-hero relative overflow-x-clip bg-white text-navy lg:h-[220svh]">
+    <section ref={section} className="cinematic-hero relative overflow-x-clip bg-white text-navy">
       <motion.div className="hero-bg" aria-hidden style={{ opacity: backgroundOpacity }} />
-      <div className="cinematic-hero__stage relative z-10 mx-auto flex min-h-[220svh] max-w-[1840px] flex-col items-center gap-5 px-5 pb-10 pt-4 sm:gap-8 sm:px-8 sm:pb-12 sm:pt-4 lg:sticky lg:top-20 lg:h-[calc(100svh-5rem)] lg:min-h-0 lg:grid lg:grid-cols-[1.08fr_0.92fr] lg:gap-0 lg:overflow-hidden lg:px-10 lg:py-0">
-        <motion.div ref={heroCopy} className="relative z-10 order-2 w-full lg:order-1" style={{ opacity: textOpacity, x: textTravel, y: textReturnY }}>
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-blue shadow-sm backdrop-blur sm:mb-6 sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em]">
-            <span className="size-2 shrink-0 rounded-full bg-cyan" />
-            Oxiford Technologies · Innovate. Develop. Deliver.
-          </p>
-          <h1 className="max-w-4xl text-[2.25rem] font-semibold leading-[1.04] tracking-tight text-navy sm:text-6xl lg:text-[clamp(3.25rem,4.1vw,4.8rem)]">
+      <div className="cinematic-hero__stage relative z-10 mx-auto max-w-[1840px] gap-5 px-4 pb-10 pt-4 sm:gap-7 sm:px-8 sm:pb-12 sm:pt-6">
+        <motion.div ref={heroCopy} className="cinematic-hero__copy relative z-10" style={{ opacity: textOpacity, x: textTravel, y: textReturnY }}>
+          <div className="cinematic-hero__badge-row mb-4 flex sm:mb-6">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-blue/15 bg-white/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-blue shadow-sm backdrop-blur sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-[0.15em] xl:text-sm xl:tracking-[0.18em]">
+              <span className="size-2 shrink-0 rounded-full bg-cyan" />
+              <span className="truncate">Oxiford Technologies · Innovate. Develop. Deliver.</span>
+            </p>
+          </div>
+          <h1 className="cinematic-hero__title max-w-4xl font-semibold tracking-tight text-navy">
             <span className="sr-only">Oxiford Technologies — </span>
             {lines.map((l, i) => (
               <motion.span key={l} className={`block ${i === 2 ? "text-blue" : ""}`} {...fade(i)}>{l}</motion.span>
             ))}
           </h1>
-          <motion.p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal/75 sm:mt-6 sm:text-xl" {...fade(3)}>
+          <motion.p className="cinematic-hero__subtext mt-4 max-w-2xl text-[15px] leading-relaxed text-charcoal/75 sm:mt-5 sm:text-lg xl:mt-6 xl:text-xl" {...fade(3)}>
             Oxiford Technologies designs and develops modern websites, web applications, mobile apps and custom software that transform business ideas into practical digital experiences.
           </motion.p>
-          <motion.div className="mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row" {...fade(4)}>
+          <motion.div className="cinematic-hero__actions mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row" {...fade(4)}>
             <ButtonLink href="/contact" variant="primary">Start a project</ButtonLink>
             <ButtonLink href="/projects" variant="outline">Explore our work</ButtonLink>
           </motion.div>
         </motion.div>
         <motion.div
-          className="pointer-events-none sticky top-20 z-20 mx-auto order-1 w-full max-w-[820px] self-start will-change-transform sm:top-24 lg:absolute lg:inset-y-0 lg:left-1/2 lg:top-0 lg:order-2 lg:flex lg:w-1/2 lg:items-center lg:justify-center lg:max-w-none lg:origin-center"
+          className="cinematic-hero__visual pointer-events-none will-change-transform"
           style={{ scale: zoom, x: travel, y: screenY, rotateX, rotateY, opacity: visualOpacity, transformPerspective: 1400 }}
         >
           <motion.div
-            className="relative w-full max-w-[820px]"
+            className="cinematic-hero__visual-inner relative"
             initial={reduce ? false : { opacity: 0, x: 72, y: 20, scale: 0.92 }}
             animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             transition={reduce ? { duration: 0 } : { duration: 1.5, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
@@ -162,7 +165,7 @@ export function Hero() {
         </motion.div>
         <motion.div
           aria-hidden
-          className="pointer-events-none absolute bottom-7 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-blue/70 lg:flex"
+          className="cinematic-hero__prompt pointer-events-none absolute bottom-7 left-1/2 z-30 -translate-x-1/2 items-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-blue/70"
           style={{ opacity: promptOpacity }}
         >
           <span className="flex size-8 items-center justify-center rounded-full border border-blue/20 text-blue"><ArrowDown aria-hidden className="size-4" /></span>

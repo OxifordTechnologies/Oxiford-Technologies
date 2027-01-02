@@ -41,7 +41,7 @@ const navItems = [
   { href: "/admin/finance", label: "Quotes & Invoices", icon: FileText },
   { href: "/admin/content", label: "Website Content", icon: Globe },
   { href: "/admin/festivals", label: "Festival Themes", icon: Sparkles },
-  { href: "/admin/chatbot", label: "Chatbot KB", icon: Bot },
+  { href: "/admin/chatbot", label: "Oxiford Buddy", icon: Bot },
   { href: "/admin/media", label: "Media Library", icon: FolderOpen },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/notifications", label: "Notifications", icon: Bell },

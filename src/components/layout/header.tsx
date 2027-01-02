@@ -34,24 +34,24 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-mist/80 bg-white/85 shadow-[0_8px_28px_rgba(11,31,74,0.06)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1840px] items-center justify-between px-5 sm:h-20 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-16 max-w-[1840px] items-center justify-between gap-2 px-4 sm:h-20 sm:px-8 lg:px-10">
         <Logo onClick={handleHomeClick} />
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={item.href === "/" ? handleHomeClick : undefined}
               aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn("relative rounded-full px-4 py-2 text-sm font-medium text-charcoal/75 transition-colors hover:bg-blue/5 hover:text-blue", isActive(item.href) && "bg-blue/5 text-blue")}
+              className={cn("relative rounded-full px-3 py-2 text-sm font-medium text-charcoal/75 transition-colors hover:bg-blue/5 hover:text-blue xl:px-4", isActive(item.href) && "bg-blue/5 text-blue")}
             >
               {item.label}
               {isActive(item.href) && (
-                <motion.span layoutId="nav-active" className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-cyan" />
+                <motion.span layoutId="nav-active" className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-cyan xl:inset-x-4" />
               )}
             </Link>
           ))}
-          <ButtonLink href="/contact" className="ml-4 min-h-10 px-5">Start a project</ButtonLink>
+          <ButtonLink href="/contact" className="ml-2.5 min-h-10 shrink-0 px-4 xl:ml-4 xl:px-5">Start a project</ButtonLink>
         </nav>
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"} className="flex size-11 items-center justify-center text-navy lg:hidden">

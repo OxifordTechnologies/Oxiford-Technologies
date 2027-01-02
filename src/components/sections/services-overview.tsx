@@ -9,7 +9,7 @@ export function ServicesOverview({ services }: { services: Service[] }) {
     <Section id="services" tone="white">
       <SectionHeading title="What we build" text="From a first website to a full software platform, we cover the whole path from idea to launch and support." />
       <Reveal>
-        <ul className="grid gap-4 md:auto-rows-fr md:grid-cols-2 md:gap-5 lg:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 sm:auto-rows-fr md:gap-5 xl:grid-cols-4">
           {services.map((service, index) => (
             <li key={service.slug} className="h-full"><ServiceCard service={service} index={index} /></li>
           ))}

@@ -9,6 +9,7 @@ import {
   HelpCircle,
   Plus,
   Search,
+  Sparkles,
   ToggleLeft,
   ToggleRight,
   Trash2,
@@ -25,7 +26,9 @@ import {
   relativeTime,
 } from "@/lib/admin/format";
 import { CHATBOT_CATEGORIES } from "@/lib/chat/knowledge-base";
+import type { BuddyConfig } from "@/lib/chat/buddy-config";
 import type { ChatbotKnowledgeRow, ChatbotLanguage, ChatbotUnansweredRow } from "@/types/admin";
+import { BuddySettingsPanel } from "./buddy-settings-panel";
 import { EmptyState } from "./ui/empty-state";
 import { Modal } from "./ui/modal";
 import { useToast } from "./ui/toast-context";
@@ -81,15 +84,17 @@ export function ChatbotClient({
   builtInCount,
   initialKnowledge,
   initialUnanswered,
+  initialBuddyConfig,
 }: {
   isAdmin: boolean;
   migrationMissing: boolean;
   builtInCount: number;
   initialKnowledge: ChatbotKnowledgeRow[];
   initialUnanswered: ChatbotUnansweredRow[];
+  initialBuddyConfig: BuddyConfig;
 }) {
   const { toast } = useToast();
-  const [tab, setTab] = useState<"knowledge" | "unanswered">("knowledge");
+  const [tab, setTab] = useState<"buddy" | "knowledge" | "unanswered">("buddy");
   const [migrationMissing, setMigrationMissing] = useState(initialMigrationMissing);
   const [knowledge, setKnowledge] = useState<ChatbotKnowledgeRow[]>(initialKnowledge);
   const [unanswered, setUnanswered] = useState<ChatbotUnansweredRow[]>(initialUnanswered);
@@ -115,6 +120,7 @@ export function ChatbotClient({
   }, [search]);
 
   async function fetchCurrent() {
+    if (tab === "buddy") return;
     setLoading(true);
     const params = new URLSearchParams({ tab });
     if (debouncedSearch) params.set("q", debouncedSearch);
@@ -137,6 +143,7 @@ export function ChatbotClient({
   }
 
   useEffect(() => {
+    if (tab === "buddy") return;
     const key = `${tab}|${debouncedSearch}|${categoryFilter}|${languageFilter}|${statusFilter}|${unansweredStatus}`;
     if (loadedKeyRef.current === null) {
       loadedKeyRef.current = key;
@@ -298,29 +305,31 @@ export function ChatbotClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-navy dark:text-white">
-            Chatbot Knowledge Base
+            Oxiford Buddy &amp; Chatbot
           </h1>
           <p className="mt-1 text-sm text-charcoal/65 dark:text-zinc-400">
-            Manage English, Malayalam, and Manglish Q&amp;As and review unanswered visitor questions.
+            Customize Oxiford Buddy&apos;s look, avatar, messages, and animations — plus manage Q&amp;As and unanswered questions.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => void handleSeedDefaults()}
-              disabled={seeding}
-              className={adminBtnSecondary}
-            >
-              <Database className="size-4" />
-              {seeding ? "Importing…" : `Import Built-in Dataset (${builtInCount})`}
+        {tab !== "buddy" && (
+          <div className="flex flex-wrap gap-2">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => void handleSeedDefaults()}
+                disabled={seeding}
+                className={adminBtnSecondary}
+              >
+                <Database className="size-4" />
+                {seeding ? "Importing…" : `Import Built-in Dataset (${builtInCount})`}
+              </button>
+            )}
+            <button type="button" onClick={openNewModal} disabled={migrationMissing} className={adminBtnPrimary}>
+              <Plus className="size-4" />
+              Add Q&amp;A
             </button>
-          )}
-          <button type="button" onClick={openNewModal} disabled={migrationMissing} className={adminBtnPrimary}>
-            <Plus className="size-4" />
-            Add Q&amp;A
-          </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {migrationMissing && (
@@ -338,6 +347,18 @@ export function ChatbotClient({
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-mist pb-3 dark:border-zinc-800">
+        <button
+          type="button"
+          onClick={() => setTab("buddy")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            tab === "buddy"
+              ? "bg-navy text-white dark:bg-zinc-100 dark:text-zinc-900"
+              : "text-charcoal/70 hover:bg-paper dark:text-zinc-300 dark:hover:bg-zinc-800"
+          }`}
+        >
+          <Sparkles className="size-4" />
+          Buddy Appearance
+        </button>
         <button
           type="button"
           onClick={() => setTab("knowledge")}
@@ -369,6 +390,10 @@ export function ChatbotClient({
         </button>
       </div>
 
+      {tab === "buddy" ? (
+        <BuddySettingsPanel isAdmin={isAdmin} initialConfig={initialBuddyConfig} />
+      ) : (
+      <>
       {/* Filters */}
       <div className={`${adminCardClass} p-4`}>
         <div className="grid gap-3 md:grid-cols-4">
@@ -599,6 +624,8 @@ export function ChatbotClient({
             </div>
           )}
         </div>
+      )}
+      </>
       )}
 
       {/* Add / Edit Modal */}

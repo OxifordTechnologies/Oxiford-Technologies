@@ -1,5 +1,6 @@
 import { requireDashboardSession } from "@/lib/auth/require-admin";
 import { ChatbotClient } from "@/components/admin/chatbot-client";
+import { normalizeBuddyConfig } from "@/lib/chat/buddy-config";
 import { DEFAULT_KNOWLEDGE_ENTRIES } from "@/lib/chat/knowledge-base";
 import type { ChatbotKnowledgeRow, ChatbotUnansweredRow } from "@/types/admin";
 
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminChatbotPage() {
   const { user, supabase } = await requireDashboardSession();
 
-  const [kbRes, unansweredRes] = await Promise.all([
+  const [kbRes, unansweredRes, buddyRes] = await Promise.all([
     supabase
       .from("chatbot_knowledge")
       .select("*")
@@ -21,6 +22,7 @@ export default async function AdminChatbotPage() {
       .order("hit_count", { ascending: false })
       .order("last_asked_at", { ascending: false })
       .limit(200),
+    supabase.from("site_settings").select("value").eq("key", "chatbot_buddy").maybeSingle(),
   ]);
 
   const migrationMissing = Boolean(
@@ -37,6 +39,7 @@ export default async function AdminChatbotPage() {
       builtInCount={DEFAULT_KNOWLEDGE_ENTRIES.length}
       initialKnowledge={(kbRes.data ?? []) as ChatbotKnowledgeRow[]}
       initialUnanswered={(unansweredRes.data ?? []) as ChatbotUnansweredRow[]}
+      initialBuddyConfig={normalizeBuddyConfig(buddyRes.data?.value)}
     />
   );
 }

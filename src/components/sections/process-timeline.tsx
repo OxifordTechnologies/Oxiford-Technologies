@@ -65,7 +65,7 @@ export function ProcessTimeline() {
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <ol ref={ref} className="relative ml-5 pl-10 sm:ml-6 sm:pl-14">
+    <ol ref={ref} className="relative ml-3.5 pl-8 sm:ml-6 sm:pl-14">
       {/* Background track */}
       <span
         aria-hidden
@@ -93,7 +93,7 @@ export function ProcessTimeline() {
             className="group relative pb-6 last:pb-0 sm:pb-7"
           >
             {/* Numbered gradient node centered on the track */}
-            <span className="absolute -left-10 top-6 z-10 flex size-10 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-navy via-[#0c2d6b] to-blue text-sm font-bold text-white shadow-[0_8px_20px_-4px_rgba(11,87,201,0.45)] ring-1 ring-cyan/30 transition duration-300 group-hover:scale-110 group-hover:shadow-[0_12px_26px_-4px_rgba(0,168,240,0.55)] motion-reduce:transform-none sm:-left-14 sm:top-7 sm:size-11">
+            <span className="absolute -left-8 top-6 z-10 flex size-8 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-navy via-[#0c2d6b] to-blue text-xs font-bold text-white shadow-[0_8px_20px_-4px_rgba(11,87,201,0.45)] ring-1 ring-cyan/30 transition duration-300 group-hover:scale-110 group-hover:shadow-[0_12px_26px_-4px_rgba(0,168,240,0.55)] motion-reduce:transform-none sm:-left-14 sm:top-7 sm:size-11 sm:text-sm">
               {i + 1}
             </span>
 

@@ -6,11 +6,15 @@ export default function PublicLoading() {
       role="status"
       aria-live="polite"
       aria-label="Loading Oxiford Technologies"
-      className="relative flex min-h-[65svh] w-full flex-col items-center justify-center overflow-hidden bg-white px-6 py-20"
+      className="public-loading-screen fixed inset-0 z-[100] flex min-h-dvh w-screen flex-col items-center justify-center overflow-hidden px-6"
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute size-80 rounded-full bg-[radial-gradient(circle,rgb(0_168_240/0.12),rgb(11_87_201/0.05)_50%,transparent_75%)] blur-2xl"
+        className="pointer-events-none absolute size-80 rounded-full blur-2xl"
+        style={{
+          background:
+            "radial-gradient(circle, var(--festival-glow-a, rgb(0 168 240 / 0.12)), var(--festival-glow-b, rgb(11 87 201 / 0.05)) 50%, transparent 75%)",
+        }}
       />
 
       <div className="relative flex size-24 items-center justify-center">

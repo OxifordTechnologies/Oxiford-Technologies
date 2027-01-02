@@ -1,3 +1,4 @@
+import type { BuddyConfig } from "@/lib/chat/buddy-config";
 import type { FestivalThemeConfig } from "@/lib/festivals/themes";
 
 export type BlogPostSummary = {
@@ -26,4 +27,5 @@ export type SiteSettings = {
   seoTitle?: string;
   seoDescription?: string;
   festivalTheme?: FestivalThemeConfig;
+  buddyConfig?: BuddyConfig;
 };

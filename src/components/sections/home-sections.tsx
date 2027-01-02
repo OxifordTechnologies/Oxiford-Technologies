@@ -18,7 +18,7 @@ export function Intro() {
       <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
         <div>
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-blue">Built around your business</p>
-          <h2 className="text-3xl font-semibold leading-tight text-navy sm:text-4xl">Websites and software by Oxiford Technologies, built around your business.</h2>
+          <h2 className="text-2xl font-semibold leading-tight text-navy sm:text-3xl lg:text-4xl">Websites and software by Oxiford Technologies, built around your business.</h2>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-charcoal/80">
           <p>Oxiford Technologies builds modern websites, web applications, custom software and business platforms for startups, entrepreneurs and small businesses in Thodupuzha, Kerala and across India.</p>
@@ -44,7 +44,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
   return (
     <Section id="projects" tone="dark">
       <SectionHeading dark title="Featured projects" text="Selected work by Oxiford Technologies across full-stack applications, web experiences and games." />
-      <ul className="grid gap-6 md:grid-cols-3 lg:gap-7">
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7">
         {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
       </ul>
       <div className="mt-10"><ButtonLink href="/projects" variant="light">View all projects</ButtonLink></div>
@@ -132,12 +132,12 @@ export async function CtaBand({ heading, id }: { heading?: string; id?: string }
   const whatsappHref = toWhatsAppHref(settings.phone);
   return (
     <Section id={id} tone="dark" className="py-12 sm:py-16">
-      <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-7 shadow-2xl sm:p-10 lg:p-14">
+      <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue/40 via-navy to-midnight p-6 shadow-2xl sm:p-10 lg:p-14">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-32 -z-10 size-96 rounded-full bg-cyan/15 blur-3xl" />
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
         <div>
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-cyan">Have an idea?</p>
-          <h2 className="max-w-2xl text-3xl font-semibold text-white sm:text-4xl">{heading ?? settings.ctaHeading}</h2>
+          <h2 className="max-w-2xl text-2xl font-semibold text-white sm:text-3xl lg:text-4xl">{heading ?? settings.ctaHeading}</h2>
           <p className="mt-3 text-lg text-softwhite/75">
             Tell us about your project via the enquiry form, email {settings.email}
             {settings.phone ? `, or call ${settings.phone}` : ""}.

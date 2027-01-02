@@ -25,7 +25,7 @@ export function ServiceCard({ service }: { service: Service; index?: number }) {
 
   return (
     <article
-      className="service-flip h-auto md:h-[312px]"
+      className="service-flip min-h-[300px] sm:h-[320px]"
       data-hovered={hovered}
       data-flipped={flipped}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }}
