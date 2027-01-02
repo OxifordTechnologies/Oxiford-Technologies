@@ -21,6 +21,19 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
   return (
     <div className="relative aspect-[1495/1052] w-full max-w-[820px]">
       <motion.div className="absolute inset-0" style={{ opacity: laptopOpacity }}>
+        {/* Grounded 3-layer studio floor shadows visibly below the laptop base (bottom ~84.4%) */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-[6%] top-[84.5%] h-[11%] w-[88%] rounded-[50%] bg-[#07132B]/24 blur-[28px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-[9.5%] top-[84%] h-[5.5%] w-[81%] rounded-[50%] bg-[#050E24]/38 blur-[12px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-[12%] top-[83.9%] h-[2.4%] w-[76%] rounded-[50%] bg-[#020817]/55 blur-[4px]"
+        />
         <Image
           src="/images/oxiford-laptop-hq.png"
           alt="Oxiford Technologies displayed on a laptop"
@@ -28,7 +41,7 @@ export function HeroVisual({ laptopFade, markReveal, markRotation, wideScreen }:
           height={1052}
           sizes="(min-width: 1640px) 820px, (min-width: 1024px) 50vw, (min-width: 640px) 82vw, 100vw"
           preload
-          className="h-auto w-full object-contain drop-shadow-[0_24px_36px_rgba(11,31,74,0.12)]"
+          className="relative h-auto w-full object-contain drop-shadow-[0_24px_38px_rgba(7,19,43,0.2)]"
         />
         <motion.div aria-hidden className="pointer-events-none absolute left-[20.7%] top-[32.8%] h-[24%] w-[18.5%] bg-white" style={{ opacity: markEntry }} />
         <motion.div aria-hidden className="pointer-events-none absolute left-[40%] top-[36%] h-[28%] w-[43%] bg-white" style={{ opacity: textFade }} />

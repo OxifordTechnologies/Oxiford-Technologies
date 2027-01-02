@@ -1,3 +1,5 @@
+import type { FestivalThemeConfig } from "@/lib/festivals/themes";
+
 export type BlogPostSummary = {
   slug: string; title: string; excerpt: string; coverImage: string | null;
   category: string | null; publishedAt: string; seoTitle: string | null; seoDescription: string | null;
@@ -23,4 +25,5 @@ export type SiteSettings = {
   introHeading?: string;
   seoTitle?: string;
   seoDescription?: string;
+  festivalTheme?: FestivalThemeConfig;
 };

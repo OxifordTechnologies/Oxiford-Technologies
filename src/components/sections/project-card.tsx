@@ -7,7 +7,7 @@ import type { Project } from "@/data/projects";
 /** Placeholder interface preview until a real image is uploaded for the project. */
 export function ProjectVisual({
   project,
-  aspectClass = "aspect-[2/1]",
+  aspectClass = "aspect-[19/9]",
 }: {
   project: Project;
   aspectClass?: string;
@@ -20,7 +20,7 @@ export function ProjectVisual({
         width={1920}
         height={960}
         sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-        className={`${aspectClass} w-full bg-midnight object-contain object-center`}
+        className={`${aspectClass} w-full bg-midnight object-cover object-top`}
       />
     );
   }
@@ -44,50 +44,54 @@ export function ProjectVisual({
 
 function statusDotClass(status: Project["status"]): string {
   if (status === "Live Product") return "bg-emerald-400";
-  if (status === "Client Project") return "bg-cyan";
-  return "bg-sky-300";
+  if (status === "Client Project") return "bg-[#60A5FA]";
+  return "bg-slate-400";
 }
 
 export function ProjectCard({ project }: { project: Project }) {
   const tags = (project.highlights?.length ? project.highlights : project.tech).slice(0, 3);
 
   return (
-    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-navy/90 via-navy/85 to-midnight/95 shadow-xl shadow-black/25 ring-1 ring-inset ring-white/5 transition duration-300 hover:-translate-y-1.5 hover:border-cyan/45 hover:shadow-[0_22px_50px_rgba(0,0,0,0.45)] focus-within:-translate-y-1.5 motion-reduce:transform-none">
-      <div className="relative overflow-hidden border-b border-white/10 bg-midnight">
-        <div className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none">
-          <ProjectVisual project={project} aspectClass="aspect-[2/1]" />
+    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.09] bg-gradient-to-b from-[#0A1633] to-[#060E21] shadow-[0_12px_32px_-16px_rgba(0,0,0,0.65)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-white/25 hover:shadow-[0_20px_44px_-16px_rgba(2,8,23,0.85)] focus-within:-translate-y-1 focus-within:border-blue/60 motion-reduce:transform-none">
+      {/* Clean full-bleed screenshot preview */}
+      <div className="relative overflow-hidden border-b border-white/[0.08] bg-[#050C1C]">
+        <div className="transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transform-none">
+          <ProjectVisual project={project} aspectClass="aspect-[16/9]" />
         </div>
-        <span className="pointer-events-none absolute right-2.5 top-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-midnight/75 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-md">
-          <span aria-hidden="true" className={`size-1.5 rounded-full ${statusDotClass(project.status)}`} />
-          {project.status}
-        </span>
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#060E21]/55 to-transparent" />
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="min-w-0">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan">
+      {/* Editorial content body */}
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7DA8E8]">
             {project.category}
           </span>
-          <h3 className="mt-1 truncate font-display text-lg font-semibold leading-snug tracking-tight text-white">
-            <Link
-              href={`/projects/${project.slug}`}
-              className="rounded-sm transition-colors after:absolute after:inset-0 after:z-10 hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan"
-            >
-              {project.name}
-            </Link>
-          </h3>
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-slate-300/85">
+            <span aria-hidden="true" className={`size-1.5 rounded-full ${statusDotClass(project.status)}`} />
+            {project.status}
+          </span>
         </div>
 
-        <p className="line-clamp-2 text-[13.5px] leading-relaxed text-softwhite/75">
+        <h3 className="mt-2.5 truncate font-display text-[19px] font-semibold leading-snug tracking-tight text-white">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="rounded-sm transition-colors after:absolute after:inset-0 after:z-10 group-hover:text-[#93C5FD] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue"
+          >
+            {project.name}
+          </Link>
+        </h3>
+
+        <p className="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-slate-300/75">
           {project.summary}
         </p>
 
         {tags.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Project highlights">
+          <ul className="mb-5 mt-4 flex flex-wrap gap-1.5" aria-label="Project highlights">
             {tags.map((tag) => (
               <li
                 key={tag}
-                className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-softwhite/80"
+                className="rounded border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-slate-300/85"
               >
                 {tag}
               </li>
@@ -95,22 +99,22 @@ export function ProjectCard({ project }: { project: Project }) {
           </ul>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-3.5">
+        <div className="mt-auto flex min-h-10 items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
           <span
             aria-hidden="true"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-cyan transition group-hover:text-white"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/90 transition-colors group-hover:text-[#93C5FD]"
           >
-            View project
+            <span>View project</span>
             <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
 
-          <div className="relative z-20 flex shrink-0 items-center gap-2">
+          <div className="relative z-20 flex shrink-0 items-center gap-3">
             {project.demoUrl && (
               <a
                 href={project.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-slate-300/80 underline-offset-4 transition hover:text-white hover:underline"
               >
                 Live demo <ArrowUpRight aria-hidden="true" className="size-3" />
               </a>
@@ -120,7 +124,7 @@ export function ProjectCard({ project }: { project: Project }) {
                 href={project.projectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-softwhite/85 transition hover:border-cyan/50 hover:text-cyan"
+                className="inline-flex items-center gap-1 text-[12px] font-medium text-slate-300/80 underline-offset-4 transition hover:text-white hover:underline"
               >
                 Visit site <ArrowUpRight aria-hidden="true" className="size-3" />
               </a>

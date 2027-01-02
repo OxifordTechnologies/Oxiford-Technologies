@@ -39,8 +39,8 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 .hero-bg::before {
   content: ""; position: absolute; inset: -20%;
   background:
-    radial-gradient(40% 40% at 22% 30%, rgb(11 87 201 / 0.1), transparent 70%),
-    radial-gradient(34% 34% at 82% 72%, rgb(0 168 240 / 0.14), transparent 70%);
+    radial-gradient(40% 40% at 22% 30%, var(--festival-glow-a, rgb(11 87 201 / 0.1)), transparent 70%),
+    radial-gradient(34% 34% at 82% 72%, var(--festival-glow-b, rgb(0 168 240 / 0.14)), transparent 70%);
   animation: hero-drift 26s ease-in-out infinite alternate; will-change: transform;
 }
 .hero-bg::after {
@@ -56,7 +56,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 
 .project-showcase {
   background-image:
-    radial-gradient(ellipse at 75% 0%, rgb(11 87 201 / 0.24), transparent 46%),
+    radial-gradient(ellipse at 75% 0%, var(--festival-glow-a, rgb(11 87 201 / 0.24)), transparent 46%),
     linear-gradient(rgb(0 168 240 / 0.025) 1px, transparent 1px),
     linear-gradient(90deg, rgb(0 168 240 / 0.025) 1px, transparent 1px);
   background-size: auto, 64px 64px, 64px 64px;
@@ -100,5 +100,98 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
     top: auto !important;
     height: auto !important;
     min-height: calc(100svh - 5rem) !important;
+  }
+}
+
+/* Festival theme overlay: GPU-composited transform & opacity only (zero canvas/JS loop overhead). */
+@keyframes festival-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--fx-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--fx-sway, 24px), 48vh, 0) rotate(140deg);
+  }
+  90% {
+    opacity: var(--fx-opacity, 0.72);
+  }
+  100% {
+    transform: translate3d(calc(var(--fx-sway, 24px) * -0.5), 108vh, 0) rotate(280deg);
+    opacity: 0;
+  }
+}
+
+@keyframes festival-rise {
+  0% {
+    transform: translate3d(0, 106vh, 0) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--fx-opacity, 0.72);
+  }
+  50% {
+    transform: translate3d(var(--fx-sway, 18px), 48vh, 0) scale(1.06);
+  }
+  88% {
+    opacity: var(--fx-opacity, 0.65);
+  }
+  100% {
+    transform: translate3d(calc(var(--fx-sway, 18px) * -0.6), -12vh, 0) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes festival-twinkle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.75);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.18);
+    opacity: var(--fx-opacity, 0.85);
+  }
+}
+
+.festival-particle-fall {
+  animation: festival-fall var(--fx-duration, 16s) linear var(--fx-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.festival-particle-rise {
+  animation: festival-rise var(--fx-duration, 15s) ease-in-out var(--fx-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.festival-particle-twinkle {
+  animation: festival-twinkle var(--fx-duration, 4.5s) ease-in-out var(--fx-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes festival-sway {
+  0%, 100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.festival-sway {
+  transform-origin: top center;
+  animation: festival-sway 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-particle-fall,
+  .festival-particle-rise,
+  .festival-particle-twinkle {
+    display: none;
+  }
+  .festival-sway {
+    animation: none;
   }
 }

@@ -44,7 +44,7 @@ export function FeaturedProjects({ projects }: { projects: Project[] }) {
   return (
     <Section id="projects" tone="dark">
       <SectionHeading dark title="Featured projects" text="Selected work by Oxiford Technologies across full-stack applications, web experiences and games." />
-      <ul className="grid gap-5 md:grid-cols-3">
+      <ul className="grid gap-6 md:grid-cols-3 lg:gap-7">
         {featured.map((p) => <li key={p.slug} className="relative"><ProjectCard project={p} /></li>)}
       </ul>
       <div className="mt-10"><ButtonLink href="/projects" variant="light">View all projects</ButtonLink></div>

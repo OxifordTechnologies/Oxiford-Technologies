@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 import { site } from "@/data/site";
+import { DEFAULT_FESTIVAL_THEME_CONFIG, normalizeFestivalThemeConfig } from "@/lib/festivals/themes";
 import type { SiteSettings } from "@/types/content";
 
 const defaults: SiteSettings = {
@@ -20,6 +21,7 @@ const defaults: SiteSettings = {
   introHeading: "Websites and software by Oxiford Technologies, built around your business.",
   seoTitle: "Oxiford Technologies | Web Development & Custom Software Solutions",
   seoDescription: site.description,
+  festivalTheme: DEFAULT_FESTIVAL_THEME_CONFIG,
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
@@ -65,5 +67,6 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
     introHeading: str(home.intro_heading) || defaults.introHeading,
     seoTitle: str(seo.default_title) || defaults.seoTitle,
     seoDescription: str(seo.default_description) || defaults.seoDescription,
+    festivalTheme: normalizeFestivalThemeConfig(get("festival_theme")),
   };
 });

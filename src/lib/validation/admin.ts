@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FESTIVAL_THEME_IDS } from "@/lib/festivals/themes";
 
 export const uuidSchema = z.string().uuid("Invalid identifier.");
 export const slugSchema = z
@@ -284,7 +285,25 @@ export const inviteUserSchema = z.object({
   password: z.string().min(8, "Temporary password must be at least 8 characters.").max(128),
 });
 
-export const siteSettingKeySchema = z.enum(["company", "contact", "social", "seo", "home", "home_cta", "footer"]);
+export const siteSettingKeySchema = z.enum([
+  "company",
+  "contact",
+  "social",
+  "seo",
+  "home",
+  "home_cta",
+  "footer",
+  "festival_theme",
+]);
+
+export const festivalThemeConfigSchema = z.object({
+  activeTheme: z.enum(FESTIVAL_THEME_IDS),
+  showBanner: z.boolean().default(true),
+  showEffects: z.boolean().default(true),
+  applyPalette: z.boolean().default(true),
+  intensity: z.enum(["subtle", "festive"]).default("subtle"),
+  customGreeting: z.string().trim().max(140, "Greeting must be 140 characters or fewer.").default(""),
+});
 
 export const mediaMetaUpdateSchema = z.object({
   alt_text: z.string().trim().max(300).nullable().optional(),
